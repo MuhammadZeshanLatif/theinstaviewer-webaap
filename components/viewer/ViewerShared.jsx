@@ -548,8 +548,8 @@ export function useViewerState() {
     setSearchLoading(true);
     setError(null);
     setProfile(null);
-    setActiveTab("posts");
-    setTabData({ stories: IDLE, posts: LOAD, reels: IDLE, highlights: IDLE });
+    setActiveTab("stories");
+    setTabData({ stories: LOAD, posts: IDLE, reels: IDLE, highlights: IDLE });
 
     try {
       const res  = await fetch(`/api/instagram?username=${encodeURIComponent(u)}&type=profile`);
@@ -565,7 +565,8 @@ export function useViewerState() {
       setProfile(data);
 
       if (data.is_private) {
-        // Private account — show message on all tabs immediately
+        // Private account — no stories available, jump straight to Posts
+        setActiveTab("posts");
         setTabData({
           stories:    { status: "private", data: PRIVATE_MSG.stories    },
           posts:      data.posts?.length
@@ -575,8 +576,9 @@ export function useViewerState() {
           highlights: { status: "private", data: PRIVATE_MSG.highlights },
         });
       } else {
-        if (data.posts?.length) setTab("posts", { status: "done", data: data.posts });
-        else                    setTab("posts", IDLE);
+        // Default view is Stories only — posts are NOT fetched here.
+        // Show Stories; if there are none, fall back to Posts (fetched on demand).
+        loadStoriesThenFallback(u, id);
       }
 
     } catch {
@@ -586,6 +588,38 @@ export function useViewerState() {
     } finally {
       if (searchId.current === id) setSearchLoading(false);
     }
+  };
+
+  // Auto-load stories on search; if the account has none (or they fail/are
+  // unavailable), switch to the Posts tab so the user sees content right away.
+  const loadStoriesThenFallback = async (u, id) => {
+    setTab("stories", LOAD);
+    try {
+      const res  = await fetch(`/api/instagram?username=${encodeURIComponent(u)}&type=stories`);
+      const data = await res.json();
+      if (searchId.current !== id) return;
+
+      const items = data.stories || [];
+      if (!data.error && items.length > 0) {
+        setTab("stories", { status: "done", data: items });
+      } else {
+        // No stories → reveal Posts (from the profile payload, no extra call)
+        setTab("stories", { status: "done", data: [] });
+        showPosts(id);
+        setActiveTab("posts");
+      }
+    } catch {
+      if (searchId.current !== id) return;
+      setTab("stories", { status: "done", data: [] });
+      showPosts(id);
+      setActiveTab("posts");
+    }
+  };
+
+  // Posts are fetched via the API on demand only — when the account has no
+  // stories, or when the user opens the Posts tab.
+  const showPosts = (id) => {
+    fetchTab("posts", currentUser.current, id);
   };
 
   // fetch logic extracted so both clickTab and retryTab can use it
@@ -607,6 +641,7 @@ export function useViewerState() {
     setActiveTab(tab);
     const current = tabData[tab];
     if (current.status === "done" || current.status === "loading" || current.status === "private") return;
+    if (tab === "posts") { showPosts(searchId.current); return; }   // reuse profile posts
     fetchTab(tab, currentUser.current, searchId.current);
   };
 

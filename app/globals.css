@@ -7,3 +7,7 @@ body {
 body {
   margin: 0;
 }
+
+/* Temporarily hide Reels (3rd) & Highlights (4th) viewer tabs */
+.nav-tabs .nav-item:nth-child(3),
+.nav-tabs .nav-item:nth-child(4) { display: none; }
