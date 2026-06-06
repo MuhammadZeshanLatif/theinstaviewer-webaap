@@ -1,0 +1,366 @@
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+
+const STATUS_BADGE = {
+  active: "success",
+  failed: "danger",
+  pending: "warning",
+};
+
+function StatusBadge({ status }) {
+  const variant = STATUS_BADGE[status] || "secondary";
+  return <span className={`badge text-bg-${variant}`}>{status}</span>;
+}
+
+function LoginForm({ onSuccess, configError }) {
+  const [password, setPassword] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(configError || "");
+
+  const submit = async (e) => {
+    e.preventDefault();
+    setLoading(true);
+    setError("");
+
+    try {
+      const res = await fetch("/api/admin/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ password }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setError(data.error || "Login failed");
+        return;
+      }
+      onSuccess();
+    } catch {
+      setError("Network error. Please try again.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="card shadow-sm border-0">
+      <div className="card-body p-4">
+        <h1 className="h4 mb-1">Admin Login</h1>
+        <p className="text-muted small mb-4">
+          Sign in to manage Instagram scraper accounts for the Python backend.
+        </p>
+        {error && <div className="alert alert-danger py-2">{error}</div>}
+        <form onSubmit={submit}>
+          <div className="mb-3">
+            <label htmlFor="adminPassword" className="form-label">
+              Admin password
+            </label>
+            <input
+              id="adminPassword"
+              type="password"
+              className="form-control"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              autoComplete="current-password"
+              disabled={loading || Boolean(configError)}
+              required
+            />
+          </div>
+          <button
+            type="submit"
+            className="btn btn-primary w-100"
+            disabled={loading || Boolean(configError)}
+          >
+            {loading ? "Signing in…" : "Sign in"}
+          </button>
+        </form>
+      </div>
+    </div>
+  );
+}
+
+function AddAccountForm({ onAdded }) {
+  const [username, setUsername] = useState("");
+  const [password, setPassword] = useState("");
+  const [proxy, setProxy] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
+
+  const submit = async (e) => {
+    e.preventDefault();
+    setLoading(true);
+    setError("");
+    setSuccess("");
+
+    try {
+      const res = await fetch("/api/admin/accounts", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username, password, proxy: proxy || null }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setError(data.error || "Failed to add account");
+        return;
+      }
+
+      setUsername("");
+      setPassword("");
+      setProxy("");
+      setSuccess(`Account @${data.account?.username || username} added and logged in.`);
+      onAdded();
+    } catch {
+      setError("Network error. Please try again.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="card shadow-sm border-0 h-100">
+      <div className="card-body p-4">
+        <h2 className="h5 mb-3">Add Instagram account</h2>
+        <p className="text-muted small">
+          New accounts are saved to the Python backend and logged in immediately — no server restart needed.
+        </p>
+        {error && <div className="alert alert-danger py-2">{error}</div>}
+        {success && <div className="alert alert-success py-2">{success}</div>}
+        <form onSubmit={submit}>
+          <div className="mb-3">
+            <label htmlFor="igUsername" className="form-label">
+              Instagram username
+            </label>
+            <input
+              id="igUsername"
+              type="text"
+              className="form-control"
+              placeholder="username"
+              value={username}
+              onChange={(e) => setUsername(e.target.value)}
+              autoComplete="off"
+              disabled={loading}
+              required
+            />
+          </div>
+          <div className="mb-3">
+            <label htmlFor="igPassword" className="form-label">
+              Password
+            </label>
+            <input
+              id="igPassword"
+              type="password"
+              className="form-control"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              autoComplete="new-password"
+              disabled={loading}
+              required
+            />
+          </div>
+          <div className="mb-3">
+            <label htmlFor="igProxy" className="form-label">
+              Proxy <span className="text-muted">(optional)</span>
+            </label>
+            <input
+              id="igProxy"
+              type="text"
+              className="form-control"
+              placeholder="http://user:pass@host:port"
+              value={proxy}
+              onChange={(e) => setProxy(e.target.value)}
+              disabled={loading}
+            />
+          </div>
+          <button type="submit" className="btn btn-success w-100" disabled={loading}>
+            {loading ? "Adding & logging in…" : "Add account"}
+          </button>
+        </form>
+      </div>
+    </div>
+  );
+}
+
+function AccountList({ accounts, loading, onRefresh, onRemove }) {
+  const [removing, setRemoving] = useState(null);
+
+  const remove = async (username) => {
+    if (!window.confirm(`Remove @${username} from the scraper pool?`)) return;
+
+    setRemoving(username);
+    try {
+      const res = await fetch(`/api/admin/accounts/${encodeURIComponent(username)}`, {
+        method: "DELETE",
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        window.alert(data.error || "Failed to remove account");
+        return;
+      }
+      onRemove();
+    } catch {
+      window.alert("Network error. Please try again.");
+    } finally {
+      setRemoving(null);
+    }
+  };
+
+  return (
+    <div className="card shadow-sm border-0">
+      <div className="card-body p-4">
+        <div className="d-flex justify-content-between align-items-center mb-3">
+          <h2 className="h5 mb-0">Scraper accounts</h2>
+          <button
+            type="button"
+            className="btn btn-sm btn-outline-secondary"
+            onClick={onRefresh}
+            disabled={loading}
+          >
+            Refresh
+          </button>
+        </div>
+
+        {loading && !accounts.length ? (
+          <div className="text-center py-4 text-muted">Loading accounts…</div>
+        ) : !accounts.length ? (
+          <div className="text-center py-4 text-muted">
+            No accounts yet. Add one using the form.
+          </div>
+        ) : (
+          <div className="table-responsive">
+            <table className="table table-sm align-middle mb-0">
+              <thead>
+                <tr>
+                  <th>Username</th>
+                  <th>Status</th>
+                  <th>Proxy</th>
+                  <th>Added</th>
+                  <th />
+                </tr>
+              </thead>
+              <tbody>
+                {accounts.map((account) => (
+                  <tr key={account.username}>
+                    <td className="fw-semibold">@{account.username}</td>
+                    <td>
+                      <StatusBadge status={account.status} />
+                      {account.reason && (
+                        <div className="small text-danger mt-1">{account.reason}</div>
+                      )}
+                    </td>
+                    <td className="small text-muted">{account.proxy || "—"}</td>
+                    <td className="small text-muted">
+                      {account.added_at
+                        ? new Date(account.added_at).toLocaleString()
+                        : "—"}
+                    </td>
+                    <td className="text-end">
+                      <button
+                        type="button"
+                        className="btn btn-sm btn-outline-danger"
+                        onClick={() => remove(account.username)}
+                        disabled={removing === account.username}
+                      >
+                        {removing === account.username ? "Removing…" : "Remove"}
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+export default function AdminPortal() {
+  const [authenticated, setAuthenticated] = useState(false);
+  const [accounts, setAccounts] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [configError, setConfigError] = useState("");
+
+  const loadAccounts = useCallback(async () => {
+    setLoading(true);
+    setConfigError("");
+
+    try {
+      const res = await fetch("/api/admin/accounts");
+      const data = await res.json();
+
+      if (res.status === 401) {
+        setAuthenticated(false);
+        setAccounts([]);
+        return;
+      }
+
+      if (res.status === 503) {
+        setAuthenticated(false);
+        setConfigError(data.error || "Admin is not configured on the server.");
+        return;
+      }
+
+      if (!res.ok) {
+        setConfigError(data.error || "Failed to load accounts.");
+        return;
+      }
+
+      setAuthenticated(true);
+      setAccounts(data.accounts || []);
+    } catch {
+      setConfigError("Failed to reach the admin API.");
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    loadAccounts();
+  }, [loadAccounts]);
+
+  const logout = async () => {
+    await fetch("/api/admin/logout", { method: "POST" });
+    setAuthenticated(false);
+    setAccounts([]);
+  };
+
+  return (
+    <div className="admin-portal min-vh-100 bg-light">
+      <nav className="navbar navbar-dark bg-dark mb-4">
+        <div className="container">
+          <span className="navbar-brand mb-0 h1">TheInstaViewer Admin</span>
+          {authenticated && (
+            <button type="button" className="btn btn-outline-light btn-sm" onClick={logout}>
+              Log out
+            </button>
+          )}
+        </div>
+      </nav>
+
+      <div className="container pb-5">
+        {!authenticated ? (
+          <div className="row justify-content-center">
+            <div className="col-md-5">
+              <LoginForm onSuccess={loadAccounts} configError={configError} />
+            </div>
+          </div>
+        ) : (
+          <div className="row g-4">
+            <div className="col-lg-4">
+              <AddAccountForm onAdded={loadAccounts} />
+            </div>
+            <div className="col-lg-8">
+              <AccountList
+                accounts={accounts}
+                loading={loading}
+                onRefresh={loadAccounts}
+                onRemove={loadAccounts}
+              />
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
