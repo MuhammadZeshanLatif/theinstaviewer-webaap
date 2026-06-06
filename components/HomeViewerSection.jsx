@@ -7,11 +7,67 @@ import {
 } from "@/components/viewer/ViewerShared";
 
 export default function HomeViewerSection() {
-  const sectionRef = useRef(null);
+  const sectionRef  = useRef(null);
+  const autoScrollRef = useRef(null);   // holds the cancel fn of an active auto-scroll
   const {
     searchLoading, error, profile, activeTab, tabData,
     search, clickTab, retrySearch, renderTabContent,
   } = useViewerState();
+
+  // Keeps re-correcting the scroll toward the results while they load in
+  // (content grows asynchronously, so a single scroll stops short).
+  // Stops as soon as the user scrolls/zooms themselves so we never fight them.
+  const startAutoScroll = () => {
+    // Cancel any previous run first
+    if (autoScrollRef.current) autoScrollRef.current();
+
+    let cancelled   = false;
+    let stableCount = 0;
+    const start     = Date.now();
+    const MAX_MS    = 6000;   // keep trying for up to 6s while data loads
+    const OFFSET    = 80;     // leave room for the sticky header
+
+    const cancel = () => {
+      if (cancelled) return;
+      cancelled = true;
+      window.removeEventListener("wheel", cancel);
+      window.removeEventListener("touchmove", cancel);
+      window.removeEventListener("keydown", onKey);
+      autoScrollRef.current = null;
+    };
+    autoScrollRef.current = cancel;
+
+    // Only treat scroll-affecting keys as a manual takeover
+    const SCROLL_KEYS = ["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End", " ", "Spacebar"];
+    const onKey = (e) => { if (SCROLL_KEYS.includes(e.key)) cancel(); };
+
+    window.addEventListener("wheel", cancel, { passive: true });
+    window.addEventListener("touchmove", cancel, { passive: true });
+    window.addEventListener("keydown", onKey);
+
+    const tick = () => {
+      if (cancelled || !sectionRef.current) { cancel(); return; }
+
+      const top = Math.max(
+        0,
+        sectionRef.current.getBoundingClientRect().top + window.scrollY - OFFSET
+      );
+
+      if (Math.abs(window.scrollY - top) > 4) {
+        window.scrollTo({ top, behavior: "smooth" });
+        stableCount = 0;
+      } else {
+        stableCount++;
+      }
+
+      // Reached the target and it stopped moving → we're done
+      if (stableCount >= 3) { cancel(); return; }
+      if (Date.now() - start < MAX_MS) setTimeout(tick, 250);
+      else cancel();
+    };
+
+    tick();
+  };
 
   // Hook into the existing home page search button and input field
   useEffect(() => {
@@ -23,12 +79,7 @@ export default function HomeViewerSection() {
       const value = input.value.trim();
       if (!value) return;
       search(value);
-      // Scroll to results section (sits right below the hero)
-      setTimeout(() => {
-        if (!sectionRef.current) return;
-        const top = sectionRef.current.getBoundingClientRect().top + window.scrollY - 80;
-        window.scrollTo({ top, behavior: "smooth" });
-      }, 150);
+      startAutoScroll();
     };
 
     const onKeyDown = (e) => { if (e.key === "Enter") trigger(); };
@@ -38,6 +89,7 @@ export default function HomeViewerSection() {
     return () => {
       btn.removeEventListener("click", trigger);
       input.removeEventListener("keydown", onKeyDown);
+      if (autoScrollRef.current) autoScrollRef.current();
     };
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);

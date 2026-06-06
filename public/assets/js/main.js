@@ -333,13 +333,13 @@ function initializeEventListeners() {
     const searchBtn = document.getElementById('searchBtn');
     const usernameInput = document.getElementById('usernameInput');
 
+    // NOTE: search + tab handling is fully owned by the React viewer
+    // (components/viewer/ViewerShared.jsx via HomeViewerSection). The legacy
+    // handlers below are intentionally NOT bound so they can't fire their own
+    // /api/instagram calls (e.g. a stray type=posts) alongside React.
     if (searchBtn && usernameInput) {
-        searchBtn.addEventListener('click', handleSearch);
-        usernameInput.addEventListener('keypress', function (e) {
-            if (e.key === 'Enter') {
-                handleSearch();
-            }
-        });
+        // searchBtn.addEventListener('click', handleSearch);
+        // usernameInput.addEventListener('keypress', ...);
     }
 
     // Smooth scrolling for anchor links (skip dropdown toggles and bare # links)
@@ -387,16 +387,9 @@ function initializeEventListeners() {
     // Handle window resize
     window.addEventListener('resize', debounce(handleWindowResize, 250));
 
-    // Tabs: Stories vs Posts
-    const storiesTab = document.getElementById('storiesTab');
-    const postsTab = document.getElementById('postsTab');
-    const storiesGrid = document.getElementById('storiesGrid');
-    const reelsGrid = document.getElementById('reelsGrid');
-
-    if (storiesTab && postsTab && storiesGrid && reelsGrid) {
-        storiesTab.addEventListener('click', () => setActiveTab('stories'));
-        postsTab.addEventListener('click', () => setActiveTab('posts'));
-    }
+    // Tabs: Stories vs Posts — handled by the React viewer now, so the legacy
+    // tab bindings (which call fetchStories/fetchPosts) are disabled to avoid
+    // duplicate /api/instagram calls.
 }
 
 // ===== TAB TOGGLING =====
@@ -424,13 +417,7 @@ function ensureTabs() {
     `;
     storiesSection.insertBefore(tabsWrapper, storiesGrid);
 
-    const storiesTab = tabsWrapper.querySelector('#storiesTab');
-    const postsTab = tabsWrapper.querySelector('#postsTab');
-    const reelsGrid = document.getElementById('reelsGrid');
-    if (storiesTab && postsTab && reelsGrid) {
-        storiesTab.addEventListener('click', () => setActiveTab('stories'));
-        postsTab.addEventListener('click', () => setActiveTab('posts'));
-    }
+    // Tab clicks are handled by the React viewer; legacy fetch bindings disabled.
 }
 
 async function setActiveTab(tab) {

@@ -576,8 +576,9 @@ export function useViewerState() {
           highlights: { status: "private", data: PRIVATE_MSG.highlights },
         });
       } else {
-        // Default view is Stories only — posts are NOT fetched here.
-        // Show Stories; if there are none, fall back to Posts (fetched on demand).
+        // Public account → STORIES FIRST.
+        // Only the stories API is called now; posts are never fetched here.
+        // If the account has no stories, we then auto-open Posts and fetch them.
         loadStoriesThenFallback(u, id);
       }
 
@@ -590,10 +591,14 @@ export function useViewerState() {
     }
   };
 
-  // Auto-load stories on search; if the account has none (or they fail/are
-  // unavailable), switch to the Posts tab so the user sees content right away.
+  // STORIES FIRST: on every search we call only the stories API and show it.
+  // If the account has NO stories (empty, errored, or unavailable), we then
+  // auto-switch to the Posts tab and fetch posts. If stories DO exist, posts
+  // stay untouched and are only fetched when the user clicks the Posts tab.
   const loadStoriesThenFallback = async (u, id) => {
     setTab("stories", LOAD);
+
+    let hasStories = false;
     try {
       const res  = await fetch(`/api/instagram?username=${encodeURIComponent(u)}&type=stories`);
       const data = await res.json();
@@ -601,25 +606,21 @@ export function useViewerState() {
 
       const items = data.stories || [];
       if (!data.error && items.length > 0) {
+        hasStories = true;
         setTab("stories", { status: "done", data: items });
       } else {
-        // No stories → reveal Posts (from the profile payload, no extra call)
         setTab("stories", { status: "done", data: [] });
-        showPosts(id);
-        setActiveTab("posts");
       }
     } catch {
       if (searchId.current !== id) return;
       setTab("stories", { status: "done", data: [] });
-      showPosts(id);
-      setActiveTab("posts");
     }
-  };
 
-  // Posts are fetched via the API on demand only — when the account has no
-  // stories, or when the user opens the Posts tab.
-  const showPosts = (id) => {
-    fetchTab("posts", currentUser.current, id);
+    // No stories → auto-open Posts and fetch them via the posts API.
+    if (!hasStories && searchId.current === id) {
+      setActiveTab("posts");
+      fetchTab("posts", u, id);
+    }
   };
 
   // fetch logic extracted so both clickTab and retryTab can use it
@@ -640,8 +641,9 @@ export function useViewerState() {
   const clickTab = (tab) => {
     setActiveTab(tab);
     const current = tabData[tab];
+    // Already have it / in-flight / private → no API call.
     if (current.status === "done" || current.status === "loading" || current.status === "private") return;
-    if (tab === "posts") { showPosts(searchId.current); return; }   // reuse profile posts
+    // Otherwise fetch this tab on demand (posts API only fires here on click).
     fetchTab(tab, currentUser.current, searchId.current);
   };
 
