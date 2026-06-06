@@ -1,0 +1,101 @@
+<!-- Results Section -->
+    <section class="results-section py-5" id="resultsSection" style="display: none;">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-9">
+                    <!-- Profile Info -->
+                    <div class="profile-info mb-4" id="profileInfo">
+                        <!-- Profile data will be loaded here -->
+                    </div>
+
+                    
+                    <!-- Stories/Posts Tabs -->
+                    <div class="stories-section mb-4">
+                        <div class="d-flex align-items-center mb-3 gap-2">
+                            <button type="button" id="storiesTab" class="btn btn-outline-primary active">
+                                <i class="fas fa-circle-play me-2"></i>Stories
+                            </button>
+                            <button type="button" id="postsTab" class="btn btn-outline-primary">
+                                <i class="fas fa-images me-2"></i>Posts
+                            </button>
+                        </div>
+                        <div class="stories-grid" id="storiesGrid">
+                            <!-- Stories will be loaded here -->
+                        </div>
+
+                        <!-- Private Account Message for Stories -->
+                        <div class="private-account-message" id="storiesPrivateMessage" style="display: none;">
+                            <div class="private-message-card">
+                                <div class="private-icon">
+                                    <i class="fas fa-lock"></i>
+                                </div>
+                                <h2>This Account is Private</h2>
+                                <p>This Instagram account is private. Only approved followers can see their stories and
+                                    posts.</p>
+                                <div class="private-suggestions">
+                                    <small>Try searching for a public account instead</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Posts Grid -->
+                    <div class="reels-section mb-4">
+                        <h3 class="visually-hidden"><i class="fas fa-images me-2"></i>Posts</h3>
+                        <div class="reels-grid" id="reelsGrid">
+                            <!-- Reels will be loaded here -->
+                        </div>
+
+                        <!-- Private Account Message for Posts -->
+                        <div class="private-account-message" id="postsPrivateMessage" style="display: none;">
+                            <div class="private-message-card">
+                                <div class="private-icon">
+                                    <i class="fas fa-lock"></i>
+                                </div>
+                                <h4>This Account is Private</h4>
+                                <p>This Instagram account is private. Only approved followers can see their stories and
+                                    posts.</p>
+                                <div class="private-suggestions">
+                                    <small>Try searching for a public account instead</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Native Ad -->
+                    <div class="native-ad my-4">
+                        <div class="ad-placeholder native text-center">
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Sidebar -->
+                <div class="col-lg-3">
+                    <div class="sidebar">
+                        <div class="sidebar-ad mb-4">
+                            <div class="ad-placeholder vertical text-center"
+                                style="max-width:300px;width:100%;margin:0 auto;background:#f8f9fa;border:none;">
+                                
+                            </div>
+                        </div>
+
+                        <!-- Recent Searches -->
+                        <div class="recent-searches">
+                            <h5>Recent Searches</h5>
+                            <div class="recent-list" id="recentSearches">
+                                <!-- Recent searches will be loaded here -->
+                            </div>
+                        </div>
+                        <div class="sidebar-ad mb-4">
+                            <div class="ad-placeholder vertical text-center"
+                                style="max-width:300px;width:100%;margin:0 auto;background:#f8f9fa;border:none;">
+                                
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>

@@ -1,0 +1,103 @@
+import Link from "next/link";
+
+export const metadata = {
+  title: "Page Not Found — TheInstaViewer",
+  robots: "noindex, follow",
+};
+
+export default function NotFound() {
+  return (
+    <>
+      <style>{`
+        .nf-body {
+          font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+          background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+          display: flex;
+          justify-content: center;
+          align-items: center;
+          min-height: 80vh;
+          color: #333;
+          padding: 20px;
+        }
+        .nf-box {
+          text-align: center;
+          max-width: 500px;
+          width: 100%;
+          padding: 40px 20px;
+          background: rgba(255,255,255,0.9);
+          border-radius: 20px;
+          box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        .nf-logo {
+          font-size: 1.8em;
+          font-weight: bold;
+          background: linear-gradient(45deg,#e1306c,#fd1d1d,#fcaf45);
+          -webkit-background-clip: text;
+          -webkit-text-fill-color: transparent;
+          margin-bottom: 8px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          gap: 8px;
+        }
+        .nf-icon {
+          font-size: 3.5em;
+          margin-bottom: 16px;
+          display: block;
+          animation: nf-pulse 2s infinite;
+        }
+        @keyframes nf-pulse {
+          0%,100% { transform: scale(1); }
+          50%      { transform: scale(1.12); }
+        }
+        .nf-h1 {
+          font-size: 6em;
+          font-weight: 900;
+          background: linear-gradient(45deg,#E1306C,#405DE6);
+          -webkit-background-clip: text;
+          -webkit-text-fill-color: transparent;
+          margin: 0 0 12px;
+          line-height: 1;
+        }
+        .nf-p {
+          font-size: 1.1em;
+          margin-bottom: 28px;
+          opacity: 0.8;
+          line-height: 1.6;
+        }
+        .nf-btn {
+          display: inline-block;
+          padding: 12px 32px;
+          background: linear-gradient(45deg,#E1306C,#405DE6);
+          color: white;
+          text-decoration: none;
+          border-radius: 25px;
+          font-weight: bold;
+          transition: transform 0.25s, box-shadow 0.25s;
+        }
+        .nf-btn:hover {
+          transform: translateY(-2px);
+          box-shadow: 0 6px 18px rgba(225,48,108,0.4);
+          color: white;
+        }
+      `}</style>
+
+      <div className="nf-body">
+        <div className="nf-box">
+          <div className="nf-logo">
+            <span>💖</span>
+            <span>TheInstaViewer</span>
+            <span>📸</span>
+          </div>
+          <span className="nf-icon">🔍</span>
+          <h1 className="nf-h1">404</h1>
+          <p className="nf-p">
+            Sorry, the page you are looking for seems to be lost.<br />
+            Return to the homepage to continue viewing stories anonymously!
+          </p>
+          <Link href="/en" className="nf-btn">Return to Homepage</Link>
+        </div>
+      </div>
+    </>
+  );
+}

@@ -1,0 +1,662 @@
+/* eslint-disable @next/next/no-img-element */
+"use client";
+
+/**
+ * Shared viewer sub-components used by both InstagramViewer and HomeViewerSection.
+ */
+
+import { useState, useRef } from "react";
+
+// ── helpers ───────────────────────────────────────────────────────────────────
+
+export function formatNumber(n) {
+  if (!n && n !== 0) return "—";
+  if (n >= 1_000_000) return (n / 1_000_000).toFixed(1) + "M";
+  if (n >= 1_000) return (n / 1_000).toFixed(1) + "K";
+  return n.toString();
+}
+
+export const proxy = (url) =>
+  url ? `/api/proxy?url=${encodeURIComponent(url)}` : "";
+
+export const dlUrl = (url, filename) =>
+  url
+    ? `/api/proxy?url=${encodeURIComponent(url)}&download=1&filename=${encodeURIComponent(filename)}`
+    : "";
+
+export const mediaFilename = (item, i) =>
+  `instagram-${item.shortcode || i}.${item.is_video ? "mp4" : "jpg"}`;
+
+// ── Skeleton ──────────────────────────────────────────────────────────────────
+
+export const shimmerStyle = {
+  background: "linear-gradient(90deg,#f0f0f0 25%,#e0e0e0 50%,#f0f0f0 75%)",
+  backgroundSize: "200% 100%",
+  animation: "iv-shimmer 1.4s infinite",
+  borderRadius: "8px",
+};
+
+export const ShimmerCSS = () => (
+  <style>{`@keyframes iv-shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}`}</style>
+);
+
+export function MediaSkeleton({ count = 8 }) {
+  return (
+    <div className="row g-2">
+      {Array.from({ length: count }).map((_, i) => (
+        <div key={i} className="col-4 col-sm-3">
+          <div style={{ ...shimmerStyle, aspectRatio: "1/1" }} />
+        </div>
+      ))}
+    </div>
+  );
+}
+
+export function StorySkeleton({ count = 4 }) {
+  return (
+    <div className="row g-3">
+      {Array.from({ length: count }).map((_, i) => (
+        <div key={i} className="col-6 col-sm-4 col-md-3">
+          <div style={{ ...shimmerStyle, aspectRatio: "9/16" }} />
+        </div>
+      ))}
+    </div>
+  );
+}
+
+export function ProfileSkeleton() {
+  const sh = (w, h, extra = {}) => ({
+    ...shimmerStyle,
+    width: w,
+    height: h,
+    borderRadius: 8,
+    display: "block",
+    ...extra,
+  });
+
+  return (
+    <div className="card border-0 shadow-sm mb-4">
+      <div className="card-body p-4">
+
+        {/* Top row: avatar + info */}
+        <div className="d-flex align-items-start gap-4 flex-wrap mb-3">
+
+          {/* Profile picture circle */}
+          <div style={{
+            ...shimmerStyle,
+            width: 88, height: 88,
+            borderRadius: "50%",
+            flexShrink: 0,
+            border: "3px solid #f0f0f0",
+          }} />
+
+          {/* Name / username / bio lines */}
+          <div className="flex-grow-1">
+            {/* Name */}
+            <div style={sh("55%", 20, { marginBottom: 10 })} />
+            {/* @username */}
+            <div style={sh("30%", 14, { marginBottom: 12 })} />
+            {/* Bio line 1 */}
+            <div style={sh("90%", 12, { marginBottom: 7 })} />
+            {/* Bio line 2 */}
+            <div style={sh("70%", 12, { marginBottom: 0 })} />
+          </div>
+
+          {/* Open button placeholder */}
+          <div style={sh(80, 32, { borderRadius: 20, flexShrink: 0 })} />
+        </div>
+
+        {/* Stats row: Posts | Followers | Following */}
+        <div className="d-flex gap-4 mt-3 flex-wrap">
+          {["Posts", "Followers", "Following"].map((label) => (
+            <div key={label} className="text-center" style={{ minWidth: 64 }}>
+              {/* Number */}
+              <div style={sh("100%", 20, { borderRadius: 6, marginBottom: 6 })} />
+              {/* Label */}
+              <span style={{ fontSize: "12px", color: "#aaa", fontWeight: 500 }}>{label}</span>
+            </div>
+          ))}
+        </div>
+
+      </div>
+    </div>
+  );
+}
+
+// ── DownloadBtn ───────────────────────────────────────────────────────────────
+
+export function DownloadBtn({ url, filename, small = false }) {
+  const [busy, setBusy] = useState(false);
+
+  const handleClick = async (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (busy || !url) return;
+    setBusy(true);
+    try {
+      const res = await fetch(dlUrl(url, filename));
+      if (!res.ok) throw new Error();
+      const blob = await res.blob();
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(a.href);
+    } catch {
+      alert("Download failed. Please try again.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <button
+      className={`btn btn-sm ${small ? "btn-light" : "btn-primary"} d-flex align-items-center gap-1`}
+      onClick={handleClick}
+      disabled={busy}
+      title="Download"
+      style={small ? { fontSize: "11px", padding: "2px 8px" } : {}}
+    >
+      {busy
+        ? <span className="spinner-border spinner-border-sm" role="status" />
+        : <i className="fas fa-download" style={{ fontSize: small ? "10px" : "13px" }} />}
+      {!small && <span>Download</span>}
+    </button>
+  );
+}
+
+// ── Lightbox ──────────────────────────────────────────────────────────────────
+
+export function Lightbox({ items, startIndex, onClose }) {
+  const [idx, setIdx] = useState(startIndex);
+  const item = items[idx];
+  if (!item) return null;
+
+  const prev = () => setIdx((i) => (i - 1 + items.length) % items.length);
+  const next = () => setIdx((i) => (i + 1) % items.length);
+
+  return (
+    <div
+      className="position-fixed top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center"
+      style={{ background: "rgba(0,0,0,.93)", zIndex: 9999 }}
+      onClick={onClose}
+    >
+      <button
+        className="btn btn-link position-absolute text-white"
+        style={{ top: 12, right: 16, fontSize: "32px", lineHeight: 1 }}
+        onClick={onClose}
+      >×</button>
+
+      {items.length > 1 && (
+        <button
+          className="btn btn-link position-absolute text-white"
+          style={{ fontSize: "44px", left: 8, top: "50%", transform: "translateY(-50%)" }}
+          onClick={(e) => { e.stopPropagation(); prev(); }}
+        >‹</button>
+      )}
+
+      <div
+        className="position-relative d-flex flex-column align-items-center"
+        style={{ maxWidth: "90vw", maxHeight: "90vh" }}
+        onClick={(e) => e.stopPropagation()}
+      >
+        {item.is_video ? (
+          <video
+            key={item.video_url || item.url}
+            src={proxy(item.video_url || item.url)}
+            controls autoPlay
+            style={{ maxWidth: "90vw", maxHeight: "80vh", borderRadius: "8px" }}
+          />
+        ) : (
+          <img
+            src={proxy(item.url)}
+            alt={item.caption || ""}
+            style={{ maxWidth: "90vw", maxHeight: "80vh", borderRadius: "8px", objectFit: "contain" }}
+          />
+        )}
+        <div className="d-flex align-items-center justify-content-between gap-3 mt-2 w-100 px-1">
+          <span style={{ fontSize: "13px", color: "#fff", opacity: 0.75 }}>
+            {idx + 1} / {items.length}
+            {item.caption ? ` — ${item.caption.slice(0, 80)}` : ""}
+          </span>
+          <DownloadBtn url={item.video_url || item.url} filename={mediaFilename(item, idx)} />
+        </div>
+      </div>
+
+      {items.length > 1 && (
+        <button
+          className="btn btn-link position-absolute text-white"
+          style={{ fontSize: "44px", right: 8, top: "50%", transform: "translateY(-50%)" }}
+          onClick={(e) => { e.stopPropagation(); next(); }}
+        >›</button>
+      )}
+    </div>
+  );
+}
+
+// ── ProfileCard ───────────────────────────────────────────────────────────────
+
+export function ProfileCard({ data }) {
+  return (
+    <div className="card border-0 shadow-sm mb-4">
+      <div className="card-body p-4">
+        <div className="d-flex align-items-start gap-4 flex-wrap">
+          <img
+            src={proxy(data.profile_pic_url)}
+            alt={data.username}
+            className="rounded-circle flex-shrink-0"
+            width={88} height={88}
+            style={{ objectFit: "cover", border: "3px solid #e1306c" }}
+          />
+          <div className="flex-grow-1">
+            <div className="d-flex align-items-center flex-wrap gap-2 mb-1">
+              <h5 className="mb-0 fw-bold">{data.full_name || data.username}</h5>
+              {data.is_verified && (
+                <span className="badge rounded-pill" style={{ background: "#0095f6" }}>✓ Verified</span>
+              )}
+              {data.is_private && (
+                <span className="badge rounded-pill bg-secondary">🔒 Private</span>
+              )}
+            </div>
+            <p className="text-muted mb-2 small">@{data.username}</p>
+            {data.biography && (
+              <p className="mb-2" style={{ fontSize: "14px", whiteSpace: "pre-wrap" }}>{data.biography}</p>
+            )}
+            {data.external_url && (
+              <a href={data.external_url} target="_blank" rel="noopener noreferrer"
+                className="small text-decoration-none" style={{ color: "#0095f6" }}>
+                🔗 {data.external_url}
+              </a>
+            )}
+            <div className="d-flex gap-4 mt-3 flex-wrap">
+              {[
+                { label: "Posts",     value: data.posts_count },
+                { label: "Followers", value: data.followers   },
+                { label: "Following", value: data.following   },
+              ].map(({ label, value }) => (
+                <div key={label} className="text-center">
+                  <div className="fw-bold fs-6">{formatNumber(value)}</div>
+                  <div className="text-muted" style={{ fontSize: "12px" }}>{label}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+          <a href={`https://www.instagram.com/${data.username}/`}
+            target="_blank" rel="noopener noreferrer"
+            className="btn btn-sm btn-outline-secondary ms-auto flex-shrink-0">
+            <i className="fab fa-instagram me-1" />Open
+          </a>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ── MediaGrid ─────────────────────────────────────────────────────────────────
+
+export function MediaGrid({ items }) {
+  const [lightbox, setLightbox] = useState(null);
+
+  if (!items.length) return <p className="text-muted small py-3">No items found.</p>;
+
+  return (
+    <>
+      <div className="row g-2">
+        {items.map((item, i) => (
+          <div key={item.shortcode || i} className="col-4 col-sm-3">
+            <div className="position-relative" style={{ aspectRatio: "1/1" }}>
+              <button
+                className="border-0 p-0 d-block w-100 h-100"
+                style={{ borderRadius: "8px", overflow: "hidden", background: "#111", cursor: "pointer" }}
+                onClick={() => setLightbox(i)}
+              >
+                <img src={proxy(item.url)} alt={item.caption?.slice(0, 60) || ""} loading="lazy"
+                  style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+                {item.is_video && (
+                  <span className="position-absolute top-50 start-50 translate-middle"
+                    style={{ color: "#fff", fontSize: "22px", textShadow: "0 1px 6px rgba(0,0,0,.9)", pointerEvents: "none" }}>
+                    ▶
+                  </span>
+                )}
+                <div
+                  className="position-absolute top-0 start-0 w-100 h-100 d-flex flex-column justify-content-end p-1"
+                  style={{ background: "linear-gradient(transparent 55%,rgba(0,0,0,.65))", opacity: 0, transition: "opacity .2s", borderRadius: "8px" }}
+                  onMouseEnter={(e) => (e.currentTarget.style.opacity = "1")}
+                  onMouseLeave={(e) => (e.currentTarget.style.opacity = "0")}
+                >
+                  <div className="d-flex align-items-center justify-content-between">
+                    <span className="text-white" style={{ fontSize: "11px" }}>
+                      {item.likes > 0 && `❤ ${formatNumber(item.likes)}`}
+                    </span>
+                    <DownloadBtn url={item.video_url || item.url} filename={mediaFilename(item, i)} small />
+                  </div>
+                </div>
+              </button>
+            </div>
+          </div>
+        ))}
+      </div>
+      {lightbox !== null && (
+        <Lightbox items={items} startIndex={lightbox} onClose={() => setLightbox(null)} />
+      )}
+    </>
+  );
+}
+
+// ── StoriesGrid ───────────────────────────────────────────────────────────────
+
+export function StoriesGrid({ items }) {
+  const [lightbox, setLightbox] = useState(null);
+
+  if (!items.length) return (
+    <div className="text-center py-4">
+      <i className="far fa-clock fa-2x d-block mb-2 text-muted opacity-50" />
+      <p className="text-muted mb-0">No stories posted in the last 24 hours.</p>
+    </div>
+  );
+
+  return (
+    <>
+      <div className="row g-3">
+        {items.map((item, i) => (
+          <div key={i} className="col-6 col-sm-4 col-md-3">
+            <div className="position-relative rounded-3 overflow-hidden"
+              style={{ aspectRatio: "9/16", background: "#111" }}>
+              {item.is_video ? (
+                <video src={proxy(item.video_url || item.url)}
+                  style={{ width: "100%", height: "100%", objectFit: "cover" }}
+                  muted loop playsInline
+                  onMouseEnter={(e) => e.target.play()}
+                  onMouseLeave={(e) => { e.target.pause(); e.target.currentTime = 0; }} />
+              ) : (
+                <img src={proxy(item.url)} alt="Story" loading="lazy"
+                  style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+              )}
+              <div className="position-absolute bottom-0 start-0 end-0 p-2 d-flex gap-2"
+                style={{ background: "linear-gradient(transparent,rgba(0,0,0,.7))" }}>
+                <button className="btn btn-sm btn-light flex-grow-1" style={{ fontSize: "11px" }}
+                  onClick={() => setLightbox(i)}>
+                  <i className="fas fa-expand me-1" />View
+                </button>
+                <DownloadBtn url={item.video_url || item.url}
+                  filename={`story-${i + 1}.${item.is_video ? "mp4" : "jpg"}`} small />
+              </div>
+              {item.is_video && (
+                <span className="position-absolute top-0 end-0 m-1 badge bg-dark" style={{ fontSize: "10px" }}>
+                  <i className="fas fa-video me-1" />Video
+                </span>
+              )}
+            </div>
+          </div>
+        ))}
+      </div>
+      {lightbox !== null && (
+        <Lightbox items={items} startIndex={lightbox} onClose={() => setLightbox(null)} />
+      )}
+    </>
+  );
+}
+
+// ── HighlightsGrid ────────────────────────────────────────────────────────────
+
+export function HighlightsGrid({ items }) {
+  const [expanded, setExpanded] = useState(null);
+  const [lightbox,  setLightbox]  = useState(null);
+
+  if (!items.length) return <p className="text-muted small py-3">No highlights found.</p>;
+
+  const expandedItems = expanded !== null ? items[expanded]?.items || [] : [];
+
+  return (
+    <>
+      <div className="d-flex gap-3 flex-wrap mb-4">
+        {items.map((hl, i) => (
+          <button key={i} className="btn btn-link text-decoration-none text-center p-0"
+            style={{ width: "72px" }}
+            onClick={() => { setExpanded(expanded === i ? null : i); setLightbox(null); }}>
+            <img src={proxy(hl.cover_url)} alt={hl.title} className="rounded-circle" width={56} height={56}
+              style={{ objectFit: "cover", border: `3px solid ${expanded === i ? "#e1306c" : "#ddd"}` }} />
+            <div className="text-dark mt-1"
+              style={{ fontSize: "11px", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+              {hl.title}
+            </div>
+            <div className="text-muted" style={{ fontSize: "10px" }}>{hl.items?.length} items</div>
+          </button>
+        ))}
+      </div>
+      {expanded !== null && expandedItems.length > 0 && (
+        <>
+          <h6 className="mb-3 fw-semibold">{items[expanded].title}</h6>
+          <div className="row g-3">
+            {expandedItems.map((item, j) => (
+              <div key={j} className="col-6 col-sm-4 col-md-3">
+                <div className="position-relative rounded-3 overflow-hidden"
+                  style={{ aspectRatio: "9/16", background: "#111" }}>
+                  {item.is_video ? (
+                    <video src={proxy(item.url)}
+                      style={{ width: "100%", height: "100%", objectFit: "cover" }}
+                      muted playsInline preload="metadata" />
+                  ) : (
+                    <img src={proxy(item.url)} alt="" loading="lazy"
+                      style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+                  )}
+                  <div className="position-absolute bottom-0 start-0 end-0 p-2 d-flex gap-2"
+                    style={{ background: "linear-gradient(transparent,rgba(0,0,0,.7))" }}>
+                    <button className="btn btn-sm btn-light flex-grow-1" style={{ fontSize: "11px" }}
+                      onClick={() => setLightbox(j)}>
+                      <i className="fas fa-expand me-1" />View
+                    </button>
+                    <DownloadBtn url={item.url}
+                      filename={`hl-${items[expanded].title}-${j + 1}.${item.is_video ? "mp4" : "jpg"}`} small />
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+          {lightbox !== null && (
+            <Lightbox items={expandedItems} startIndex={lightbox} onClose={() => setLightbox(null)} />
+          )}
+        </>
+      )}
+    </>
+  );
+}
+
+// ── TabNav — shared tab bar ───────────────────────────────────────────────────
+
+export function TabNav({ tabData, activeTab, onTabClick }) {
+  return (
+    <ul className="nav nav-tabs mb-4" style={{ borderBottom: "2px solid #dee2e6" }}>
+      {TABS.map((tab) => {
+        const tStatus = tabData[tab.key].status;
+        return (
+          <li key={tab.key} className="nav-item">
+            <button
+              className={`nav-link d-flex align-items-center gap-2${activeTab === tab.key ? " active fw-semibold" : ""}`}
+              onClick={() => onTabClick(tab.key)}
+              style={activeTab === tab.key ? { borderBottom: "2px solid #e1306c", color: "#e1306c" } : {}}
+            >
+              <i className={tab.icon} style={{ fontSize: "13px" }} />
+              <span className="d-none d-sm-inline">{tab.label}</span>
+              <span className="d-sm-none">{tab.label.slice(0, 1)}</span>
+
+              {tStatus === "loading" && (
+                <span className="spinner-border spinner-border-sm ms-1" style={{ width: "12px", height: "12px" }} />
+              )}
+              {tStatus === "done" && tabData[tab.key].data?.length > 0 && (
+                <span className="badge rounded-pill bg-secondary ms-1" style={{ fontSize: "10px" }}>
+                  {tabData[tab.key].data.length}
+                </span>
+              )}
+              {tStatus === "private" && (
+                <i className="fas fa-lock ms-1 text-muted" style={{ fontSize: "10px" }} />
+              )}
+              {tStatus === "error" && (
+                <i className="fas fa-exclamation-triangle ms-1 text-warning" style={{ fontSize: "10px" }} />
+              )}
+            </button>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+// ── Tabs config ───────────────────────────────────────────────────────────────
+
+export const TABS = [
+  { key: "stories",    label: "Stories",    icon: "far fa-circle", skeleton: () => <StorySkeleton count={4} /> },
+  { key: "posts",      label: "Posts",      icon: "fas fa-th",     skeleton: () => <MediaSkeleton count={8} /> },
+  { key: "reels",      label: "Reels",      icon: "fas fa-film",   skeleton: () => <MediaSkeleton count={6} /> },
+  { key: "highlights", label: "Highlights", icon: "fas fa-star",   skeleton: () => <StorySkeleton count={4} /> },
+];
+
+export const IDLE = { status: "idle",    data: null };
+export const LOAD = { status: "loading", data: null };
+
+// ── useViewerState — shared data-fetching logic ───────────────────────────────
+
+const PRIVATE_MSG = {
+  stories:    "This account is private. Stories are not available.",
+  posts:      "This account is private. Posts are not available.",
+  reels:      "This account is private. Reels are not available.",
+  highlights: "This account is private. Highlights are not available.",
+};
+
+export function useViewerState() {
+  const [searchLoading, setSearchLoading] = useState(false);
+  const [error,         setError]         = useState(null);
+  const [profile,       setProfile]       = useState(null);
+  const [activeTab,     setActiveTab]     = useState("posts");
+  const [tabData,       setTabData]       = useState({
+    stories: IDLE, posts: IDLE, reels: IDLE, highlights: IDLE,
+  });
+
+  const searchId    = useRef(0);
+  const currentUser = useRef("");
+
+  const setTab = (key, update) =>
+    setTabData((prev) => ({ ...prev, [key]: { ...prev[key], ...update } }));
+
+  const search = async (rawUsername) => {
+    const u = rawUsername.trim().replace(/^@/, "");
+    if (!u) return;
+
+    const id = ++searchId.current;
+    currentUser.current = u;
+
+    setSearchLoading(true);
+    setError(null);
+    setProfile(null);
+    setActiveTab("posts");
+    setTabData({ stories: IDLE, posts: LOAD, reels: IDLE, highlights: IDLE });
+
+    try {
+      const res  = await fetch(`/api/instagram?username=${encodeURIComponent(u)}&type=profile`);
+      const data = await res.json();
+      if (searchId.current !== id) return;
+
+      if (!res.ok || data.error) {
+        setError(data.error || "Failed to fetch profile.");
+        setTabData({ stories: IDLE, posts: IDLE, reels: IDLE, highlights: IDLE });
+        return;
+      }
+
+      setProfile(data);
+
+      if (data.is_private) {
+        // Private account — show message on all tabs immediately
+        setTabData({
+          stories:    { status: "private", data: PRIVATE_MSG.stories    },
+          posts:      data.posts?.length
+                        ? { status: "done",    data: data.posts }
+                        : { status: "private", data: PRIVATE_MSG.posts  },
+          reels:      { status: "private", data: PRIVATE_MSG.reels      },
+          highlights: { status: "private", data: PRIVATE_MSG.highlights },
+        });
+      } else {
+        if (data.posts?.length) setTab("posts", { status: "done", data: data.posts });
+        else                    setTab("posts", IDLE);
+      }
+
+    } catch {
+      if (searchId.current !== id) return;
+      setError("Network error. Please try again.");
+      setTabData({ stories: IDLE, posts: IDLE, reels: IDLE, highlights: IDLE });
+    } finally {
+      if (searchId.current === id) setSearchLoading(false);
+    }
+  };
+
+  // fetch logic extracted so both clickTab and retryTab can use it
+  const fetchTab = async (tab, u, id) => {
+    setTab(tab, LOAD);
+    try {
+      const res  = await fetch(`/api/instagram?username=${encodeURIComponent(u)}&type=${tab}`);
+      const data = await res.json();
+      if (searchId.current !== id) return;
+      if (data.error) setTab(tab, { status: "error", data: data.error });
+      else            setTab(tab, { status: "done",  data: data[tab] || data.posts || [] });
+    } catch {
+      if (searchId.current !== id) return;
+      setTab(tab, { status: "error", data: "Failed to load. Please try again." });
+    }
+  };
+
+  const clickTab = (tab) => {
+    setActiveTab(tab);
+    const current = tabData[tab];
+    if (current.status === "done" || current.status === "loading" || current.status === "private") return;
+    fetchTab(tab, currentUser.current, searchId.current);
+  };
+
+  // Retry a failed tab — force re-fetch regardless of current state
+  const retryTab = (tab) => {
+    fetchTab(tab, currentUser.current, searchId.current);
+  };
+
+  // Retry the whole search with the last username
+  const retrySearch = () => {
+    if (currentUser.current) search(currentUser.current);
+  };
+
+  const renderTabContent = (overrideTab) => {
+    const tab = overrideTab || activeTab;
+    if (!tab) return null;
+    const { status, data } = tabData[tab];
+    const tabCfg = TABS.find((t) => t.key === tab);
+
+    if (status === "idle" || status === "loading") return tabCfg?.skeleton();
+
+    if (status === "private") return (
+      <div className="text-center py-5">
+        <i className="fas fa-lock fa-2x d-block mb-3" style={{ color: "#e1306c", opacity: 0.6 }} />
+        <p className="text-muted mb-0">{data}</p>
+      </div>
+    );
+
+    if (status === "error") return (
+      <div className="text-center py-4">
+        <i className="fas fa-exclamation-circle fa-2x d-block mb-3 text-warning opacity-75" />
+        <p className="text-muted mb-3" style={{ fontSize: "14px" }}>{data}</p>
+        <button
+          className="btn btn-sm btn-outline-secondary"
+          onClick={() => retryTab(tab)}
+        >
+          <i className="fas fa-redo me-2" />Try Again
+        </button>
+      </div>
+    );
+
+    if (tab === "stories")    return <StoriesGrid   items={data} />;
+    if (tab === "posts")      return <MediaGrid     items={data} />;
+    if (tab === "reels")      return <MediaGrid     items={data} />;
+    if (tab === "highlights") return <HighlightsGrid items={data} />;
+    return null;
+  };
+
+  return {
+    searchLoading, error, profile, activeTab, tabData,
+    search, clickTab, retrySearch, renderTabContent,
+  };
+}

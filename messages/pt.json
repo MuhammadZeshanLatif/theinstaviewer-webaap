@@ -1,0 +1,56 @@
+{
+    "nav":  {
+                "viewsStories":  "ver histórias",
+                "blog":  "Blog",
+                "viewer":  "Visualizador",
+                "downloader":  "Downloader",
+                "about":  "Sobre",
+                "contact":  "Contato"
+            },
+    "footer":  {
+                   "tagline":  "Sua ferramenta definitiva para visualizar histórias do Instagram anonimamente. Segura, protegida e totalmente gratuita para usar.",
+                   "quickLinks":  "Links rápidos",
+                   "legal":  "Legal",
+                   "newsletter":  "Boletim informativo",
+                   "newsletterDesc":  "Mantenha-se atualizado com os recursos e dicas mais recentes.",
+                   "emailPlaceholder":  "Seu e-mail",
+                   "subscribe":  "Inscrever-se",
+                   "copyright":  "© 2025 TheInstaViewer. Todos os direitos reservados.",
+                   "madeWith":  "Criado com",
+                   "privacyPolicy":  "Política de Privacidade",
+                   "termsOfService":  "Termos de Serviço",
+                   "cookiePolicy":  "Política de Cookies",
+                   "viewsStories":  "ver histórias",
+                   "blog":  "Blog",
+                   "viewer":  "Visualizador",
+                   "downloader":  "Downloader",
+                   "about":  "Sobre",
+                   "contact":  "Contato"
+               },
+    "pages":  {
+                  "about":  {
+                                "title":  "Sobre nós - TheInstaViewer | Visualizador anônimo de stories do Instagram",
+                                "description":  "Conheça o TheInstaViewer, o principal visualizador anônimo de stories do Instagram. Descubra nossa missão de oferecer navegação segura, protegida e privada no Instagram."
+                            },
+                  "contact":  {
+                                  "title":  "Contato - TheInstaViewer | Suporte e ajuda",
+                                  "description":  "Entre em contato com o TheInstaViewer para suporte, feedback ou dúvidas sobre nosso visualizador anônimo de stories do Instagram. Estamos aqui para ajudá-lo a navegar com privacidade."
+                              },
+                  "privacyPolicy":  {
+                                        "title":  "Política de Privacidade - TheInstaViewer | Proteção de dados",
+                                        "description":  "Leia a Política de Privacidade do TheInstaViewer para entender como protegemos seus dados ao oferecer serviços de visualização anônima de stories do Instagram."
+                                    },
+                  "terms":  {
+                                "title":  "Termos de Serviço - TheInstaViewer | Acordo do usuário",
+                                "description":  "Leia os Termos de Serviço do TheInstaViewer para entender as regras e diretrizes de uso do nosso visualizador anônimo de stories do Instagram."
+                            },
+                  "viewer":  {
+                                 "title":  "Instagram Viewer – Perfis, Posts, Reels \u0026 Stories | TheInstaViewer",
+                                 "description":  "Veja qualquer perfil público do Instagram de forma anônima. Explore posts, reels, stories e destaques sem fazer login."
+                             },
+                  "downloader":  {
+                                     "title":  "Downloader de Instagram para Vídeos e Reels | TheInstaViewer",
+                                     "description":  "Use nosso downloader do Instagram para salvar vídeos, fotos, reels, stories e IGTV em alta qualidade. Rápido, seguro, gratuito, sem login em qualquer dispositivo."
+                                 }
+              }
+}

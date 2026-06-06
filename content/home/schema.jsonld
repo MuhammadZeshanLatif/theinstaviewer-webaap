@@ -1,0 +1,211 @@
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "name": "TheInstaViewer",
+      "url": "https://theinstaviewer.com",
+      "logo": "https://theinstaviewer.com/assets/images/TheInstaViewer-logo.webp",
+      "description": "Anonymous Instagram story viewer and downloader",
+      "sameAs": [
+        "https://facebook.com/TheInstaViewer",
+        "https://twitter.com/TheInstaViewer",
+        "https://instagram.com/TheInstaViewer"
+      ],
+      "contactPoint": {
+        "@type": "ContactPoint",
+        "contactType": "customer service",
+        "email": "support@theinstaviewer.com"
+      }
+    },
+    {
+      "@type": "WebSite",
+      "url": "https://theinstaviewer.com",
+      "name": "TheInstaViewer",
+      "potentialAction": {
+        "@type": "SearchAction",
+        "target": "https://theinstaviewer.com/?username={search_term_string}",
+        "query-input": "required name=search_term_string"
+      }
+    },
+    {
+      "@type": "HowTo",
+      "name": "How to Use TheInstaViewer Instagram Story Viewer",
+      "description": "Step-by-step guide to view Instagram Stories anonymously.",
+      "step": [
+        {
+          "@type": "HowToStep",
+          "name": "Search for Instagram Public Account",
+          "text": "Go to Instagram and search a public account username."
+        },
+        {
+          "@type": "HowToStep",
+          "name": "Copy the Username",
+          "text": "Copy the Instagram username you want to view."
+        },
+        {
+          "@type": "HowToStep",
+          "name": "Paste Username",
+          "text": "Paste the username in the search bar on TheInstaViewer."
+        },
+        {
+          "@type": "HowToStep",
+          "name": "Select Story or Highlight",
+          "text": "Choose the story or highlight to watch anonymously."
+        },
+        {
+          "@type": "HowToStep",
+          "name": "Download",
+          "text": "Download stories, reels, or posts instantly."
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Can I view stories of private Instagram accounts?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. Our Instagram story viewer tool highly respects user's privacy so it doesn't let people view private stories or accounts. Private Instagram accounts cannot be viewed due to Instagram Terms of Service. You can only access content that is publicly available."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does the service keep records of my activity?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No, we do not track or store any data. Your browsing is fully anonymous."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What formats are supported for downloads?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "We provide reliable download options that keep things simple. Images are saved in JPEG format while videos are downloaded as MP4 files. All content is downloaded in the highest quality available based on the original file uploaded to Instagram."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How can I use the downloaded files later?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "All content belongs to its original owner. For this reason, downloaded materials should be used carefully and responsibly. They are meant for personal viewing or for getting inspiration. Such limitations do not apply to content that is publicly available on the internet."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I recover expired Instagram Stories?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No, once a story expires or is deleted, it cannot be restored."
+          }
+        }
+      ]
+    },
+   {
+    "@type": "ImageObject",
+    "name": "Instagram Story Viewer Anonymous Login Free",
+    "description": "Watch Instagram stories anonymously without login using TheInstaViewer.",
+    "url": "https://theinstaviewer.com/assets/images/pics/instagram-story-viewer-anonymous-login-free.webp",
+    "uploadDate": "2025-10-02T00:00:00+05:00",
+    "inLanguage": "en",
+    "keywords": "Instagram story viewer, anonymous Instagram viewer, TheInstaViewer, story viewer free",
+    "publisher": {
+      "@type": "Organization",
+      "name": "TheInstaViewer",
+      "logo": {
+        "@type": "ImageObject",
+        "url": "https://theinstaviewer.com/assets/images/logo.png"
+      }
+    }
+  },
+  {
+    "@type": "ImageObject",
+    "name": "Instant Access Private Instagram Story Viewer",
+    "description": "Access Instagram stories instantly and privately with TheInstaViewer.",
+    "url": "https://theinstaviewer.com/assets/images/pics/instant-access-private-instagram-story-viewer.webp",
+    "uploadDate": "2025-10-02T00:00:00+05:00",
+    "inLanguage": "en",
+    "keywords": "private Instagram story viewer, TheInstaViewer, instant story access, anonymous viewing",
+    "publisher": {
+      "@type": "Organization",
+      "name": "TheInstaViewer",
+      "logo": {
+        "@type": "ImageObject",
+        "url": "https://theinstaviewer.com/assets/images/logo.png"
+      }
+    }
+  },
+  {
+    "@type": "ImageObject",
+    "name": "Fast Secure Limitless Instagram Story Viewer",
+    "description": "Experience fast, secure, and limitless Instagram story viewing at TheInstaViewer.",
+    "url": "https://theinstaviewer.com/assets/images/pics/fast-secure-limitless-instagram-story-viewer.webp",
+    "uploadDate": "2025-10-02T00:00:00+05:00",
+    "inLanguage": "en",
+    "keywords": "fast Instagram viewer, secure story viewer, limitless story watching, TheInstaViewer",
+    "publisher": {
+      "@type": "Organization",
+      "name": "TheInstaViewer",
+      "logo": {
+        "@type": "ImageObject",
+        "url": "https://theinstaviewer.com/assets/images/logo.png"
+      }
+    }
+  },
+  {
+    "@type": "ImageObject",
+    "name": "Join Millions Instagram Story Viewer",
+    "description": "Millions trust TheInstaViewer for anonymous Instagram story viewing.",
+    "url": "https://theinstaviewer.com/assets/images/pics/join-millions-instagram-story-viewer.webp",
+    "uploadDate": "2025-10-02T00:00:00+05:00",
+    "inLanguage": "en",
+    "keywords": "millions users, TheInstaViewer trusted, anonymous story viewer, Instagram viewer tool",
+    "publisher": {
+      "@type": "Organization",
+      "name": "TheInstaViewer",
+      "logo": {
+        "@type": "ImageObject",
+        "url": "https://theinstaviewer.com/assets/images/logo.png"
+      }
+    }
+  },
+  {
+    "@type": "ImageObject",
+    "name": "TheInstaViewer Anonymous Story Viewer",
+    "description": "TheInstaViewer is the #1 platform to view Instagram stories anonymously.",
+    "url": "https://theinstaviewer.com/assets/images/pics/theinstaviewer-com-anonymous-story-viewer.webp",
+    "uploadDate": "2025-10-02T00:00:00+05:00",
+    "inLanguage": "en",
+    "keywords": "TheInstaViewer, anonymous story viewer, Instagram story viewer, private story viewing",
+    "publisher": {
+      "@type": "Organization",
+      "name": "TheInstaViewer",
+      "logo": {
+        "@type": "ImageObject",
+        "url": "https://theinstaviewer.com/assets/images/logo.png"
+      }
+    }
+  },
+  {
+    "@type": "ImageObject",
+    "name": "Watch Smarter Freely Instagram Story Viewer",
+    "description": "Watch Instagram stories smarter and freely with TheInstaViewer.",
+    "url": "https://theinstaviewer.com/assets/images/pics/watch-smarter-freely-instagram-story-viewer.webp",
+    "uploadDate": "2025-10-02T00:00:00+05:00",
+    "inLanguage": "en",
+    "keywords": "watch Instagram stories free, TheInstaViewer, smart story viewer, free story access",
+    "publisher": {
+      "@type": "Organization",
+      "name": "TheInstaViewer",
+      "logo": {
+        "@type": "ImageObject",
+        "url": "https://theinstaviewer.com/assets/images/logo.png"
+      }
+    }
+  }
+  ]
+}

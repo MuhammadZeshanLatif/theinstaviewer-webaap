@@ -1,0 +1,567 @@
+<!-- Hero Section -->
+    <section class="hero-section py-5 ">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-lg-6">
+                    <h1 class="hero-title">
+                        Instagram Story Viewer <span class="text-primary">❤️Watch & Download</span>
+                        Anonymously 🕵️
+                    </h1>
+                    <!-- Instagram Username Input -->
+                    <div class="search-container mt-4">
+                        <div class="input-group input-group-lg">
+                            <span class="input-group-text"><i class="fab fa-instagram"></i></span>
+                            <input type="text" class="form-control" id="usernameInput"
+                                placeholder="Enter Instagram username...">
+                            <button class="btn btn-primary" type="button" id="searchBtn">
+                                <i class="fas fa-search me-2"></i><span data-i18n="search_button">View Stories</span>
+                            </button>
+                        </div>
+                        <small class="form-text text-muted mt-2">
+                            <i class="fas fa-shield-alt me-1"></i>
+                            <span>100% Anonymous • No Login Required • Completely Free</span>
+                            <br>
+                            <span>Curious what someone is posting? View Instagram stories quietly, safely, and
+                                anonymously.</span>
+                            <br>
+                            <span id="lastUpdated"></span>
+                        </small>
+
+                        <!-- Celebrity Suggestion Chips -->
+                        <div class="celebrity-chips mt-3">
+                            <small class="text-muted mb-2 d-block">Popular Searches:</small>
+                            <div class="chips-container d-flex flex-wrap gap-2">
+                                <button class="chip-btn" data-username="cristiano">
+                                    <i class="fas fa-star me-1"></i>Cristiano Ronaldo
+                                </button>
+                                <button class="chip-btn" data-username="leomessi">
+                                    <i class="fas fa-star me-1"></i>Lionel Messi
+                                </button>
+                                <button class="chip-btn" data-username="selenagomez">
+                                    <i class="fas fa-star me-1"></i>Selena Gomez
+                                </button>
+                                <button class="chip-btn" data-username="kyliejenner">
+                                    <i class="fas fa-star me-1"></i>Kylie Jenner
+                                </button>
+
+                            </div>
+                        </div>
+
+                    </div>
+                    <br>
+                    <p class="hero-subtitle">
+                    </p>
+                </div>
+                <div class="col-lg-6">
+                    <div class="hero-image">
+                        <!-- Hero Mobile Carousel -->
+                        <div class="hero-mobile-container">
+                            <!-- Floating Icons -->
+                            <i class="fas fa-star floating-icon"></i>
+                            <i class="fas fa-heart floating-icon"></i>
+                            <i class="fas fa-thumbs-up floating-icon"></i>
+                            <i class="fas fa-camera floating-icon"></i>
+
+                            <div class="swiper hero-mobile-swiper">
+                                <div class="swiper-wrapper">
+                                    <!-- Mobile 1 - Search Interface -->
+                                    <!-- <div class="swiper-slide">
+                                        <div class="hero-mobile-mockup">
+                                            <div class="hero-mobile-frame">
+                                                <div class="hero-mobile-screen">
+                                                   
+                                                    <div class="mobile-status-bar">
+                                                        <div class="status-left">
+                                                             <span id="current-time">5:26:27 AM</span>
+                                                            <span id="current-date">Oct-14-2025</span>
+                                                        </div>
+                                                        <div class="status-right">
+                                                            <div class="signal-bars">
+                                                                <div class="signal-bar"></div>
+                                                                <div class="signal-bar"></div>
+                                                                <div class="signal-bar"></div>
+                                                                <div class="signal-bar"></div>
+                                                            </div>
+                                                            <i class="fas fa-wifi" style="font-size: 10px;"></i>
+                                                            <div class="battery-icon"></div>
+                                                        </div>
+                                                    </div>
+                                                    <img src="./assets/images/pics/instagram-story-viewer-search-public-account.webp" 
+                                                         alt="Instagram Story Viewer Search Interface" class="hero-mobile-content">
+                                                    <div class="hero-mobile-overlay">
+                                                        <button class="hero-action-btn" data-link="https://instagram.com/cristiano">
+                                                            <i class="fas fa-search me-2"></i>Search Stories
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                     -->
+                                    <!-- Mobile 2 - Stories & Highlights -->
+                                    <!-- <div class="swiper-slide">
+                                        <div class="hero-mobile-mockup">
+                                            <div class="hero-mobile-frame">
+                                                <div class="hero-mobile-screen">
+                                                   
+                                                    <div class="mobile-status-bar">
+                                                        <div class="status-left">
+                                                             <span id="current-time">5:26:27 AM</span>
+                                                            <span id="current-date">Oct-14-2025</span>
+                                                        </div>
+                                                        <div class="status-right">
+                                                            <div class="signal-bars">
+                                                                <div class="signal-bar"></div>
+                                                                <div class="signal-bar"></div>
+                                                                <div class="signal-bar"></div>
+                                                                <div class="signal-bar"></div>
+                                                            </div>
+                                                            <i class="fas fa-wifi" style="font-size: 10px;"></i>
+                                                            <div class="battery-icon"></div>
+                                                        </div>
+                                                    </div>
+                                                    <img src="./assets/images/pics/instagram-stories-viewer-highlights.webp" 
+                                                         alt="Instagram Stories and Highlights Viewer" class="hero-mobile-content">
+                                                    <div class="hero-mobile-overlay">
+                                                        <button class="hero-action-btn" data-link="https://instagram.com/leomessi">
+                                                            <i class="fas fa-eye me-2"></i>View Stories
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                     -->
+                                    <!-- Mobile 3 - Video Content -->
+                                    <div class="swiper-slide">
+                                        <div class="hero-mobile-mockup">
+                                            <div class="hero-mobile-frame">
+                                                <div class="hero-mobile-screen">
+                                                    <!-- Status Bar -->
+                                                    <div class="mobile-status-bar">
+                                                        <div class="status-left">
+                                                            <span id="current-time">5:26:27 AM</span>
+                                                            <span id="current-date">Oct-14-2025</span>
+                                                        </div>
+                                                        <div class="status-right">
+                                                            <div class="signal-bars">
+                                                                <div class="signal-bar"></div>
+                                                                <div class="signal-bar"></div>
+                                                                <div class="signal-bar"></div>
+                                                                <div class="signal-bar"></div>
+                                                            </div>
+                                                            <i class="fas fa-wifi" style="font-size: 10px;"></i>
+                                                            <div class="battery-icon"></div>
+                                                        </div>
+                                                    </div>
+                                                    <img class="hero-mobile-content"
+                                                        src="./assets/images/pics/fast-secure-limitless-instagram-story-viewer.webp"
+                                                        alt="Futuristic Instagram Story Viewer highlighting no limits, ultra-fast speed, and 100% secure anonymous story viewing at theinstaviewer.com"
+                                                        loading="lazy">
+                                                    <div class="hero-mobile-overlay">
+                                                        <button class="hero-action-btn"
+                                                            data-link="./assets/videos/fast-secure-limitless-instagram-story-viewer.mp4">
+                                                            <i class="fas fa-play me-2"></i>Watch Videos
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="swiper-slide">
+                                        <div class="hero-mobile-mockup">
+                                            <div class="hero-mobile-frame">
+                                                <div class="hero-mobile-screen">
+                                                    <!-- Status Bar -->
+                                                    <div class="mobile-status-bar">
+                                                        <div class="status-left">
+                                                            <span id="current-time">5:26:27 AM</span>
+                                                            <span id="current-date">Oct-14-2025</span>
+                                                        </div>
+                                                        <div class="status-right">
+                                                            <div class="signal-bars">
+                                                                <div class="signal-bar"></div>
+                                                                <div class="signal-bar"></div>
+                                                                <div class="signal-bar"></div>
+                                                                <div class="signal-bar"></div>
+                                                            </div>
+                                                            <i class="fas fa-wifi" style="font-size: 10px;"></i>
+                                                            <div class="battery-icon"></div>
+                                                        </div>
+                                                    </div>
+                                                    <img class="hero-mobile-content"
+                                                        src="./assets/images/pics/instagram-story-viewer-anonymous-login-free.webp"
+                                                        alt="Instagram Story Viewer intro with glowing Instagram logo showing how to watch stories anonymously without login at theinstaviewer.com"
+                                                        loading="lazy">
+                                                    <div class="hero-mobile-overlay">
+                                                        <button class="hero-action-btn"
+                                                            data-link="./assets/videos/instagram-story-viewer-anonymous-login-free.mp4">
+                                                            <i class="fas fa-play me-2"></i>Watch Videos
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="swiper-slide">
+                                        <div class="hero-mobile-mockup">
+                                            <div class="hero-mobile-frame">
+                                                <div class="hero-mobile-screen">
+                                                    <!-- Status Bar -->
+                                                    <div class="mobile-status-bar">
+                                                        <div class="status-left">
+                                                            <span id="current-time">5:26:27 AM</span>
+                                                            <span id="current-date">Oct-14-2025</span>
+                                                        </div>
+                                                        <div class="status-right">
+                                                            <div class="signal-bars">
+                                                                <div class="signal-bar"></div>
+                                                                <div class="signal-bar"></div>
+                                                                <div class="signal-bar"></div>
+                                                                <div class="signal-bar"></div>
+                                                            </div>
+                                                            <i class="fas fa-wifi" style="font-size: 10px;"></i>
+                                                            <div class="battery-icon"></div>
+                                                        </div>
+                                                    </div>
+                                                    <img class="hero-mobile-content"
+                                                        src="./assets/images/pics/instant-access-private-instagram-story-viewer.webp"
+                                                        alt="Instagram Story Viewer features showing instant access, private viewing, and secure story browsing at theinstaviewer.com"
+                                                        loading="lazy">
+                                                    <div class="hero-mobile-overlay">
+                                                        <button class="hero-action-btn"
+                                                            data-link="./assets/videos/instant-access-private-instagram-story-viewer.mp4">
+                                                            <i class="fas fa-play me-2"></i>Watch Videos
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="swiper-slide">
+                                        <div class="hero-mobile-mockup">
+                                            <div class="hero-mobile-frame">
+                                                <div class="hero-mobile-screen">
+                                                    <!-- Status Bar -->
+                                                    <div class="mobile-status-bar">
+                                                        <div class="status-left">
+                                                            <span id="current-time">5:26:27 AM</span>
+                                                            <span id="current-date">Oct-14-2025</span>
+                                                        </div>
+                                                        <div class="status-right">
+                                                            <div class="signal-bars">
+                                                                <div class="signal-bar"></div>
+                                                                <div class="signal-bar"></div>
+                                                                <div class="signal-bar"></div>
+                                                                <div class="signal-bar"></div>
+                                                            </div>
+                                                            <i class="fas fa-wifi" style="font-size: 10px;"></i>
+                                                            <div class="battery-icon"></div>
+                                                        </div>
+                                                    </div>
+                                                    <img class="hero-mobile-content"
+                                                        src="./assets/images/pics/join-millions-instagram-story-viewer.webp"
+                                                        alt="Outro scene with neon graphics showing millions of users enjoying secure and anonymous Instagram story viewing at theinstaviewer.com"
+                                                        loading="lazy">
+                                                    <div class="hero-mobile-overlay">
+                                                        <button class="hero-action-btn"
+                                                            data-link="./assets/videos/join-millions-instagram-story-viewer.mp4">
+                                                            <i class="fas fa-play me-2"></i>Watch Videos
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="swiper-slide">
+                                        <div class="hero-mobile-mockup">
+                                            <div class="hero-mobile-frame">
+                                                <div class="hero-mobile-screen">
+                                                    <!-- Status Bar -->
+                                                    <div class="mobile-status-bar">
+                                                        <div class="status-left">
+                                                            <span id="current-time">5:26:27 AM</span>
+                                                            <span id="current-date">Oct-14-2025</span>
+                                                        </div>
+                                                        <div class="status-right">
+                                                            <div class="signal-bars">
+                                                                <div class="signal-bar"></div>
+                                                                <div class="signal-bar"></div>
+                                                                <div class="signal-bar"></div>
+                                                                <div class="signal-bar"></div>
+                                                            </div>
+                                                            <i class="fas fa-wifi" style="font-size: 10px;"></i>
+                                                            <div class="battery-icon"></div>
+                                                        </div>
+                                                    </div>
+                                                    <img class="hero-mobile-content"
+                                                        src="./assets/images/pics/theinstaviewer-com-anonymous-story-viewer.webp"
+                                                        alt="Browser bar animation typing theinstaviewer.com with slogans: Your #1 Story Viewer, Anonymous & Secure"
+                                                        loading="lazy">
+                                                    <div class="hero-mobile-overlay">
+                                                        <button class="hero-action-btn"
+                                                            data-link="./assets/videos/theinstaviewer-com-anonymous-story-viewer.mp4">
+                                                            <i class="fas fa-play me-2"></i>Watch Videos
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="swiper-slide">
+                                        <div class="hero-mobile-mockup">
+                                            <div class="hero-mobile-frame">
+                                                <div class="hero-mobile-screen">
+                                                    <!-- Status Bar -->
+                                                    <div class="mobile-status-bar">
+                                                        <div class="status-left">
+                                                            <span id="current-time">5:26:27 AM</span>
+                                                            <span id="current-date">Oct-14-2025</span>
+                                                        </div>
+                                                        <div class="status-right">
+                                                            <div class="signal-bars">
+                                                                <div class="signal-bar"></div>
+                                                                <div class="signal-bar"></div>
+                                                                <div class="signal-bar"></div>
+                                                                <div class="signal-bar"></div>
+                                                            </div>
+                                                            <i class="fas fa-wifi" style="font-size: 10px;"></i>
+                                                            <div class="battery-icon"></div>
+                                                        </div>
+                                                    </div>
+                                                    <img class="hero-mobile-content"
+                                                        src="./assets/images/pics/watch-smarter-freely-instagram-story-viewer.webp"
+                                                        alt="Final cinematic outro with futuristic skyline, glowing Instagram logo, and brand message: Watch Smarter, Watch Freely at theinstaviewer.com"
+                                                        loading="lazy">
+                                                    <div class="hero-mobile-overlay">
+                                                        <button class="hero-action-btn"
+                                                            data-link="./assets/videos/watch-smarter-freely-instagram-story-viewer.mp4">
+                                                            <i class="fas fa-play me-2"></i>Watch Videos
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+
+
+                                    <!-- Mobile 4 - Download Feature -->
+                                    <!-- <div class="swiper-slide">
+                                        <div class="hero-mobile-mockup">
+                                            <div class="hero-mobile-frame">
+                                                <div class="hero-mobile-screen">
+                                                  
+                                                    <div class="mobile-status-bar">
+                                                        <div class="status-left">
+                                                             <span id="current-time">5:26:27 AM</span>
+                                                            <span id="current-date">Oct-14-2025</span>
+                                                        </div>
+                                                        <div class="status-right">
+                                                            <div class="signal-bars">
+                                                                <div class="signal-bar"></div>
+                                                                <div class="signal-bar"></div>
+                                                                <div class="signal-bar"></div>
+                                                                <div class="signal-bar"></div>
+                                                            </div>
+                                                            <i class="fas fa-wifi" style="font-size: 10px;"></i>
+                                                            <div class="battery-icon"></div>
+                                                        </div>
+                                                    </div>
+                                                    <img src="./assets/images/pics/download-instagram-stories-videos.webp" 
+                                                         alt="Download Instagram Stories and Videos" class="hero-mobile-content">
+                                                    <div class="hero-mobile-overlay">
+                                                        <button class="hero-action-btn" data-link="https://instagram.com/selenagomez">
+                                                            <i class="fas fa-download me-2"></i>Download Content
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div> -->
+
+                                    <!-- Mobile 5 - Anonymous Browsing -->
+                                    <!-- <div class="swiper-slide">
+                                        <div class="hero-mobile-mockup">
+                                            <div class="hero-mobile-frame">
+                                                <div class="hero-mobile-screen">
+                                                 
+                                                    <div class="mobile-status-bar">
+                                                        <div class="status-left">
+                                                             <span id="current-time">5:26:27 AM</span>
+                                                            <span id="current-date">Oct-14-2025</span>
+                                                        </div>
+                                                        <div class="status-right">
+                                                            <div class="signal-bars">
+                                                                <div class="signal-bar"></div>
+                                                                <div class="signal-bar"></div>
+                                                                <div class="signal-bar"></div>
+                                                                <div class="signal-bar"></div>
+                                                            </div>
+                                                            <i class="fas fa-wifi" style="font-size: 10px;"></i>
+                                                            <div class="battery-icon"></div>
+                                                        </div>
+                                                    </div>
+                                                    <img src="./assets/images/pics/anonymous-instagram-account-search.webp" 
+                                                         alt="Anonymous Instagram Account Search" class="hero-mobile-content">
+                                                    <div class="hero-mobile-overlay">
+                                                        <button class="hero-action-btn" data-link="https://instagram.com/therock">
+                                                            <i class="fas fa-user-secret me-2"></i>Browse Anonymously
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div> -->
+                                </div>
+
+                                <!-- Paginations -->
+                                <div class="swiper-pagination hero-pagination"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    
+
+    <section class="edge-section">
+        <div class="container">
+            <div class="row">
+                <div class="col-12 text-center">
+                    <h2 class="edge-title"> View Instagram Stories anonymously
+                    </h2>
+                    <div class="row fnt-1">
+
+                        <p class="text-light">
+                            Have you ever wanted to check someone's Instagram stories without the other person knowing
+                            that you viewed it? This can be done using an Instagram story viewer. It is a free tool that
+                            gives you the facility to watch anyone's public stories just by entering the username. The
+                            user can instantly view and download instagram stories, reels and photos straight to your
+                            phone and computer all while staying completely anonymous.
+                        </p>
+                        <hr>
+                        <p>
+                            Click “View Stories” to watch their latest Instagram stories. Also, if you want to save
+                            stories to view later, you need to download them to your device as Instagram stories expire
+                            after 24 hours.
+                        </p>
+                        <hr>
+                        <p>You might be wondering whether you have to create a new account to use our tool or enter your
+                            existing account login details. The answer is No. You are not required to enter any
+                            information to view other accounts on TheInstaViewer. Just make sure that you have entered
+                            the correct username, as entering the wrong username can lead to an error. Other than that,
+                            you can use our free tool to browse public Instagram accounts anonymously ultimately saving
+                            you time and unnecessary actions.</p>
+                        <hr>
+                        <p>
+                            What makes our service unique is that you can not only view Instagram stories with complete
+                            anonymity, but also access Instagram stories, reels, and posts that are up to 15 days old.
+                            In addition, our service is available to everyone no matter which part of the world you are
+                            viewing from.
+                        </p>
+
+                    </div>
+
+                </div>
+            </div>
+            <hr>
+        </div>
+    </section>
+
+    
+
+    <!-- Introduction -->
+
+
+    <!-- Features -->
+    <div class="row g-4">
+        <div class="col-12 text-center mb-5">
+            <h2 class="section-title">Insta Viewer Features</h2>
+        </div>
+        <div class="col-lg-4 col-md-6">
+            <div class="feature-card">
+                <div class="feature-img">
+                    <img src="./assets/images/pics/unlimited-access.webp"
+                        alt="Smartphone with social media icons and globe symbolizing unlimited access to Instagram viewer"
+                        loading="lazy">
+                </div>
+                <h3>Unlimited Access</h3>
+                <p>There are no limitations on how frequently you can browse.
+                </p>
+            </div>
+        </div>
+
+        <div class="col-lg-4 col-md-6">
+            <div class="feature-card">
+                <div class="feature-img">
+                    <img src="./assets/images/pics/high-quality-downloads.webp"
+                        alt="Icon of browser downloading high quality JPG photos and MP4 videos" loading="lazy">
+                </div>
+                <h3>High Quality Downloads</h3>
+                <p>Enables you to save high quality JPG photos and MP4 videos for later use.</p>
+            </div>
+        </div>
+
+        <div class="col-lg-4 col-md-6">
+            <div class="feature-card">
+                <div class="feature-img">
+                    <img src="./assets/images/pics/Usability-img.webp"
+                        alt="User-friendly interface icon representing easy usability of the platform" loading="lazy">
+                </div>
+                <h3>Usability</h3>
+                <p> we have created a user friendly interface that is easy to use.
+                </p>
+            </div>
+        </div>
+
+        <div class="col-lg-4 col-md-6 mx-auto">
+            <div class="feature-card">
+                <div class="feature-img">
+                    <img src="./assets/images/pics/safe-and-secure.webp"
+                        alt="Lock and user profile icon ensuring safe and secure browsing with SSL encryption"
+                        loading="lazy">
+                </div>
+                <h3>Safe and Secure</h3>
+                <p>We use SSL encryption to keep your browsing private and your information secure.
+                </p>
+            </div>
+        </div>
+
+
+        <div class="col-lg-4 col-md-6 mx-auto">
+            <div class="feature-card">
+                <div class="feature-img">
+                    <img src="./assets/images/pics/fast-speed.webp"
+                        alt="Lightning bolt icon indicating fast speed for quick anonymous results" loading="lazy">
+                </div>
+                <h3>Fast Speed</h3>
+                <p>This instagram story viewer is fast and quick to show result.
+                </p>
+            </div>
+        </div>
+        <div class="col-lg-4 col-md-6 mx-auto">
+            <div class="feature-card">
+                <div class="feature-img">
+                    <img src="./assets/images/pics/reliable-streaming.webp"
+                        alt="Streaming device icon for reliable error-free playback with smooth viewing quality"
+                        loading="lazy">
+                </div>
+                <h3>Reliable Streaming</h3>
+                <p>Enjoy error free playback ensuring smooth viewing without quality issues.
+                </p>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- How to Use Section -->
+
+    <!-- hillton ad  -->
