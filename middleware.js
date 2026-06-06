@@ -7,6 +7,7 @@ export function middleware(request) {
   if (
     pathname.startsWith("/_next") ||
     pathname.startsWith("/api") ||
+    pathname.startsWith("/admin") ||
     pathname.startsWith("/assets") ||
     pathname.startsWith("/components") ||
     pathname.startsWith("/blog") ||
