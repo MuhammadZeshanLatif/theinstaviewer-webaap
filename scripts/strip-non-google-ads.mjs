@@ -4,7 +4,8 @@ import { fileURLToPath } from "node:url";
 import { stripNonGoogleAds } from "../lib/stripNonGoogleAds.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const ROOT = path.join(__dirname, "..", "..");
+// Bundled static HTML now lives inside the project at ./legacy-site
+const ROOT = path.join(__dirname, "..", "legacy-site");
 
 const MARKER = /atOptions|bowlingprosperhalfbrother|atob\("PHN|groleegni|gizokraijaw|nap5k\.com\/tag/;
 

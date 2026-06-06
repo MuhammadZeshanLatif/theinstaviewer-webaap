@@ -1,0 +1,1019 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description"
+        content="Learn about TheInstaViewer - the leading anonymous Instagram story viewer. Discover our mission to provide safe, secure, and private Instagram browsing.">
+    <meta name="keywords"
+        content="about TheInstaViewer, instagram story viewer company, anonymous viewing, privacy focused">
+    <meta name="author" content="TheInstaViewer">
+
+    <!-- Open Graph Meta Tags -->
+    <meta property="og:title" content="About Us - TheInstaViewer | Anonymous Instagram Story Viewer">
+    <meta property="og:description"
+        content="Learn about TheInstaViewer - the leading anonymous Instagram story viewer. Discover our mission to provide safe, secure, and private Instagram browsing.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://theinstaviewer.com/about.html">
+    <meta property="og:image" content="assets/images/og-image.webp">
+
+    <title>About Us - TheInstaViewer | Anonymous Instagram Story Viewer</title>
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/x-icon" href="./favicon.ico">
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Open+Sans:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="assets/css/main.css?v=1.1">
+    <link rel="stylesheet" href="assets/css/components.css">
+    <link rel="stylesheet" href="assets/css/responsive.css">
+    <link rel="stylesheet" href="assets/css/dark-theme.css">
+
+    <!-- Page-specific styles -->
+    <style>
+        /* ── KEYFRAMES ── */
+        @keyframes heroFloat {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            33%       { transform: translateY(-14px) rotate(1deg); }
+            66%       { transform: translateY(-7px) rotate(-1deg); }
+        }
+        @keyframes orbPulse1 {
+            0%, 100% { transform: translate(0,0) scale(1); opacity:.7; }
+            50%       { transform: translate(-40px, 30px) scale(1.15); opacity:1; }
+        }
+        @keyframes orbPulse2 {
+            0%, 100% { transform: translate(0,0) scale(1); opacity:.6; }
+            50%       { transform: translate(35px,-35px) scale(1.1); opacity:.9; }
+        }
+        @keyframes shimmerBtn {
+            0%   { left:-100%; }
+            100% { left:220%; }
+        }
+        @keyframes badgePop {
+            0%   { transform:scale(1); }
+            50%  { transform:scale(1.05); }
+            100% { transform:scale(1); }
+        }
+
+        /* ══════════════════════════════════════
+           HERO SECTION
+        ══════════════════════════════════════ */
+        .about-hero {
+            padding: 110px 0 90px;
+            background: linear-gradient(135deg,
+                #E1306C 0%,
+                #833AB4 35%,
+                #405DE6 70%,
+                #1e2f97 100%);
+            color: white;
+            position: relative;
+            overflow: hidden;
+            min-height: 78vh;
+            display: flex;
+            align-items: center;
+        }
+
+        /* Dot-grid texture */
+        .about-hero::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background-image: radial-gradient(circle, rgba(255,255,255,0.12) 1px, transparent 1px);
+            background-size: 36px 36px;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* Orb 1 – top right */
+        .about-hero::after {
+            content: '';
+            position: absolute;
+            top: -120px;
+            right: -80px;
+            width: 580px;
+            height: 580px;
+            background: radial-gradient(circle, rgba(255,255,255,0.18) 0%, transparent 68%);
+            border-radius: 50%;
+            animation: orbPulse1 14s ease-in-out infinite;
+            pointer-events: none;
+        }
+
+        /* Orb 2 – bottom left (via extra element trick on .container) */
+        .about-hero .container {
+            position: relative;
+            z-index: 2;
+        }
+        .about-hero .container::before {
+            content: '';
+            position: absolute;
+            bottom: -200px;
+            left: -160px;
+            width: 480px;
+            height: 480px;
+            background: radial-gradient(circle, rgba(255,255,255,0.12) 0%, transparent 68%);
+            border-radius: 50%;
+            animation: orbPulse2 18s ease-in-out infinite;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .about-hero-content { position: relative; z-index: 2; }
+
+        .about-hero h1 {
+            font-weight: 800;
+            font-size: 3.6rem;
+            line-height: 1.15;
+            letter-spacing: -1px;
+            color: white;
+            text-shadow: 0 4px 28px rgba(0,0,0,0.22);
+            margin-bottom: 1.5rem;
+        }
+
+        .about-hero .lead,
+        .about-hero p {
+            color: rgba(255,255,255,0.93);
+            font-size: 1.08rem;
+            line-height: 1.88;
+            margin-bottom: 1.5rem;
+        }
+
+        /* Badges */
+        .hero-badges { display:flex; flex-wrap:wrap; gap:.85rem; margin-top:1.75rem; }
+        .hero-badge {
+            background: rgba(255,255,255,0.18);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(255,255,255,0.35);
+            padding: .65rem 1.35rem;
+            border-radius: 50px;
+            font-size: .86rem;
+            font-weight: 700;
+            color: white;
+            display: inline-flex;
+            align-items: center;
+            gap: .5rem;
+            transition: all .3s ease;
+            animation: badgePop 4s ease-in-out infinite;
+        }
+        .hero-badge:nth-child(2) { animation-delay: 1.3s; }
+        .hero-badge:nth-child(3) { animation-delay: 2.6s; }
+        .hero-badge:hover {
+            background: rgba(255,255,255,0.32);
+            transform: translateY(-4px);
+            box-shadow: 0 12px 28px rgba(0,0,0,0.22);
+        }
+        .hero-badge i { font-size:1rem; }
+
+        /* CTA Buttons */
+        .hero-cta-buttons { display:flex; gap:1rem; flex-wrap:wrap; margin-top:1.75rem; }
+
+        .btn.btn-light.btn-lg.px-4 {
+            background: white !important;
+            color: #E1306C !important;
+            font-weight: 700;
+            border-radius: 50px;
+            border: none;
+            box-shadow: 0 10px 32px rgba(0,0,0,0.28);
+            transition: all .3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        .btn.btn-light.btn-lg.px-4::after {
+            content:'';
+            position:absolute; top:0; left:-100%; width:60%; height:100%;
+            background: linear-gradient(90deg, transparent, rgba(225,48,108,0.15), transparent);
+            animation: shimmerBtn 3s ease-in-out infinite;
+        }
+        .btn.btn-light.btn-lg.px-4:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 16px 44px rgba(0,0,0,0.35);
+            color: #833AB4 !important;
+        }
+
+        .btn.btn-outline-light.btn-lg {
+            background: rgba(255,255,255,0.14);
+            backdrop-filter: blur(10px);
+            color: white;
+            border: 2px solid rgba(255,255,255,0.4);
+            border-radius: 50px;
+            font-weight: 600;
+            transition: all .3s ease;
+        }
+        .btn.btn-outline-light.btn-lg:hover {
+            background: rgba(255,255,255,0.26);
+            border-color: rgba(255,255,255,0.7);
+            color: white;
+            transform: translateY(-4px);
+        }
+
+        /* Stats row */
+        .hero-stats {
+            display: flex;
+            gap: 3rem;
+            margin-top: 2.5rem;
+            padding-top: 2rem;
+            border-top: 1px solid rgba(255,255,255,0.22);
+        }
+        .hero-stat { text-align:center; }
+        .hero-stat-number {
+            font-size: 2.6rem;
+            font-weight: 800;
+            color: white;
+            display: block;
+            line-height: 1;
+            margin-bottom: .4rem;
+            text-shadow: 0 2px 12px rgba(0,0,0,0.15);
+        }
+        .hero-stat-label {
+            font-size: .8rem;
+            color: rgba(255,255,255,0.88);
+            text-transform: uppercase;
+            letter-spacing: 1.3px;
+            font-weight: 700;
+        }
+
+        /* Hero image */
+        .hero-visual { position:relative; z-index:2; }
+        .hero-visual img {
+            width: 100%;
+            border-radius: 28px;
+            box-shadow:
+                0 40px 100px rgba(0,0,0,0.38),
+                0 0 0 1px rgba(255,255,255,0.08),
+                0 0 60px rgba(225,48,108,0.25);
+            animation: heroFloat 7s ease-in-out infinite;
+        }
+
+        /* ══════════════════════════════════════
+           MISSION / ABOUT SECTION
+        ══════════════════════════════════════ */
+        .about-section {
+            padding: 100px 0;
+            position: relative;
+            background: white;
+        }
+
+        .about-section .section-title {
+            font-size: 2.2rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #E1306C 0%, #833AB4 55%, #405DE6 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 1.5rem;
+            position: relative;
+            padding-bottom: 1rem;
+            display: inline-block;
+        }
+
+        .about-section .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: 0; left: 0;
+            width: 55px; height: 4px;
+            background: linear-gradient(135deg, #E1306C, #405DE6);
+            border-radius: 2px;
+        }
+
+        .about-section .lead {
+            font-size: 1.08rem;
+            line-height: 1.85;
+            color: #4a5568;
+        }
+
+        .about-section p { color:#4a5568; line-height:1.8; }
+
+        .about-section img {
+            border-radius: 24px;
+            box-shadow: 0 24px 70px rgba(225,48,108,0.16);
+            transition: all .4s ease;
+            width: 100%;
+            object-fit: cover;
+        }
+        .about-section img:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: 0 36px 90px rgba(225,48,108,0.28);
+        }
+
+        .every-item-center { display:flex; align-items:center; justify-content:center; }
+        .every-item-center img { max-width:100%; height:auto; }
+
+        /* ── FEATURE ITEMS ── */
+        .feature-item {
+            display: flex;
+            align-items: flex-start;
+            padding: 1.4rem 1.5rem;
+            background: linear-gradient(white, white) padding-box,
+                        linear-gradient(135deg, rgba(225,48,108,.22), rgba(64,93,230,.22)) border-box;
+            border: 1.5px solid transparent;
+            border-radius: 18px;
+            transition: all .35s ease;
+            margin-bottom: 1.15rem;
+            box-shadow: 0 3px 14px rgba(0,0,0,.05);
+        }
+        .feature-item:hover {
+            transform: translateX(8px);
+            box-shadow: 0 12px 36px rgba(225,48,108,.16);
+            background: linear-gradient(white, white) padding-box,
+                        linear-gradient(135deg, #E1306C, #405DE6) border-box;
+        }
+
+        /* Icon circle */
+        .feature-item > i {
+            width: 52px;
+            height: 52px;
+            border-radius: 14px;
+            background: linear-gradient(135deg, #E1306C, #833AB4, #405DE6);
+            display: flex !important;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            margin-right: 1.25rem;
+            font-size: 1.3rem !important;
+            color: white !important;
+            box-shadow: 0 8px 22px rgba(225,48,108,.32);
+            transition: all .3s ease;
+        }
+        .feature-item:hover > i {
+            transform: scale(1.12) rotate(8deg);
+            box-shadow: 0 12px 32px rgba(225,48,108,.45);
+        }
+
+        .feature-item h5 {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #1a1a2e;
+            margin-bottom: .4rem;
+        }
+        .feature-item p { color:#6b7280; margin-bottom:0; line-height:1.7; font-size:.95rem; }
+        .feature-list { margin-top:1.75rem; }
+
+        /* ══════════════════════════════════════
+           HOW IT WORKS / py-5 SECTIONS
+        ══════════════════════════════════════ */
+        section.py-5.bg-light {
+            background: linear-gradient(160deg, #f5f0ff 0%, #fff0f8 50%, #f0f5ff 100%) !important;
+            padding: 90px 0 !important;
+        }
+
+        section.py-5:not(.bg-light):not(.about-section):not(.about-hero):not(.cta-section) {
+            padding: 90px 0 !important;
+        }
+
+        .section-title.text-start {
+            font-size: 2rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #E1306C 0%, #833AB4 55%, #405DE6 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            position: relative;
+            padding-bottom: 1rem;
+            display: inline-block;
+            margin-bottom: 1.25rem;
+        }
+        .section-title.text-start::after {
+            content: '';
+            position: absolute;
+            bottom: 0; left: 0;
+            width: 50px; height: 4px;
+            background: linear-gradient(135deg, #E1306C, #405DE6);
+            border-radius: 2px;
+        }
+
+        /* Images in py-5 sections */
+        .use-intagram-content img {
+            border-radius: 22px !important;
+            box-shadow: 0 22px 65px rgba(225,48,108,.16) !important;
+            transition: all .4s ease !important;
+        }
+        .use-intagram-content img:hover {
+            transform: translateY(-8px) !important;
+            box-shadow: 0 32px 80px rgba(225,48,108,.26) !important;
+        }
+
+        /* Advantage list */
+        .list-unstyled li {
+            padding: 1.1rem 1.3rem;
+            background: white;
+            border-radius: 14px;
+            border-left: 4px solid #E1306C;
+            margin-bottom: .9rem;
+            transition: all .3s ease;
+            box-shadow: 0 2px 10px rgba(0,0,0,.05);
+        }
+        .list-unstyled li:hover {
+            transform: translateX(6px);
+            box-shadow: 0 8px 26px rgba(225,48,108,.13);
+            background: linear-gradient(135deg, #fff 0%, rgba(225,48,108,.03) 100%);
+        }
+        .list-unstyled li i { color:#E1306C; margin-right:.85rem; }
+        .list-unstyled li span { color:#4a5568; line-height:1.75; font-size:.98rem; }
+
+        /* ══════════════════════════════════════
+           TOP FEATURES SECTION
+        ══════════════════════════════════════ */
+        /* It already uses py-5 bg-light – inherits above. Cards: */
+        .row-cols-1 .col .d-flex.bg-white {
+            border-radius: 18px !important;
+            border: 1.5px solid transparent !important;
+            background: linear-gradient(white, white) padding-box,
+                        linear-gradient(135deg, rgba(225,48,108,.18), rgba(64,93,230,.18)) border-box !important;
+            border: 1.5px solid transparent !important;
+            box-shadow: 0 3px 16px rgba(0,0,0,.06) !important;
+            transition: all .35s ease !important;
+            padding: 1.4rem !important;
+        }
+        .row-cols-1 .col .d-flex.bg-white:hover {
+            transform: translateY(-7px) !important;
+            box-shadow: 0 16px 44px rgba(225,48,108,.15) !important;
+            background: linear-gradient(white, white) padding-box,
+                        linear-gradient(135deg, #E1306C, #405DE6) border-box !important;
+        }
+        .row-cols-1 .col .d-flex.bg-white > i {
+            color: #E1306C !important;
+            font-size: 1.3rem !important;
+        }
+
+        /* Section title centered (Top Features) */
+        .text-center .section-title {
+            font-size: 2.4rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #E1306C, #833AB4, #405DE6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            position: relative;
+            padding-bottom: 1rem;
+            display: inline-block;
+        }
+        .text-center .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: 0; left:50%; transform:translateX(-50%);
+            width: 65px; height: 4px;
+            background: linear-gradient(135deg, #E1306C, #833AB4, #405DE6);
+            border-radius: 2px;
+        }
+
+        .section-subtitle {
+            font-size: 1.1rem;
+            color: #6b7280;
+            line-height: 1.8;
+        }
+
+        /* ══════════════════════════════════════
+           CTA SECTION
+        ══════════════════════════════════════ */
+        .cta-section.bg-primary {
+            background: linear-gradient(135deg, #E1306C 0%, #833AB4 50%, #405DE6 100%) !important;
+            position: relative;
+            overflow: hidden;
+            padding: 80px 0 !important;
+        }
+        .cta-section::before {
+            content: '';
+            position: absolute;
+            top:-60%; right:-15%;
+            width:460px; height:460px;
+            background: radial-gradient(circle, rgba(255,255,255,.2), transparent 70%);
+            border-radius: 50%;
+            pointer-events: none;
+        }
+        .cta-section::after {
+            content: '';
+            position: absolute;
+            bottom:-60%; left:-10%;
+            width:360px; height:360px;
+            background: radial-gradient(circle, rgba(255,255,255,.13), transparent 70%);
+            border-radius: 50%;
+            pointer-events: none;
+        }
+        .cta-section .container { position:relative; z-index:1; }
+
+        .cta-section h2 {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: white;
+            margin-bottom: 1rem;
+        }
+        .cta-section .lead {
+            font-size: 1.1rem;
+            color: rgba(255,255,255,.93);
+            line-height: 1.75;
+        }
+        .cta-section .btn-light {
+            background: white !important;
+            color: #E1306C !important;
+            font-weight: 700;
+            border-radius: 14px;
+            padding: .9rem 2rem;
+            box-shadow: 0 8px 28px rgba(0,0,0,.22);
+            transition: all .3s ease;
+            border: none;
+        }
+        .cta-section .btn-light:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 16px 44px rgba(0,0,0,.32);
+            color: #833AB4 !important;
+        }
+
+        /* ══════════════════════════════════════
+           FOOTER
+        ══════════════════════════════════════ */
+        footer.footer {
+            background: linear-gradient(160deg, #080808, #111111) !important;
+            position: relative;
+        }
+        footer.footer::before {
+            content: '';
+            position: absolute;
+            top:0; left:0; right:0;
+            height: 3px;
+            background: linear-gradient(135deg, #E1306C, #833AB4, #405DE6);
+        }
+        footer.footer .btn-primary {
+            background: linear-gradient(135deg, #E1306C, #833AB4, #405DE6) !important;
+            border: none;
+            border-radius: 10px;
+        }
+
+        /* ══════════════════════════════════════
+           RESPONSIVE
+        ══════════════════════════════════════ */
+        @media (min-width: 992px) {
+            .about-hero { padding: 130px 0 100px; min-height: 82vh; }
+            .about-hero h1 { font-size: 4.2rem; }
+        }
+
+        @media (max-width: 768px) {
+            .about-hero { padding: 70px 0 60px; min-height: auto; }
+            .about-hero h1 { font-size: 2.4rem; letter-spacing:-.5px; }
+            .about-hero .lead { font-size: 1rem; }
+            .hero-stats { flex-direction: column; gap: 1.5rem; }
+            .hero-badges { flex-direction: column; }
+            .hero-cta-buttons { flex-direction: column; }
+            .btn.btn-light.btn-lg.px-4,
+            .btn.btn-outline-light.btn-lg { width:100%; justify-content:center; }
+            .about-section { padding: 60px 0; }
+            .about-section .section-title { font-size: 1.75rem; }
+            section.py-5.bg-light,
+            section.py-5:not(.bg-light):not(.about-section):not(.about-hero):not(.cta-section) { padding: 60px 0 !important; }
+            .cta-section.bg-primary { padding: 60px 0 !important; }
+            .cta-section h2 { font-size: 1.8rem; }
+            .feature-item { flex-direction: column; gap: .75rem; }
+            .feature-item > i { margin-right: 0; margin-bottom: .5rem; }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Header -->
+   
+    <header class="header sticky-top">
+        <nav class="navbar navbar-expand-lg navbar-light  shadow-sm">
+            <div class="container">
+                <a class="navbar-brand" href="index.html">
+                    <img src="assets/images/logo.webp" alt="TheInstaViewer Logo" height="40"
+                        class="d-inline-block align-text-top">
+                    <span class="brand-text">TheInstaViewer</span>
+                </a>
+
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <div class="collapse navbar-collapse" id="navbarNav">
+                    <ul class="navbar-nav ms-auto">
+                        <li class="nav-item">
+                            <a class="nav-link" href="index.html">Home</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="./blog/">Blog</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link active" href="about.html">About</a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a class="nav-link" href="contact.html">Contact</a>
+                        </li>
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" id="languageDropdown" role="button"
+                                data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="fas fa-globe me-1"></i>
+                                <span id="currentLanguageName">English</span>
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="languageDropdown">
+                                <li><a class="dropdown-item active" href="./index.html" data-lang="en">English</a></li>
+                                <li><a class="dropdown-item" href="./es/" data-lang="es">Spanish</a></li>
+                                <li><a class="dropdown-item" href="./fr/" data-lang="fr">French</a></li>
+                                <li><a class="dropdown-item" href="./de/" data-lang="de">German</a></li>
+                                <li><a class="dropdown-item" href="./it/" data-lang="it">Italian</a></li>
+                                <li><a class="dropdown-item" href="./ar/" data-lang="ar">Arabic</a></li>
+                                <li><a class="dropdown-item" href="./tr/" data-lang="tr">Turkish</a></li>
+                                <li><a class="dropdown-item" href="./vi/" data-lang="ve">Vietnamese</a></li>
+                                <li><a class="dropdown-item" href="./pt-BR/" data-lang="pt-BR">Portuguese</a></li>
+                                <li><a class="dropdown-item" href="./ko/" data-lang="ko">Korean</a></li>
+                            </ul>
+                        </li>
+                        <li class="nav-item">
+                            <button class="btn btn-link nav-link theme-toggle" id="themeToggle">
+                                <i class="fas fa-moon"></i>
+                            </button>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <div>
+        
+    </div>
+
+    <!-- ad slo 728x 90 -->
+    <div class="ad-banner my-3">
+        <div class="container">
+            <div class="ad-placeholder text-center">
+                <ins class="adsbygoogle"
+                     style="display:block"
+                     data-ad-client="ca-pub-7120092717820361"
+                     data-ad-slot="5578896826"
+                     data-ad-format="auto"
+                     data-full-width-responsive="true"></ins>
+                <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+            </div>
+        </div>
+    </div>
+
+    <!-- Page Header -->
+    <section class="about-hero">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-lg-7 about-hero-content">
+                    <h1 class="display-5 mb-4 fw-bold">View Instagram Stories Anonymously</h1>
+                    <p class="lead mb-4"> Want to stay updated on someone's Instagram posts secretly? Curious about your
+                        friends' stories without revealing yourself? Or need to check competitors' activities without
+                        being noticed? Our Instagram viewer lets you explore any public profile completely anonymously,
+                        no matter the reason. <br><br> With this anonymous Instagram story viewer you can always stay in
+                        the loop
+                        about new content such as posts, stories without the account owner ever knowing. <br><br> To
+                        access
+                        posts, stories, and more, simply type in the username. You will instantly see everything
+                        available on that public profile. </p>
+                    
+                    <div class="hero-badges mb-4">
+                        <span class="hero-badge">
+                            <i class="fas fa-shield-alt"></i>
+                            100% Anonymous
+                        </span>
+                        <span class="hero-badge">
+                            <i class="fas fa-lock"></i>
+                            Completely Secure
+                        </span>
+                        <span class="hero-badge">
+                            <i class="fas fa-bolt"></i>
+                            Instant Access
+                        </span>
+                    </div>
+
+                    <div class="hero-cta-buttons mb-4">
+                        <a href="index.html" class="btn btn-light btn-lg px-4 py-3 rounded-pill fw-bold shadow-lg">
+                            <i class="fas fa-eye me-2"></i>
+                            Start Viewing Now
+                        </a>
+                        <a href="./blog/tools/how-to-watch-instagram-stories-anonymously-in-2025.html" class="btn btn-outline-light btn-lg px-4 py-3 rounded-pill fw-semibold">
+                            <i class="fas fa-book me-2"></i>
+                            Learn How It Works
+                        </a>
+                    </div>
+
+                    <div class="hero-stats">
+                        <div class="hero-stat">
+                            <span class="hero-stat-number">10M+</span>
+                            <span class="hero-stat-label">Users Trust Us</span>
+                        </div>
+                        <div class="hero-stat">
+                            <span class="hero-stat-number">100%</span>
+                            <span class="hero-stat-label">Anonymous</span>
+                        </div>
+                        <div class="hero-stat">
+                            <span class="hero-stat-number">24/7</span>
+                            <span class="hero-stat-label">Available</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-5 hero-visual d-none d-lg-block">
+                    <img src="assets/images/about-images/instagram-story-viewer.webp" alt="Instagram Story Viewer" class="img-fluid rounded-4 shadow-lg">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- About Content -->
+    <section class="about-section py-5">
+        <div class="container">
+            <div class="row align-items-center mb-5">
+                <div class="col-lg-6">
+                    <h2 class="section-title">Our Mission</h2>
+                    <p class="lead">At TheInstaViewer, we believe that privacy and curiosity should go hand in hand. Our mission is to provide a safe, secure, and completely anonymous way to <a href="index.html" title="View Instagram Stories Anonymously" class="text-primary fw-semibold">view Instagram stories</a> without compromising your digital footprint.</p>
+                    <p>In today's digital age, social media has become an integral part of our lives. However, the desire to browse content privately while maintaining anonymity has never been stronger. That's where TheInstaViewer comes in – bridging the gap between curiosity and privacy. Learn more about <a href="./blog/privacy/instagram-privacy-protection-guide-2025.html" title="Instagram Privacy Protection Guide" class="text-primary fw-semibold">protecting your Instagram privacy</a>.</p>
+                    <p>We understand that sometimes you want to check out someone's Instagram stories without them knowing you were there. Whether it's keeping up with trends, conducting market research, or simply satisfying your curiosity, our platform ensures your browsing remains completely invisible. Explore our blog for more tips on anonymous viewing.</p>
+                </div>
+                <div class="col-lg-6 every-item-center">
+                    <img src="assets/images/blog/adasfed.webp" alt="Our Mission" class="img-fluid">
+                </div>
+            </div>
+
+            <div class="row align-items-center mb-5">
+                <div class="col-lg-6 order-lg-2">
+                    <h2 class="section-title">Why Choose TheInstaViewer?</h2>
+                    <div class="feature-list">
+                        <div class="feature-item">
+                            <i class="fas fa-shield-alt text-primary"></i>
+                            <div>
+                                <h5>100% Anonymous</h5>
+                                <p>Your identity remains completely hidden. No traces, no footprints, no evidence of your visit. Read our <a href="./blog/privacy/why-users-trust-anonymous-instagram-viewers.html" title="Why Users Trust Anonymous Instagram Viewers" class="text-primary fw-semibold">privacy guide</a> to learn more.</p>
+                            </div>
+                        </div>
+                        <div class="feature-item">
+                            <i class="fas fa-lock text-primary"></i>
+                            <div>
+                                <h5>Secure & Private</h5>
+                                <p>End-to-end encryption ensures your browsing data is never stored or tracked.</p>
+                            </div>
+                        </div>
+                        <div class="feature-item">
+                            <i class="fas fa-user-times text-primary"></i>
+                            <div>
+                                <h5>No Account Required</h5>
+                                <p>Start viewing Instagram stories immediately without creating an account or logging in.</p>
+                            </div>
+                        </div>
+                        <div class="feature-item">
+                            <i class="fas fa-mobile-alt text-primary"></i>
+                            <div>
+                                <h5>Cross-Platform</h5>
+                                <p>Works seamlessly on all devices - desktop, mobile, and tablet.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-6 order-lg-1 d-none d-lg-block">
+                    <div class="about-hero-visual p-3">
+                        <img src="assets/images/about-images/instagram-story-viewer.webp" alt="View Instagram stories"
+                            class="img-fluid rounded">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- How it works -->
+    <section class="py-5 bg-light">
+        <div class="container">
+            <div class="row align-items-center gy-4">
+                <div class="col-md-6">
+                    <h2 class="section-title text-start">Watch Instagram Stories</h2>
+                    <p>Our main aim with TheInstaViewer is to provide easy access to public content like posts and
+                        stories. This helps you monitor updates and grab useful media whenever needed. A key benefit is
+                        total privacy protection. Plus, everything is available at no cost.</p>
+                    <p>Enjoy full features right away. Just enter the username to explore the profile details, see
+                        recent updates, new posts, and all changes.
+                    </p>
+                    <p>What really sets us apart is that there's zero signup required. Simply visit the site, enter the
+                        profile username, and press enter. You won't be required to share any personal details or
+                        connect your Instagram account, so your privacy stays 100% protected.
+                    </p>
+                </div>
+                <div class="col-md-6 col-lg-6 col-sm-12 use-intagram-content">
+                    <img src="./assets/images/about-images/insta-viewer.webp"
+                        alt="Illustration of hands holding a smartphone with chat bubbles, messages, and privacy icons"
+                        loading="lazy" class="img-fluid rounded">
+                </div>
+            </div>
+        </div>
+    </section>
+    <section class="py-5">
+        <div class="container">
+            <div class="row align-items-center gy-4">
+                <div class="col-md-6 col-lg-6 col-sm-12 use-intagram-content">
+                    <img src="./assets/images/about-images/view-insta-stories.webp"
+                        alt="view Instagram stories"
+                        loading="lazy" class="img-fluid rounded">
+                </div>
+                <div class="col-md-6">
+
+                    <h2 class="section-title text-start">Advantages of Insta Viewer</h2>
+                    <p>Using TheInstaViewer for anonymous story viewing offers these advantages:
+                    </p>
+                    <ul class="list-unstyled">
+                        <li class="mb-3 d-flex align-items-start">
+                            <i class="fas fa-check-circle text-primary fs-5 me-3 mt-1"></i>
+                            <span>Stay on top of profile updates. Get notified of fresh posts and stories from accounts you
+                            follow secretly.</span>
+                        </li>
+                        <li class="mb-3 d-flex align-items-start">
+                            <i class="fas fa-check-circle text-primary fs-5 me-3 mt-1"></i>
+                            <span>Check content from friends, family, or anyone else without needing your own account. Perfect
+                            if you prefer avoiding signups or only need occasional views.</span>
+                        </li>
+                        <li class="mb-3 d-flex align-items-start">
+                            <i class="fas fa-check-circle text-primary fs-5 me-3 mt-1"></i>
+                            <span>Full privacy guaranteed. Account owners won't see that you've checked their profile or
+                            stories.</span>
+                        </li>
+                        <li class="mb-3 d-flex align-items-start">
+                            <i class="fas fa-check-circle text-primary fs-5 me-3 mt-1"></i>
+                            <span>Super simple process. Enter the username, and all content like posts, photos, videos, and
+                            stories appears instantly.</span>
+                        </li>
+                    </ul>
+                    <p>TheInstaViewer works anytime, from any device with internet and a browser - phone, computer, or
+                        tablet.
+                    </p>
+                </div>
+
+            </div>
+        </div>
+    </section>
+    <!-- Top Features Section -->
+    <section class="py-5 bg-light">
+        <div class="container">
+            <div class="row justify-content-center">
+                <div class="col-lg-10">
+
+                    <!-- Title -->
+                    <div class="text-center mb-5">
+                        <h2 class="section-title">
+                            Top Features of TheInstaViewer
+                        </h2>
+                    </div>
+
+                    <!-- Main Description -->
+                    <div class="section-subtitle text-center mb-5">
+                        A standout feature is instant access without any registration. Jump straight into viewing public
+                        profiles privately.
+                    </div>
+
+                    <!-- Highlights List -->
+                    <div class="row g-4 mb-5">
+                        <div class="col-12">
+                            <p class="mb-4 text-center"><strong class="fs-5">Other highlights include:</strong></p>
+
+                            <div class="row row-cols-1 row-cols-md-2 g-4">
+                                <div class="col">
+                                    <div class="d-flex align-items-start p-3 bg-white rounded shadow-sm h-100">
+                                        <i class="fas fa-check-circle text-primary fs-5 me-3 mt-1"></i>
+                                        <p class="mb-0">Track profile changes and download content for free unlike many
+                                            paid alternatives.</p>
+                                    </div>
+                                </div>
+                                <div class="col">
+                                    <div class="d-flex align-items-start p-3 bg-white rounded shadow-sm h-100">
+                                        <i class="fas fa-check-circle text-primary fs-5 me-3 mt-1"></i>
+                                        <p class="mb-0">Complete privacy: No personal details needed, and all activity
+                                            stays hidden.</p>
+                                    </div>
+                                </div>
+                                <div class="col">
+                                    <div class="d-flex align-items-start p-3 bg-white rounded shadow-sm h-100">
+                                        <i class="fas fa-check-circle text-primary fs-5 me-3 mt-1"></i>
+                                        <p class="mb-0">All you need is an internet connection and it will work on all
+                                            devices and browsers.</p>
+                                    </div>
+                                </div>
+                                <div class="col">
+                                    <div class="d-flex align-items-start p-3 bg-white rounded shadow-sm h-100">
+                                        <i class="fas fa-check-circle text-primary fs-5 me-3 mt-1"></i>
+                                        <p class="mb-0">View Instagram stories, posts and reels and save them directly
+                                            to your device.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Closing Paragraphs -->
+                    <div class="mt-5 pt-4 text-center">
+                        <p class="fs-5 mb-4">
+                            We are always improving TheInstaViewer to make it faster and better. Many users already rely
+                            on it daily.
+                        </p>
+                        <p class="fs-5 mb-4">
+                            These options make Instagram story viewer a top choice for private browsing. It's ideal if
+                            you're avoiding account creation or just want discreet access to public Instagram content.
+                        </p>
+                        <p class="fs-5 fw-semibold">
+                            TheInstaViewer is perfect for you if you want to browse other profiles without creating your
+                            own account. Stay updated, download anything you like, and we'll handle everything to keep
+                            it comfortable and anonymous.
+                        </p>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section class="cta-section py-5 bg-primary text-white">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-lg-8">
+                    <h2>Ready to Browse Instagram Anonymously?</h2>
+                    <p class="lead">Join millions of users who trust TheInstaViewer for their private Instagram browsing needs. Check out our <a href="./blog/tools/how-to-watch-instagram-stories-anonymously-in-2025.html" title="How to Watch Instagram Stories Anonymously" class="text-white fw-semibold"><u>complete guide</u></a> to get started.</p>
+                </div>
+                <div class="col-lg-4 text-lg-end">
+                    <a href="index.html" class="btn btn-light btn-lg">
+                        <i class="fas fa-eye me-2"></i>Start Viewing Now
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer bg-dark text-white py-5">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-4 mb-4">
+                    <h5>TheInstaViewer</h5>
+                    <p>Your ultimate tool for viewing Instagram stories anonymously. Safe, secure, and completely free
+                        to use.</p>
+                    <div class="social-links">
+                        <a href="https://x.com/TheInstaViewer" target="_blank" class="text-white me-3"><i
+                                class="fab fa-twitter"></i></a>
+                        <a href="https://www.facebook.com/profile.php?id=61582126665919" target="_blank"
+                            class="text-white me-3"><i class="fab fa-facebook"></i></a>
+                        <a href="https://www.instagram.com/theinstaviewers7/" target="_blank" class="text-white me-3"><i
+                                class="fab fa-instagram"></i></a>
+                        <a href="https://www.pinterest.com/theinstaviewer/" target="_blank" class="text-white me-3"><i
+                                class="fab fa-pinterest"></i></a>
+                    </div>
+                </div>
+
+                <div class="col-lg-2 col-md-6 mb-4">
+                    <h6>Quick Links</h6>
+                    <ul class="list-unstyled">
+                        <li><a href="index.html" class="text-white-50">Home</a></li>
+                        <li><a href="./blog" class="text-white-50">Blog</a></li>
+                        <li><a href="about.html" class="text-white-50">About</a></li>
+                        <li><a href="contact.html" class="text-white-50">Contact</a></li>
+                    </ul>
+                </div>
+
+                <div class="col-lg-2 col-md-6 mb-4">
+                    <h6>Legal</h6>
+                    <ul class="list-unstyled">
+                        <li><a href="privacy.html" class="text-white-50">Privacy Policy</a></li>
+                        <li><a href="terms.html" class="text-white-50">Terms of Service</a></li>
+                        <li><a href="#" class="text-white-50">Cookie Policy</a></li>
+                    </ul>
+                </div>
+
+                <div class="col-lg-4 mb-4">
+                    <h6>Newsletter</h6>
+                    <p>Stay updated with the latest features and tips.</p>
+                    <div class="input-group">
+                        <input type="email" class="form-control" placeholder="Your email">
+                        <button class="btn btn-primary" type="button">Subscribe</button>
+                    </div>
+                </div>
+            </div>
+
+            <hr class="my-4">
+
+            <div class="row align-items-center">
+                <div class="col-md-6">
+                    <p class="mb-0">&copy; 2025 TheInstaViewer. All rights reserved.</p>
+                </div>
+                <div class="col-md-6 text-md-end">
+                    <p class="mb-0">Made with <i class="fas fa-heart text-danger"></i> for Instagram lovers</p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Custom JavaScript -->
+    <script src="assets/js/main.js?v=1.1"></script>
+</body>
+
+</html>

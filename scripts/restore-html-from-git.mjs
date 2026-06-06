@@ -4,7 +4,8 @@ import { fileURLToPath } from "node:url";
 import git from "isomorphic-git";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const ROOT = path.join(__dirname, "..", "..");
+// Project root (its git repo holds the bundled ./legacy-site HTML)
+const ROOT = path.join(__dirname, "..");
 
 function collectEmptyHtmlFiles(dir, files = []) {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
