@@ -16,10 +16,11 @@ export function formatNumber(n) {
   return n.toString();
 }
 
-// Media is proxied through the Python scraper backend (not a Next.js API
-// route) — it streams Instagram CDN content with spoofed Referer/Origin
-// headers that browsers won't let client-side JS set.
-const PROXY_BASE = "https://api.theinstaviewer.com/api/v2/proxy";
+// All scraping and media-proxying is served by the Python scraper backend
+// directly (no Next.js API routes — the frontend is a static export).
+const BACKEND_BASE = "https://api.theinstaviewer.com/api/v2";
+const PROXY_BASE = `${BACKEND_BASE}/proxy`;
+const USERNAME_PATTERN = /^[a-zA-Z0-9._]{1,30}$/;
 
 export const proxy = (url) =>
   url ? `${PROXY_BASE}?url=${encodeURIComponent(url)}` : "";
@@ -28,6 +29,9 @@ export const dlUrl = (url, filename) =>
   url
     ? `${PROXY_BASE}?url=${encodeURIComponent(url)}&download=1&filename=${encodeURIComponent(filename)}`
     : "";
+
+const fetchProfileData = (username, type) =>
+  fetch(`${BACKEND_BASE}/fetch?target=${encodeURIComponent(username)}&type=${type}`);
 
 export const mediaFilename = (item, i) =>
   `instagram-${item.shortcode || i}.${item.is_video ? "mp4" : "jpg"}`;
@@ -546,6 +550,10 @@ export function useViewerState() {
   const search = async (rawUsername) => {
     const u = rawUsername.trim().replace(/^@/, "");
     if (!u) return;
+    if (!USERNAME_PATTERN.test(u)) {
+      setError("Invalid Instagram username format");
+      return;
+    }
 
     const id = ++searchId.current;
     currentUser.current = u;
@@ -557,7 +565,7 @@ export function useViewerState() {
     setTabData({ stories: LOAD, posts: IDLE, reels: IDLE, highlights: IDLE });
 
     try {
-      const res  = await fetch(`/api/instagram?username=${encodeURIComponent(u)}&type=profile`);
+      const res  = await fetchProfileData(u, "profile");
       const data = await res.json();
       if (searchId.current !== id) return;
 
@@ -605,7 +613,7 @@ export function useViewerState() {
 
     let hasStories = false;
     try {
-      const res  = await fetch(`/api/instagram?username=${encodeURIComponent(u)}&type=stories`);
+      const res  = await fetchProfileData(u, "stories");
       const data = await res.json();
       if (searchId.current !== id) return;
 
@@ -632,7 +640,7 @@ export function useViewerState() {
   const fetchTab = async (tab, u, id) => {
     setTab(tab, LOAD);
     try {
-      const res  = await fetch(`/api/instagram?username=${encodeURIComponent(u)}&type=${tab}`);
+      const res  = await fetchProfileData(u, tab);
       const data = await res.json();
       if (searchId.current !== id) return;
       if (data.error) setTab(tab, { status: "error", data: data.error });

@@ -5,16 +5,12 @@ const nextConfig = {
   // the client always expects a Suspense boundary, causing the recoverable hydration error.
   htmlLimitedBots: /.*/,
 
-  async redirects() {
-    return [
-      { source: "/about.html", destination: "/en/about", permanent: true },
-      { source: "/contact.html", destination: "/en/contact", permanent: true },
-      { source: "/privacy.html", destination: "/en/privacy-policy", permanent: true },
-      { source: "/terms.html", destination: "/en/terms", permanent: true },
-      { source: "/blog/index.html", destination: "/blog", permanent: true },
-      { source: "/blog/:path*.html", destination: "/blog/:path*", permanent: true },
-    ];
-  },
+  // Static export for cPanel-style hosting — no Node server. next/image needs
+  // unoptimized output (no on-demand image server), and redirects()/rewrites()/
+  // headers() aren't supported here — the legacy .html and locale redirects
+  // they used to handle now live in public/.htaccess instead.
+  output: "export",
+  images: { unoptimized: true },
 };
 
 export default nextConfig;

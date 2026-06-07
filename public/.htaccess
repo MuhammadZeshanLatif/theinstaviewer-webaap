@@ -1,0 +1,59 @@
+RewriteEngine On
+RewriteBase /
+
+# Next's static exporter creates a same-named directory of RSC payload chunks
+# next to almost every route's page file (see the export-naming quirk rule
+# below) — never serve those as browsable directories or auto-redirect into
+# them with an appended slash (mod_dir would otherwise win the race against
+# the rewrite rule that serves the real page).
+DirectorySlash Off
+Options -Indexes
+
+# ---- Legacy .html URLs → clean locale-prefixed routes (permanent) ----
+# Used to live in next.config.mjs's redirects(), which isn't available
+# for a static export.
+RewriteRule ^about\.html$ /en/about [R=301,L]
+RewriteRule ^contact\.html$ /en/contact [R=301,L]
+RewriteRule ^privacy\.html$ /en/privacy-policy [R=301,L]
+RewriteRule ^terms\.html$ /en/terms [R=301,L]
+RewriteRule ^blog/index\.html$ /blog [R=301,L]
+
+# ---- Export-naming collision: "<route>" directory vs "<route>.html" page ----
+# Next's static exporter writes a route's RSC payload chunks into a directory
+# that often shares the page's natural file name (e.g. "/en/about" exports as
+# both the page "en/about.html" AND the chunk directory "en/about/"; blog posts
+# go a level further — their chunk directory is "<slug>.html/", so the page
+# itself lands at "<slug>.html.html"). Either way, when a request resolves to
+# one of these chunk directories, the real page is the same path + ".html" —
+# serve that instead of letting Apache try to list/index the empty directory.
+RewriteCond %{REQUEST_FILENAME} -d
+RewriteCond %{REQUEST_FILENAME}.html -f
+RewriteRule ^(.*)$ $1.html [L]
+
+# ---- Default-locale redirect ----
+# Used to live in middleware.js (no middleware in a static export either).
+# Sends "/" and any non-locale-prefixed path to the default locale ("en").
+
+# The bare root has no exported index.html (everything lives under locale
+# prefixes) — handle it explicitly before the "leave directories alone" rule
+# below treats the document root itself as an existing directory to pass through.
+RewriteRule ^$ /en [R=302,L]
+
+# Leave existing files/directories alone (exported pages, _next assets, images…)
+RewriteCond %{REQUEST_FILENAME} -f [OR]
+RewriteCond %{REQUEST_FILENAME} -d
+RewriteRule ^ - [L]
+
+# Leave these top-level paths alone regardless of locale prefix
+RewriteRule ^(_next|api|admin|assets|components|blog)(/|$) - [L]
+RewriteRule ^(favicon\.ico|robots\.txt|sitemap\.xml)$ - [L]
+
+# Leave alone anything that looks like a file (has an extension)
+RewriteCond %{REQUEST_URI} \.
+RewriteRule ^ - [L]
+
+# Already locale-prefixed (en, es, fr, de, it, ar, tr, vi, pt, ko)
+RewriteRule ^(en|es|fr|de|it|ar|tr|vi|pt|ko)(/|$) - [L]
+
+# Everything else → prefix with the default locale
+RewriteRule ^(.*)$ /en/$1 [R=302,L]

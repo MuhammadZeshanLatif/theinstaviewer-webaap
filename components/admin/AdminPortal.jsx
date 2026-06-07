@@ -2,6 +2,27 @@
 
 import { useCallback, useEffect, useState } from "react";
 
+// Talks to the Python scraper backend directly — the frontend is a static
+// export with no server of its own. Auth is a signed session token issued by
+// POST /admin/login and kept in sessionStorage, sent back as X-Admin-Session.
+const BACKEND_BASE = "https://api.theinstaviewer.com/api/v2";
+const SESSION_KEY = "tiv_admin_session";
+
+const getToken = () =>
+  typeof window === "undefined" ? "" : window.sessionStorage.getItem(SESSION_KEY) || "";
+const setToken = (token) => window.sessionStorage.setItem(SESSION_KEY, token);
+const clearToken = () => window.sessionStorage.removeItem(SESSION_KEY);
+
+const adminFetch = (path, options = {}) =>
+  fetch(`${BACKEND_BASE}${path}`, {
+    ...options,
+    headers: {
+      "Content-Type": "application/json",
+      "X-Admin-Session": getToken(),
+      ...(options.headers || {}),
+    },
+  });
+
 const STATUS_BADGE = {
   active: "success",
   failed: "danger",
@@ -13,10 +34,10 @@ function StatusBadge({ status }) {
   return <span className={`badge text-bg-${variant}`}>{status}</span>;
 }
 
-function LoginForm({ onSuccess, configError }) {
+function LoginForm({ onSuccess }) {
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState(configError || "");
+  const [error, setError] = useState("");
 
   const submit = async (e) => {
     e.preventDefault();
@@ -24,16 +45,17 @@ function LoginForm({ onSuccess, configError }) {
     setError("");
 
     try {
-      const res = await fetch("/api/admin/login", {
+      const res = await fetch(`${BACKEND_BASE}/admin/login`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ password }),
       });
       const data = await res.json();
-      if (!res.ok) {
+      if (!res.ok || !data.token) {
         setError(data.error || "Login failed");
         return;
       }
+      setToken(data.token);
       onSuccess();
     } catch {
       setError("Network error. Please try again.");
@@ -62,15 +84,11 @@ function LoginForm({ onSuccess, configError }) {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               autoComplete="current-password"
-              disabled={loading || Boolean(configError)}
+              disabled={loading}
               required
             />
           </div>
-          <button
-            type="submit"
-            className="btn btn-primary w-100"
-            disabled={loading || Boolean(configError)}
-          >
+          <button type="submit" className="btn btn-primary w-100" disabled={loading}>
             {loading ? "Signing in…" : "Sign in"}
           </button>
         </form>
@@ -94,9 +112,8 @@ function AddAccountForm({ onAdded }) {
     setSuccess("");
 
     try {
-      const res = await fetch("/api/admin/accounts", {
+      const res = await adminFetch("/admin/accounts", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ username, password, proxy: proxy || null }),
       });
       const data = await res.json();
@@ -189,7 +206,7 @@ function AccountList({ accounts, loading, onRefresh, onRemove }) {
 
     setRemoving(username);
     try {
-      const res = await fetch(`/api/admin/accounts/${encodeURIComponent(username)}`, {
+      const res = await adminFetch(`/admin/accounts/${encodeURIComponent(username)}`, {
         method: "DELETE",
       });
       const data = await res.json();
@@ -282,22 +299,24 @@ export default function AdminPortal() {
   const [configError, setConfigError] = useState("");
 
   const loadAccounts = useCallback(async () => {
+    if (!getToken()) {
+      setAuthenticated(false);
+      setAccounts([]);
+      setLoading(false);
+      return;
+    }
+
     setLoading(true);
     setConfigError("");
 
     try {
-      const res = await fetch("/api/admin/accounts");
+      const res = await adminFetch("/admin/accounts");
       const data = await res.json();
 
       if (res.status === 401) {
+        clearToken();
         setAuthenticated(false);
         setAccounts([]);
-        return;
-      }
-
-      if (res.status === 503) {
-        setAuthenticated(false);
-        setConfigError(data.error || "Admin is not configured on the server.");
         return;
       }
 
@@ -309,7 +328,7 @@ export default function AdminPortal() {
       setAuthenticated(true);
       setAccounts(data.accounts || []);
     } catch {
-      setConfigError("Failed to reach the admin API.");
+      setConfigError("Failed to reach the scraper backend.");
     } finally {
       setLoading(false);
     }
@@ -319,8 +338,8 @@ export default function AdminPortal() {
     loadAccounts();
   }, [loadAccounts]);
 
-  const logout = async () => {
-    await fetch("/api/admin/logout", { method: "POST" });
+  const logout = () => {
+    clearToken();
     setAuthenticated(false);
     setAccounts([]);
   };
@@ -339,10 +358,11 @@ export default function AdminPortal() {
       </nav>
 
       <div className="container pb-5">
+        {configError && <div className="alert alert-danger">{configError}</div>}
         {!authenticated ? (
           <div className="row justify-content-center">
             <div className="col-md-5">
-              <LoginForm onSuccess={loadAccounts} configError={configError} />
+              <LoginForm onSuccess={loadAccounts} />
             </div>
           </div>
         ) : (

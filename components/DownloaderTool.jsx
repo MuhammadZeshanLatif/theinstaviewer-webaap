@@ -4,14 +4,17 @@ import { useState, useRef, useEffect } from "react";
 import AdUnit from "@/components/AdUnit";
 import s from "./DownloaderTool.module.css";
 
-// Media is proxied through the Python scraper backend (not a Next.js API
-// route) — it streams Instagram CDN content with spoofed Referer/Origin
-// headers that browsers won't let client-side JS set.
-const PROXY_BASE = "https://api.theinstaviewer.com/api/v2/proxy";
+// All scraping and media-proxying is served by the Python scraper backend
+// directly (no Next.js API routes — the frontend is a static export).
+const BACKEND_BASE = "https://api.theinstaviewer.com/api/v2";
+const PROXY_BASE = `${BACKEND_BASE}/proxy`;
 
 const proxy = (url) => url ? `${PROXY_BASE}?url=${encodeURIComponent(url)}` : "";
 const dlUrl  = (url, filename) =>
   url ? `${PROXY_BASE}?url=${encodeURIComponent(url)}&download=1&filename=${encodeURIComponent(filename)}` : "";
+
+const fetchMediaByUrl = (mediaUrl) =>
+  fetch(`${BACKEND_BASE}/fetch?target=${encodeURIComponent(mediaUrl)}&type=url`);
 
 // ── DownloadBtn ───────────────────────────────────────────────────────────────
 function DownloadBtn({ url, filename, label = "Download" }) {
@@ -265,7 +268,7 @@ export default function DownloaderTool() {
     setError(null);
     setResult(null);
     try {
-      const res  = await fetch(`/api/download?url=${encodeURIComponent(trimmed)}`);
+      const res  = await fetchMediaByUrl(trimmed);
       const data = await res.json();
       if (!res.ok || data.error) {
         setError(data.error || "Failed to fetch media. Please check the URL and try again.");
