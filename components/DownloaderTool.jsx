@@ -4,9 +4,14 @@ import { useState, useRef, useEffect } from "react";
 import AdUnit from "@/components/AdUnit";
 import s from "./DownloaderTool.module.css";
 
-const proxy = (url) => url ? `/api/proxy?url=${encodeURIComponent(url)}` : "";
+// Media is proxied through the Python scraper backend (not a Next.js API
+// route) — it streams Instagram CDN content with spoofed Referer/Origin
+// headers that browsers won't let client-side JS set.
+const PROXY_BASE = "https://api.theinstaviewer.com/api/v2/proxy";
+
+const proxy = (url) => url ? `${PROXY_BASE}?url=${encodeURIComponent(url)}` : "";
 const dlUrl  = (url, filename) =>
-  url ? `/api/proxy?url=${encodeURIComponent(url)}&download=1&filename=${encodeURIComponent(filename)}` : "";
+  url ? `${PROXY_BASE}?url=${encodeURIComponent(url)}&download=1&filename=${encodeURIComponent(filename)}` : "";
 
 // ── DownloadBtn ───────────────────────────────────────────────────────────────
 function DownloadBtn({ url, filename, label = "Download" }) {
