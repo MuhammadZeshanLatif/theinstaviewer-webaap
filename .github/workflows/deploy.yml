@@ -1,4 +1,4 @@
-name: Build & Deploy to Symbol Hosts
+name: Build & Deploy to Symbol Host
 
 on:
   push:
@@ -7,24 +7,12 @@ on:
   workflow_dispatch:
 
 jobs:
-  build-and-deploy:
+  deploy:
     runs-on: ubuntu-latest
 
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 20
-          cache: npm
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Build
-        run: npm run build
 
       - name: Setup SSH
         run: |
@@ -33,19 +21,19 @@ jobs:
           chmod 600 ~/.ssh/deploy_key
           ssh-keyscan -p ${{ secrets.SSH_PORT || 22 }} -H ${{ secrets.SSH_HOST }} >> ~/.ssh/known_hosts
 
-      - name: Clear remote folder
+      - name: Sync source code to server
+        run: |
+          rsync -az --delete \
+            --exclude 'node_modules' \
+            --exclude '.next' \
+            --exclude '.git' \
+            -e "ssh -i ~/.ssh/deploy_key -p ${{ secrets.SSH_PORT || 22 }} -o StrictHostKeyChecking=no" \
+            ./ theins20@${{ secrets.SSH_HOST }}:${{ secrets.APP_ROOT }}/
+
+      - name: Install, build, and restart app on server
         run: |
           ssh -i ~/.ssh/deploy_key \
             -p ${{ secrets.SSH_PORT || 22 }} \
             -o StrictHostKeyChecking=no \
             theins20@${{ secrets.SSH_HOST }} \
-            "rm -rf /home/theins20/public_html/* /home/theins20/public_html/.[!.]*"
-
-      - name: Deploy via scp
-        run: |
-          scp -r \
-            -i ~/.ssh/deploy_key \
-            -P ${{ secrets.SSH_PORT || 22 }} \
-            -o StrictHostKeyChecking=no \
-            dist/. \
-            theins20@${{ secrets.SSH_HOST }}:/home/theins20/public_html/
+            "${{ secrets.APP_ACTIVATE_CMD }} && cd ${{ secrets.APP_ROOT }} && npm ci && npm run build && mkdir -p tmp && touch tmp/restart.txt"
