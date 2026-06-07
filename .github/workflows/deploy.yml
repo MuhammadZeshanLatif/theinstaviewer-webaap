@@ -23,12 +23,12 @@ jobs:
 
       - name: Sync source code to server
         run: |
-          rsync -az --delete \
-            --exclude 'node_modules' \
-            --exclude '.next' \
-            --exclude '.git' \
-            -e "ssh -i ~/.ssh/deploy_key -p ${{ secrets.SSH_PORT || 22 }} -o StrictHostKeyChecking=no" \
-            ./ theins20@${{ secrets.SSH_HOST }}:${{ secrets.APP_ROOT }}/
+          tar czf - --exclude='node_modules' --exclude='.next' --exclude='.git' . | \
+          ssh -i ~/.ssh/deploy_key \
+            -p ${{ secrets.SSH_PORT || 22 }} \
+            -o StrictHostKeyChecking=no \
+            theins20@${{ secrets.SSH_HOST }} \
+            "rm -rf ${{ secrets.APP_ROOT }} && mkdir -p ${{ secrets.APP_ROOT }} && tar xzf - -C ${{ secrets.APP_ROOT }}"
 
       - name: Install, build, and restart app on server
         run: |
