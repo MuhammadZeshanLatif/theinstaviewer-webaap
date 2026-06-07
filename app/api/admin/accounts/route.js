@@ -44,6 +44,8 @@ export async function POST(request) {
   const username = body?.username?.trim().replace(/^@/, '');
   const password = body?.password?.trim();
   const proxy = body?.proxy?.trim() || null;
+  const email = body?.email?.trim() || null;
+  const emailAppPassword = body?.email_app_password?.trim() || null;
 
   if (!username || !password) {
     return NextResponse.json({ error: 'Username and password are required' }, { status: 400 });
@@ -52,7 +54,13 @@ export async function POST(request) {
   try {
     const { res, data } = await adminBackendFetch('/admin/accounts', {
       method: 'POST',
-      body: JSON.stringify({ username, password, proxy }),
+      body: JSON.stringify({
+        username,
+        password,
+        proxy,
+        email,
+        email_app_password: emailAppPassword,
+      }),
     });
     return NextResponse.json(data, { status: res.status });
   } catch (err) {
