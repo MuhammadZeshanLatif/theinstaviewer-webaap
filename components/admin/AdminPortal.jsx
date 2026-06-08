@@ -23,15 +23,45 @@ const adminFetch = (path, options = {}) =>
     },
   });
 
-const STATUS_BADGE = {
-  active: "success",
-  failed: "danger",
-  pending: "warning",
+const STATUS_CONFIG = {
+  active:          { cls: "success", label: "Active" },
+  failed:          { cls: "danger",  label: "Failed" },
+  pending:         { cls: "warning", label: "Pending" },
+  session_expired: { cls: "warning", label: "Session Expired" },
 };
 
 function StatusBadge({ status }) {
-  const variant = STATUS_BADGE[status] || "secondary";
-  return <span className={`badge text-bg-${variant}`}>{status}</span>;
+  const { cls, label } = STATUS_CONFIG[status] || { cls: "secondary", label: status };
+  return <span className={`badge text-bg-${cls}`}>{label}</span>;
+}
+
+function LoginTypeBadge({ loginType }) {
+  return loginType === "sessionid"
+    ? <span className="badge text-bg-info">Session ID</span>
+    : <span className="badge text-bg-secondary">Password</span>;
+}
+
+function parseProxyHost(proxy) {
+  if (!proxy) return null;
+  try {
+    const atMatch = proxy.match(/@([^:@/]+)/);
+    if (atMatch) return atMatch[1];
+    return new URL(proxy).hostname;
+  } catch {
+    return proxy.split("@").pop().split(":")[0] || null;
+  }
+}
+
+function IpBadge({ proxy }) {
+  if (!proxy) {
+    return <span className="badge text-bg-secondary">🖥️ Contabo IP</span>;
+  }
+  const host = parseProxyHost(proxy);
+  return (
+    <span className="badge text-bg-info text-dark" title={proxy}>
+      🔗 {host || "Proxy"}
+    </span>
+  );
 }
 
 function LoginForm({ onSuccess }) {
@@ -99,16 +129,22 @@ function LoginForm({ onSuccess }) {
 
 function AddAccountForm({ onAdded }) {
   const [username, setUsername] = useState("");
-  const [password, setPassword] = useState("");
+  const [sessionid, setSessionid] = useState("");
   const [proxy, setProxy] = useState("");
+  const [password, setPassword] = useState("");
   const [email, setEmail] = useState("");
   const [emailAppPassword, setEmailAppPassword] = useState("");
+  const [showAdvanced, setShowAdvanced] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
 
   const submit = async (e) => {
     e.preventDefault();
+    if (!sessionid.trim() && !password.trim()) {
+      setError("Provide either a Session ID or a Password.");
+      return;
+    }
     setLoading(true);
     setError("");
     setSuccess("");
@@ -117,11 +153,12 @@ function AddAccountForm({ onAdded }) {
       const res = await adminFetch("/admin/accounts", {
         method: "POST",
         body: JSON.stringify({
-          username,
-          password,
-          proxy: proxy || null,
-          email: email || null,
-          email_app_password: emailAppPassword || null,
+          username: username.trim(),
+          sessionid: sessionid.trim() || null,
+          password: password.trim() || null,
+          proxy: proxy.trim() || null,
+          email: email.trim() || null,
+          email_app_password: emailAppPassword.trim() || null,
         }),
       });
       const data = await res.json();
@@ -131,11 +168,12 @@ function AddAccountForm({ onAdded }) {
       }
 
       setUsername("");
-      setPassword("");
+      setSessionid("");
       setProxy("");
+      setPassword("");
       setEmail("");
       setEmailAppPassword("");
-      setSuccess(`Account @${data.account?.username || username} added and logged in.`);
+      setSuccess(`@${data.account?.username || username} added and logged in.`);
       onAdded();
     } catch {
       setError("Network error. Please try again.");
@@ -147,22 +185,23 @@ function AddAccountForm({ onAdded }) {
   return (
     <div className="card shadow-sm border-0 h-100">
       <div className="card-body p-4">
-        <h2 className="h5 mb-3">Add Instagram account</h2>
-        <p className="text-muted small">
-          New accounts are saved to the Python backend and logged in immediately — no server restart needed.
+        <h2 className="h5 mb-1">Add Instagram account</h2>
+        <p className="text-muted small mb-3">
+          Paste the <strong>sessionid</strong> cookie from a logged-in browser — no password
+          needed, no checkpoint triggered.
         </p>
         {error && <div className="alert alert-danger py-2">{error}</div>}
         {success && <div className="alert alert-success py-2">{success}</div>}
         <form onSubmit={submit}>
           <div className="mb-3">
-            <label htmlFor="igUsername" className="form-label">
+            <label htmlFor="igUsername" className="form-label fw-semibold">
               Instagram username
             </label>
             <input
               id="igUsername"
               type="text"
               className="form-control"
-              placeholder="username"
+              placeholder="e.g. myaccount"
               value={username}
               onChange={(e) => setUsername(e.target.value)}
               autoComplete="off"
@@ -170,21 +209,27 @@ function AddAccountForm({ onAdded }) {
               required
             />
           </div>
+
           <div className="mb-3">
-            <label htmlFor="igPassword" className="form-label">
-              Password
+            <label htmlFor="igSessionId" className="form-label fw-semibold">
+              Session ID <span className="badge text-bg-info ms-1">Recommended</span>
             </label>
-            <input
-              id="igPassword"
-              type="password"
-              className="form-control"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              autoComplete="new-password"
+            <textarea
+              id="igSessionId"
+              className="form-control font-monospace"
+              rows={3}
+              placeholder="Paste sessionid cookie value here…"
+              value={sessionid}
+              onChange={(e) => setSessionid(e.target.value)}
+              autoComplete="off"
               disabled={loading}
-              required
+              style={{ fontSize: "0.78rem" }}
             />
+            <div className="form-text">
+              In Chrome: Instagram → F12 → Application → Cookies → <code>sessionid</code>
+            </div>
           </div>
+
           <div className="mb-3">
             <label htmlFor="igProxy" className="form-label">
               Proxy <span className="text-muted">(optional)</span>
@@ -198,48 +243,73 @@ function AddAccountForm({ onAdded }) {
               onChange={(e) => setProxy(e.target.value)}
               disabled={loading}
             />
+            <div className="form-text">Leave blank to use Contabo server IP directly.</div>
           </div>
 
-          <hr className="my-3" />
-          <p className="small text-muted mb-2">
-            Auto-resolve email login codes <span className="text-muted">(optional)</span> — if
-            Instagram emails this account a verification code, the backend will fetch it from
-            this mailbox automatically instead of the login just failing.
-          </p>
-          <div className="mb-3">
-            <label htmlFor="igRecoveryEmail" className="form-label">
-              Recovery Gmail address
-            </label>
-            <input
-              id="igRecoveryEmail"
-              type="email"
-              className="form-control"
-              placeholder="name@gmail.com"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              autoComplete="off"
-              disabled={loading}
-            />
-          </div>
-          <div className="mb-3">
-            <label htmlFor="igEmailAppPassword" className="form-label">
-              Gmail App Password
-            </label>
-            <input
-              id="igEmailAppPassword"
-              type="text"
-              className="form-control"
-              placeholder="abcd efgh ijkl mnop"
-              value={emailAppPassword}
-              onChange={(e) => setEmailAppPassword(e.target.value)}
-              autoComplete="off"
-              disabled={loading}
-            />
-            <div className="form-text">
-              16-character code from Google Account → Security → 2-Step Verification → App
-              passwords (not the regular Gmail password).
-            </div>
-          </div>
+          <button
+            type="button"
+            className="btn btn-sm btn-link text-muted px-0 mb-3"
+            onClick={() => setShowAdvanced((v) => !v)}
+          >
+            {showAdvanced ? "▲ Hide advanced options" : "▼ Advanced options (password / email challenge)"}
+          </button>
+
+          {showAdvanced && (
+            <>
+              <div className="mb-3">
+                <label htmlFor="igPassword" className="form-label">
+                  Password <span className="text-muted">(alternative to Session ID)</span>
+                </label>
+                <input
+                  id="igPassword"
+                  type="password"
+                  className="form-control"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  autoComplete="new-password"
+                  disabled={loading}
+                />
+              </div>
+              <hr className="my-2" />
+              <p className="small text-muted mb-2">
+                Email auto-resolve — if Instagram emails a verification code, the backend
+                fetches it automatically.
+              </p>
+              <div className="mb-3">
+                <label htmlFor="igRecoveryEmail" className="form-label">
+                  Recovery Gmail address
+                </label>
+                <input
+                  id="igRecoveryEmail"
+                  type="email"
+                  className="form-control"
+                  placeholder="name@gmail.com"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  autoComplete="off"
+                  disabled={loading}
+                />
+              </div>
+              <div className="mb-3">
+                <label htmlFor="igEmailAppPassword" className="form-label">
+                  Gmail App Password
+                </label>
+                <input
+                  id="igEmailAppPassword"
+                  type="text"
+                  className="form-control"
+                  placeholder="abcd efgh ijkl mnop"
+                  value={emailAppPassword}
+                  onChange={(e) => setEmailAppPassword(e.target.value)}
+                  autoComplete="off"
+                  disabled={loading}
+                />
+                <div className="form-text">
+                  16-char code from Google Account → Security → App passwords.
+                </div>
+              </div>
+            </>
+          )}
 
           <button type="submit" className="btn btn-success w-100" disabled={loading}>
             {loading ? "Adding & logging in…" : "Add account"}
@@ -485,6 +555,12 @@ function ProxyCell({ account, onChanged }) {
 function AccountList({ accounts, loading, onRefresh, onRemove }) {
   const [removing, setRemoving] = useState(null);
 
+  // Auto-refresh every 30 s so status stays live
+  useEffect(() => {
+    const id = setInterval(onRefresh, 30_000);
+    return () => clearInterval(id);
+  }, [onRefresh]);
+
   const remove = async (username) => {
     if (!window.confirm(`Remove @${username} from the scraper pool?`)) return;
 
@@ -533,7 +609,9 @@ function AccountList({ accounts, loading, onRefresh, onRemove }) {
               <thead>
                 <tr>
                   <th>Username</th>
+                  <th>Login</th>
                   <th>Status</th>
+                  <th>Connection</th>
                   <th>Proxy</th>
                   <th>Email auto-code</th>
                   <th>Added</th>
@@ -545,10 +623,18 @@ function AccountList({ accounts, loading, onRefresh, onRemove }) {
                   <tr key={account.username}>
                     <td className="fw-semibold">@{account.username}</td>
                     <td>
+                      <LoginTypeBadge loginType={account.login_type} />
+                    </td>
+                    <td>
                       <StatusBadge status={account.status} />
                       {account.reason && (
-                        <div className="small text-danger mt-1">{account.reason}</div>
+                        <div className="small text-danger mt-1" style={{ maxWidth: 200 }}>
+                          {account.reason}
+                        </div>
                       )}
+                    </td>
+                    <td>
+                      <IpBadge proxy={account.proxy} />
                     </td>
                     <td>
                       <ProxyCell account={account} onChanged={onRefresh} />
