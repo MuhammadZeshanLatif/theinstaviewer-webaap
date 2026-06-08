@@ -101,6 +101,8 @@ function AddAccountForm({ onAdded }) {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [proxy, setProxy] = useState("");
+  const [email, setEmail] = useState("");
+  const [emailAppPassword, setEmailAppPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
@@ -114,7 +116,13 @@ function AddAccountForm({ onAdded }) {
     try {
       const res = await adminFetch("/admin/accounts", {
         method: "POST",
-        body: JSON.stringify({ username, password, proxy: proxy || null }),
+        body: JSON.stringify({
+          username,
+          password,
+          proxy: proxy || null,
+          email: email || null,
+          email_app_password: emailAppPassword || null,
+        }),
       });
       const data = await res.json();
       if (!res.ok) {
@@ -125,6 +133,8 @@ function AddAccountForm({ onAdded }) {
       setUsername("");
       setPassword("");
       setProxy("");
+      setEmail("");
+      setEmailAppPassword("");
       setSuccess(`Account @${data.account?.username || username} added and logged in.`);
       onAdded();
     } catch {
@@ -189,12 +199,286 @@ function AddAccountForm({ onAdded }) {
               disabled={loading}
             />
           </div>
+
+          <hr className="my-3" />
+          <p className="small text-muted mb-2">
+            Auto-resolve email login codes <span className="text-muted">(optional)</span> — if
+            Instagram emails this account a verification code, the backend will fetch it from
+            this mailbox automatically instead of the login just failing.
+          </p>
+          <div className="mb-3">
+            <label htmlFor="igRecoveryEmail" className="form-label">
+              Recovery Gmail address
+            </label>
+            <input
+              id="igRecoveryEmail"
+              type="email"
+              className="form-control"
+              placeholder="name@gmail.com"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              autoComplete="off"
+              disabled={loading}
+            />
+          </div>
+          <div className="mb-3">
+            <label htmlFor="igEmailAppPassword" className="form-label">
+              Gmail App Password
+            </label>
+            <input
+              id="igEmailAppPassword"
+              type="text"
+              className="form-control"
+              placeholder="abcd efgh ijkl mnop"
+              value={emailAppPassword}
+              onChange={(e) => setEmailAppPassword(e.target.value)}
+              autoComplete="off"
+              disabled={loading}
+            />
+            <div className="form-text">
+              16-character code from Google Account → Security → 2-Step Verification → App
+              passwords (not the regular Gmail password).
+            </div>
+          </div>
+
           <button type="submit" className="btn btn-success w-100" disabled={loading}>
             {loading ? "Adding & logging in…" : "Add account"}
           </button>
         </form>
       </div>
     </div>
+  );
+}
+
+function EmailChallengeCell({ account, onChanged }) {
+  const [open, setOpen] = useState(false);
+  const [email, setEmail] = useState("");
+  const [appPassword, setAppPassword] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+
+  const configured = Boolean(account.email_challenge_configured);
+
+  const save = async (e) => {
+    e.preventDefault();
+    setLoading(true);
+    setError("");
+
+    try {
+      const res = await adminFetch(
+        `/admin/accounts/${encodeURIComponent(account.username)}/email-challenge`,
+        {
+          method: "PUT",
+          body: JSON.stringify({ email, app_password: appPassword }),
+        }
+      );
+      const data = await res.json();
+      if (!res.ok) {
+        setError(data.error || "Failed to save");
+        return;
+      }
+      setAppPassword("");
+      setOpen(false);
+      onChanged();
+    } catch {
+      setError("Network error. Please try again.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const clear = async () => {
+    if (!window.confirm(`Stop auto-resolving email codes for @${account.username}?`)) return;
+
+    setLoading(true);
+    setError("");
+    try {
+      const res = await adminFetch(
+        `/admin/accounts/${encodeURIComponent(account.username)}/email-challenge`,
+        { method: "DELETE" }
+      );
+      const data = await res.json();
+      if (!res.ok) {
+        setError(data.error || "Failed to clear");
+        return;
+      }
+      setOpen(false);
+      onChanged();
+    } catch {
+      setError("Network error. Please try again.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  if (!open) {
+    return (
+      <div className="d-flex align-items-center gap-2">
+        <span className={`badge text-bg-${configured ? "success" : "secondary"}`}>
+          {configured ? "Auto-code on" : "Not set"}
+        </span>
+        <button
+          type="button"
+          className="btn btn-sm btn-outline-secondary"
+          onClick={() => {
+            setEmail("");
+            setAppPassword("");
+            setError("");
+            setOpen(true);
+          }}
+        >
+          {configured ? "Edit" : "Set up"}
+        </button>
+      </div>
+    );
+  }
+
+  return (
+    <form onSubmit={save} className="border rounded p-2 bg-white" style={{ minWidth: 260 }}>
+      {error && <div className="alert alert-danger py-1 px-2 small mb-2">{error}</div>}
+      <div className="mb-2">
+        <label className="form-label small mb-1">Recovery Gmail</label>
+        <input
+          type="email"
+          className="form-control form-control-sm"
+          placeholder="name@gmail.com"
+          value={email}
+          onChange={(ev) => setEmail(ev.target.value)}
+          autoComplete="off"
+          disabled={loading}
+          required
+        />
+      </div>
+      <div className="mb-2">
+        <label className="form-label small mb-1">Gmail App Password</label>
+        <input
+          type="text"
+          className="form-control form-control-sm"
+          placeholder="abcd efgh ijkl mnop"
+          value={appPassword}
+          onChange={(ev) => setAppPassword(ev.target.value)}
+          autoComplete="off"
+          disabled={loading}
+          required
+        />
+        <div className="form-text">16-char code from Google App passwords — not the regular password.</div>
+      </div>
+      <div className="d-flex gap-2">
+        <button type="submit" className="btn btn-sm btn-success" disabled={loading}>
+          {loading ? "Saving…" : "Save & retry login"}
+        </button>
+        {configured && (
+          <button
+            type="button"
+            className="btn btn-sm btn-outline-danger"
+            onClick={clear}
+            disabled={loading}
+          >
+            Clear
+          </button>
+        )}
+        <button
+          type="button"
+          className="btn btn-sm btn-outline-secondary"
+          onClick={() => setOpen(false)}
+          disabled={loading}
+        >
+          Cancel
+        </button>
+      </div>
+    </form>
+  );
+}
+
+function ProxyCell({ account, onChanged }) {
+  const [open, setOpen] = useState(false);
+  const [proxy, setProxy] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+
+  const save = async (e) => {
+    e.preventDefault();
+    setLoading(true);
+    setError("");
+
+    try {
+      const res = await adminFetch(
+        `/admin/accounts/${encodeURIComponent(account.username)}/proxy`,
+        {
+          method: "PUT",
+          body: JSON.stringify({ proxy: proxy.trim() || null }),
+        }
+      );
+      const data = await res.json();
+      if (!res.ok) {
+        setError(data.error || "Failed to save");
+        return;
+      }
+      if (!data.ok) {
+        setError("Saved, but relogin through the new proxy failed — check the account status.");
+        return;
+      }
+      setOpen(false);
+      onChanged();
+    } catch {
+      setError("Network error. Please try again.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  if (!open) {
+    return (
+      <div className="d-flex align-items-center gap-2">
+        <span className="small text-muted">{account.proxy || "—"}</span>
+        <button
+          type="button"
+          className="btn btn-sm btn-outline-secondary"
+          onClick={() => {
+            setProxy(account.proxy || "");
+            setError("");
+            setOpen(true);
+          }}
+        >
+          Edit
+        </button>
+      </div>
+    );
+  }
+
+  return (
+    <form onSubmit={save} className="border rounded p-2 bg-white" style={{ minWidth: 260 }}>
+      {error && <div className="alert alert-danger py-1 px-2 small mb-2">{error}</div>}
+      <div className="mb-2">
+        <label className="form-label small mb-1">Proxy URL</label>
+        <input
+          type="text"
+          className="form-control form-control-sm"
+          placeholder="http://user:pass@host:port (blank to clear)"
+          value={proxy}
+          onChange={(ev) => setProxy(ev.target.value)}
+          autoComplete="off"
+          disabled={loading}
+        />
+        <div className="form-text">
+          Saving forces an immediate relogin through the new proxy (the cached session is dropped
+          first, since reusing one across IPs can trip Instagram's anomaly detection).
+        </div>
+      </div>
+      <div className="d-flex gap-2">
+        <button type="submit" className="btn btn-sm btn-success" disabled={loading}>
+          {loading ? "Saving & relogging in…" : "Save & relogin"}
+        </button>
+        <button
+          type="button"
+          className="btn btn-sm btn-outline-secondary"
+          onClick={() => setOpen(false)}
+          disabled={loading}
+        >
+          Cancel
+        </button>
+      </div>
+    </form>
   );
 }
 
@@ -251,6 +535,7 @@ function AccountList({ accounts, loading, onRefresh, onRemove }) {
                   <th>Username</th>
                   <th>Status</th>
                   <th>Proxy</th>
+                  <th>Email auto-code</th>
                   <th>Added</th>
                   <th />
                 </tr>
@@ -265,7 +550,12 @@ function AccountList({ accounts, loading, onRefresh, onRemove }) {
                         <div className="small text-danger mt-1">{account.reason}</div>
                       )}
                     </td>
-                    <td className="small text-muted">{account.proxy || "—"}</td>
+                    <td>
+                      <ProxyCell account={account} onChanged={onRefresh} />
+                    </td>
+                    <td>
+                      <EmailChallengeCell account={account} onChanged={onRefresh} />
+                    </td>
                     <td className="small text-muted">
                       {account.added_at
                         ? new Date(account.added_at).toLocaleString()
