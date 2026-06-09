@@ -555,6 +555,12 @@ function ProxyCell({ account, onChanged }) {
 function AccountList({ accounts, loading, onRefresh, onRemove }) {
   const [removing, setRemoving] = useState(null);
 
+  // Refresh every 2 min so expired sessions appear without manual click
+  useEffect(() => {
+    const id = setInterval(onRefresh, 120_000);
+    return () => clearInterval(id);
+  }, [onRefresh]);
+
   const remove = async (username) => {
     if (!window.confirm(`Remove @${username} from the scraper pool?`)) return;
 
