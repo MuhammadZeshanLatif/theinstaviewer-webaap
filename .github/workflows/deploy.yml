@@ -33,19 +33,9 @@ jobs:
           chmod 600 ~/.ssh/deploy_key
           ssh-keyscan -p ${{ secrets.SSH_PORT || 22 }} -H ${{ secrets.SSH_HOST }} >> ~/.ssh/known_hosts
 
-      - name: Clear remote folder
+      - name: Deploy via rsync
         run: |
-          ssh -i ~/.ssh/deploy_key \
-            -p ${{ secrets.SSH_PORT || 22 }} \
-            -o StrictHostKeyChecking=no \
-            theins20@${{ secrets.SSH_HOST }} \
-            "rm -rf /home/theins20/public_html/* /home/theins20/public_html/.[!.]*"
-
-      - name: Deploy via scp
-        run: |
-          scp -r \
-            -i ~/.ssh/deploy_key \
-            -P ${{ secrets.SSH_PORT || 22 }} \
-            -o StrictHostKeyChecking=no \
+          rsync -az --delete \
+            -e "ssh -i ~/.ssh/deploy_key -p ${{ secrets.SSH_PORT || 22 }} -o StrictHostKeyChecking=no" \
             out/. \
             theins20@${{ secrets.SSH_HOST }}:/home/theins20/public_html/
