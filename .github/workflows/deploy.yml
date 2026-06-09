@@ -9,6 +9,7 @@ on:
 jobs:
   build-and-deploy:
     runs-on: ubuntu-latest
+    timeout-minutes: 25
 
     steps:
       - name: Checkout code
@@ -35,21 +36,34 @@ jobs:
           PORT="${PORT:-22}"
           ssh-keyscan -p "$PORT" -H ${{ secrets.SSH_HOST }} >> ~/.ssh/known_hosts
 
-      - name: Install lftp
-        run: sudo apt-get update && sudo apt-get install -y lftp
-
-      # Symbol Host jailshell has no rsync. lftp SFTP mirror uploads only
-      # new/changed files (--only-newer), not the full site every time.
-      - name: Deploy changed files via SFTP mirror
+      # Shared hosting jailshell has no rsync. lftp mirror checks 1400+ files
+      # one-by-one over SFTP and hangs. Faster: one gzip tar upload + extract.
+      - name: Deploy via tar archive
         env:
           SSH_HOST: ${{ secrets.SSH_HOST }}
           SSH_PORT: ${{ secrets.SSH_PORT }}
         run: |
+          set -euo pipefail
           PORT="${SSH_PORT:-22}"
-          lftp -e "
-            set sftp:connect-program \"ssh -a -x -i $HOME/.ssh/deploy_key -p ${PORT} -o StrictHostKeyChecking=no -o BatchMode=yes\";
-            set cmd:fail-exit true;
-            open -u theins20, sftp://${SSH_HOST};
-            mirror -R --parallel=4 --only-newer --ignore-time out/ /home/theins20/public_html/;
-            quit
+          REMOTE="theins20@${SSH_HOST}"
+          REMOTE_DIR="/home/theins20/public_html"
+          KEY="$HOME/.ssh/deploy_key"
+          SSH_OPTS=(-i "$KEY" -p "$PORT" -o StrictHostKeyChecking=no -o BatchMode=yes -o ConnectTimeout=30)
+
+          echo "Packing out/ ($(find out -type f | wc -l) files)..."
+          tar -C out -czf /tmp/site-deploy.tar.gz .
+          echo "Archive size: $(du -h /tmp/site-deploy.tar.gz | cut -f1)"
+
+          echo "Uploading archive (single file, not 1400+ SFTP calls)..."
+          scp "${SSH_OPTS[@]}" /tmp/site-deploy.tar.gz "${REMOTE}:/tmp/site-deploy.tar.gz"
+
+          echo "Extracting on server..."
+          ssh "${SSH_OPTS[@]}" "$REMOTE" "
+            set -e
+            mkdir -p ${REMOTE_DIR}
+            rm -rf ${REMOTE_DIR}/_next
+            tar -xzf /tmp/site-deploy.tar.gz -C ${REMOTE_DIR}
+            rm -f /tmp/site-deploy.tar.gz
           "
+
+          echo "Deploy complete."
