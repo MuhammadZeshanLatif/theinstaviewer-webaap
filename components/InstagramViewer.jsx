@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import AdUnit from "@/components/AdUnit";
 import {
   ShimmerCSS, ProfileSkeleton, ProfileCard,
@@ -12,6 +13,14 @@ export default function InstagramViewer() {
     searchLoading, error, profile, activeTab, tabData,
     search, clickTab, retrySearch, renderTabContent,
   } = useViewerState();
+
+  const resultsRef = useRef(null);
+
+  useEffect(() => {
+    if (searchLoading && resultsRef.current) {
+      resultsRef.current.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }, [searchLoading]);
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -75,7 +84,9 @@ export default function InstagramViewer() {
       )}
 
       {/* ── Mid-page ad ── */}
-      <AdUnit />
+      <div ref={resultsRef}>
+        <AdUnit />
+      </div>
 
       {/* ── Results ── */}
       {(profile || searchLoading) && (
