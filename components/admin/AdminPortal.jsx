@@ -555,12 +555,6 @@ function ProxyCell({ account, onChanged }) {
 function AccountList({ accounts, loading, onRefresh, onRemove }) {
   const [removing, setRemoving] = useState(null);
 
-  // Auto-refresh every 30 s so status stays live
-  useEffect(() => {
-    const id = setInterval(onRefresh, 30_000);
-    return () => clearInterval(id);
-  }, [onRefresh]);
-
   const remove = async (username) => {
     if (!window.confirm(`Remove @${username} from the scraper pool?`)) return;
 
