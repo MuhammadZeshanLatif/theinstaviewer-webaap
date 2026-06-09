@@ -66,6 +66,8 @@ jobs:
             rm -rf ${REMOTE_DIR}/_next
             tar -xzf /tmp/site-deploy.tar.gz -C ${REMOTE_DIR}
             rm -f /tmp/site-deploy.tar.gz
+            find ${REMOTE_DIR} -type f -exec chmod 644 {} \;
+            find ${REMOTE_DIR} -type d -exec chmod 755 {} \;
           "
 
           echo "Deploy complete."
