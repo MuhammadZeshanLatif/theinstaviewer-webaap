@@ -3,6 +3,7 @@ import HomeViewerWrapper from "@/components/HomeViewerWrapper";
 import PageHtml from "@/components/PageHtml";
 import { resolveLocale } from "@/lib/i18n/config";
 import { getHomepageContent } from "@/lib/localeHome";
+import { homeCanonicalUrl, homeHreflangLanguages } from "@/lib/seo";
 
 export async function generateMetadata({ params }) {
   const locale = resolveLocale((await params).locale);
@@ -11,7 +12,11 @@ export async function generateMetadata({ params }) {
   return {
     title: "Instagram Story Viewer & Downloader | TheInstaViewer",
     description:
-      "View & download Instagram stories anonymously without login. 100% free, fast, secure no trace left!",
+      "Free Watch Instagram stories as an unknown, download stories and posts for free, and browse without sign up. A fast story viewer just like anonyIG.",
+    alternates: {
+      canonical: homeCanonicalUrl(locale),
+      languages: homeHreflangLanguages(),
+    },
     other: schema ? { "script:ld+json": schema } : undefined,
   };
 }

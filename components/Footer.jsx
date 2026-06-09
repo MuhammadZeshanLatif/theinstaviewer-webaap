@@ -8,7 +8,7 @@ export default function Footer({ locale, messages }) {
       <div className="container">
         <div className="row">
           <div className="col-lg-4 mb-4">
-            <h5>TheInstaViewer</h5>
+            <h3 className="h5">TheInstaViewer</h3>
             <p>{messages.footer.tagline}</p>
             <div className="social-links">
               <a href="https://x.com/TheInstaViewer" target="_blank" className="text-white me-3" rel="noreferrer">
@@ -32,7 +32,7 @@ export default function Footer({ locale, messages }) {
           </div>
 
           <div className="col-lg-2 col-md-6 mb-4">
-            <h6>{messages.footer.quickLinks}</h6>
+            <h3 className="h6">{messages.footer.quickLinks}</h3>
             <ul className="list-unstyled">
               <li>
                 <Link href={prefix} className="text-white-50">
@@ -68,7 +68,7 @@ export default function Footer({ locale, messages }) {
           </div>
 
           <div className="col-lg-2 col-md-6 mb-4">
-            <h6>{messages.footer.legal}</h6>
+            <h3 className="h6">{messages.footer.legal}</h3>
             <ul className="list-unstyled">
               <li>
                 <Link href={`${prefix}/privacy-policy`} className="text-white-50">
@@ -89,7 +89,7 @@ export default function Footer({ locale, messages }) {
           </div>
 
           <div className="col-lg-4 mb-4">
-            <h6>{messages.footer.newsletter}</h6>
+            <h3 className="h6">{messages.footer.newsletter}</h3>
             <p>{messages.footer.newsletterDesc}</p>
             <div className="input-group">
               <input type="email" className="form-control" placeholder={messages.footer.emailPlaceholder} />

@@ -3,6 +3,11 @@ import Script from "next/script";
 import LocaleShell from "@/components/LocaleShell";
 import { locales, isRtlLocale, resolveLocale } from "@/lib/i18n/config";
 import { getMessages } from "@/lib/i18n/getMessages";
+import { SITE_ORIGIN } from "@/lib/seo";
+
+export const metadata = {
+  metadataBase: new URL(SITE_ORIGIN),
+};
 
 export function generateStaticParams() {
   return locales.map((locale) => ({ locale }));
