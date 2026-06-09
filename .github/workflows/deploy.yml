@@ -31,11 +31,25 @@ jobs:
           mkdir -p ~/.ssh
           echo "${{ secrets.SSH_PRIVATE_KEY }}" > ~/.ssh/deploy_key
           chmod 600 ~/.ssh/deploy_key
-          ssh-keyscan -p ${{ secrets.SSH_PORT || 22 }} -H ${{ secrets.SSH_HOST }} >> ~/.ssh/known_hosts
+          PORT="${{ secrets.SSH_PORT }}"
+          PORT="${PORT:-22}"
+          ssh-keyscan -p "$PORT" -H ${{ secrets.SSH_HOST }} >> ~/.ssh/known_hosts
 
-      - name: Deploy via rsync
+      - name: Install lftp
+        run: sudo apt-get update && sudo apt-get install -y lftp
+
+      # Symbol Host jailshell has no rsync. lftp SFTP mirror uploads only
+      # new/changed files (--only-newer), not the full site every time.
+      - name: Deploy changed files via SFTP mirror
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_PORT: ${{ secrets.SSH_PORT }}
         run: |
-          rsync -az --delete \
-            -e "ssh -i ~/.ssh/deploy_key -p ${{ secrets.SSH_PORT || 22 }} -o StrictHostKeyChecking=no" \
-            out/. \
-            theins20@${{ secrets.SSH_HOST }}:/home/theins20/public_html/
+          PORT="${SSH_PORT:-22}"
+          lftp -e "
+            set sftp:connect-program \"ssh -a -x -i $HOME/.ssh/deploy_key -p ${PORT} -o StrictHostKeyChecking=no -o BatchMode=yes\";
+            set cmd:fail-exit true;
+            open -u theins20, sftp://${SSH_HOST};
+            mirror -R --parallel=4 --only-newer --ignore-time out/ /home/theins20/public_html/;
+            quit
+          "
