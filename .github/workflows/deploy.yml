@@ -48,17 +48,19 @@ jobs:
           REMOTE="theins20@${SSH_HOST}"
           REMOTE_DIR="/home/theins20/public_html"
           KEY="$HOME/.ssh/deploy_key"
-          SSH_OPTS=(-i "$KEY" -p "$PORT" -o StrictHostKeyChecking=no -o BatchMode=yes -o ConnectTimeout=30)
+          # scp uses -P (uppercase) for port; ssh uses -p (lowercase)
+          SCP_OPTS="-i $KEY -P $PORT -o StrictHostKeyChecking=no -o BatchMode=yes -o ConnectTimeout=30"
+          SSH_OPTS="-i $KEY -p $PORT -o StrictHostKeyChecking=no -o BatchMode=yes -o ConnectTimeout=30"
 
           echo "Packing out/ ($(find out -type f | wc -l) files)..."
           tar -C out -czf /tmp/site-deploy.tar.gz .
           echo "Archive size: $(du -h /tmp/site-deploy.tar.gz | cut -f1)"
 
           echo "Uploading archive (single file, not 1400+ SFTP calls)..."
-          scp "${SSH_OPTS[@]}" /tmp/site-deploy.tar.gz "${REMOTE}:/tmp/site-deploy.tar.gz"
+          scp $SCP_OPTS /tmp/site-deploy.tar.gz "${REMOTE}:/tmp/site-deploy.tar.gz"
 
           echo "Extracting on server..."
-          ssh "${SSH_OPTS[@]}" "$REMOTE" "
+          ssh $SSH_OPTS "$REMOTE" "
             set -e
             mkdir -p ${REMOTE_DIR}
             rm -rf ${REMOTE_DIR}/_next
