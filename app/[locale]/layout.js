@@ -1,6 +1,7 @@
 /* eslint-disable @next/next/no-css-tags, @next/next/no-page-custom-font */
 import Script from "next/script";
 import LocaleShell from "@/components/LocaleShell";
+import FaviconLinks from "@/components/FaviconLinks";
 import { locales, isRtlLocale, resolveLocale } from "@/lib/i18n/config";
 import { getMessages } from "@/lib/i18n/getMessages";
 import { SITE_ORIGIN } from "@/lib/seo";
@@ -24,7 +25,7 @@ export default async function LocaleLayout({ children, params }) {
       <head>
         <meta charSet="UTF-8" />
         <meta httpEquiv="Content-Language" content={locale} />
-        <meta name="theme-color" content="#000000" />
+        <meta name="theme-color" content="#ffffff" />
         <meta name="author" content="TheInstaViewer" />
         <script
           async
@@ -32,9 +33,7 @@ export default async function LocaleLayout({ children, params }) {
           crossOrigin="anonymous"
         />
 
-        <link rel="icon" type="image/x-icon" href="/favicon.ico?v=2" sizes="any" />
-        <link rel="icon" type="image/x-icon" href="/favicon.ico?v=2" sizes="32x32" />
-        <link rel="apple-touch-icon" href="/assets/images/TheInstaViewer-logo.webp" />
+        <FaviconLinks />
 
         <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
         <link rel="stylesheet" href="/assets/fonts/css/all.min.css" />
