@@ -37,7 +37,7 @@ RewriteRule ^(.*)$ $1.html [L]
 # The bare root has no exported index.html (everything lives under locale
 # prefixes) — handle it explicitly before the "leave directories alone" rule
 # below treats the document root itself as an existing directory to pass through.
-RewriteRule ^$ /en [R=302,L]
+RewriteRule ^$ /en [R=301,L]
 
 # Leave existing files/directories alone (exported pages, _next assets, images…)
 RewriteCond %{REQUEST_FILENAME} -f [OR]
