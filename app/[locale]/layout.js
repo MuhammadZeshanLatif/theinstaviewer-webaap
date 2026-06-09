@@ -32,8 +32,8 @@ export default async function LocaleLayout({ children, params }) {
           crossOrigin="anonymous"
         />
 
-        <link rel="icon" type="image/x-icon" href="/favicon.ico" sizes="any" />
-        <link rel="icon" type="image/x-icon" href="/favicon.ico" sizes="32x32" />
+        <link rel="icon" type="image/x-icon" href="/favicon.ico?v=2" sizes="any" />
+        <link rel="icon" type="image/x-icon" href="/favicon.ico?v=2" sizes="32x32" />
         <link rel="apple-touch-icon" href="/assets/images/TheInstaViewer-logo.webp" />
 
         <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
