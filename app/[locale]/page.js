@@ -9,7 +9,7 @@ export async function generateMetadata({ params }) {
   const { schema } = getHomepageContent(locale);
 
   return {
-    title: "TheInstaViewer – Anonymous Instagram Story Viewer | Watch & Download Stories Free",
+    title: "Instagram Story Viewer & Downloader | TheInstaViewer",
     description:
       "View & download Instagram stories anonymously without login. 100% free, fast, secure no trace left!",
     other: schema ? { "script:ld+json": schema } : undefined,
