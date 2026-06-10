@@ -11,6 +11,7 @@ const nextConfig = {
   // they used to handle now live in public/.htaccess instead.
   output: "export",
   images: { unoptimized: true },
+  trailingSlash: true,
 };
 
 export default nextConfig;

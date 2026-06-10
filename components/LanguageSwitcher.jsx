@@ -3,15 +3,22 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { languageLabels, locales } from "@/lib/i18n/config";
-import { stripLocaleFromPathname } from "@/lib/i18n/routing";
+import { localePath, stripLocaleFromPathname } from "@/lib/i18n/routing";
 
 export default function LanguageSwitcher({ locale }) {
   const pathname = usePathname();
 
-  // Pages without a locale prefix (e.g. /blog/...) have no localized variant.
-  // Keep the user on the same page when they switch language there.
-  const pathHasLocale = locales.some((l) => pathname === `/${l}` || pathname.startsWith(`/${l}/`));
+  const pathHasLocale = locales.some(
+    (l) => pathname === `/${l}` || pathname === `/${l}/` || pathname.startsWith(`/${l}/`),
+  );
   const pathWithoutLocale = pathHasLocale ? stripLocaleFromPathname(pathname, locale) : null;
+
+  function switchHref(code) {
+    if (pathWithoutLocale === null) return pathname;
+    if (pathWithoutLocale === "/") return localePath(code);
+    const sub = pathWithoutLocale.replace(/^\/+|\/+$/g, "");
+    return localePath(code, sub);
+  }
 
   return (
     <li className="nav-item dropdown">
@@ -31,11 +38,7 @@ export default function LanguageSwitcher({ locale }) {
           <li key={code}>
             <Link
               className={`dropdown-item${code === locale ? " active" : ""}`}
-              href={
-                pathWithoutLocale === null
-                  ? pathname                                              // blog — stay on same page
-                  : `/${code}${pathWithoutLocale === "/" ? "" : pathWithoutLocale}`  // locale page — switch normally
-              }
+              href={switchHref(code)}
               data-lang={code}
               scroll={false}
             >

@@ -3,34 +3,29 @@ export const dynamic = "force-static";
 
 const BASE = "https://theinstaviewer.com";
 
+const LOCALE_PREFIXES = [
+  "/en/",
+  "/es/",
+  "/fr/",
+  "/de/",
+  "/it/",
+  "/ar/",
+  "/tr/",
+  "/vi/",
+  "/pt-BR/",
+  "/ko/",
+];
+
 export default function robots() {
   return {
     rules: [
       {
         userAgent: "*",
-        allow: [
-          "/",
-          "/en/",
-          "/es/",
-          "/fr/",
-          "/de/",
-          "/it/",
-          "/ar/",
-          "/tr/",
-          "/vi/",
-          "/pt/",
-          "/ko/",
-          "/blog/",
-          "/sitemap.xml",
-        ],
-        disallow: [
-          "/api/",
-          "/_next/",
-          "/assets/",
-        ],
+        allow: ["/", ...LOCALE_PREFIXES, "/blog/", "/sitemap.xml"],
+        disallow: ["/api/", "/_next/", "/assets/"],
       },
     ],
     sitemap: `${BASE}/sitemap.xml`,
-    host:    BASE,
+    host: BASE,
   };
 }

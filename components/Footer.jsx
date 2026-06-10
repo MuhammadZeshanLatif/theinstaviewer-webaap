@@ -1,8 +1,8 @@
 import Link from "next/link";
+import { localePath } from "@/lib/i18n/routing";
 
 export default function Footer({ locale, messages }) {
-  const prefix = `/${locale}`;
-
+  const home = localePath(locale);
   return (
     <footer className="footer bg-dark text-white py-5">
       <div className="container">
@@ -35,32 +35,32 @@ export default function Footer({ locale, messages }) {
             <h3 className="h6">{messages.footer.quickLinks}</h3>
             <ul className="list-unstyled">
               <li>
-                <Link href={prefix} className="text-white-50">
+                <Link href={home} className="text-white-50">
                   {messages.footer.viewsStories}
                 </Link>
               </li>
               <li>
-                <Link href="/blog" className="text-white-50">
+                <Link href="/blog/" className="text-white-50">
                   {messages.footer.blog}
                 </Link>
               </li>
               <li>
-                <Link href={`${prefix}/viewer`} className="text-white-50">
+                <Link href={localePath(locale, "viewer")} className="text-white-50">
                   {messages.footer.viewer}
                 </Link>
               </li>
               <li>
-                <Link href={`${prefix}/instagram-downloader`} className="text-white-50">
+                <Link href={localePath(locale, "instagram-downloader")} className="text-white-50">
                   {messages.footer.downloader}
                 </Link>
               </li>
               <li>
-                <Link href={`${prefix}/about`} className="text-white-50">
+                <Link href={localePath(locale, "about")} className="text-white-50">
                   {messages.footer.about}
                 </Link>
               </li>
               <li>
-                <Link href={`${prefix}/contact`} className="text-white-50">
+                <Link href={localePath(locale, "contact")} className="text-white-50">
                   {messages.footer.contact}
                 </Link>
               </li>
@@ -71,12 +71,12 @@ export default function Footer({ locale, messages }) {
             <h3 className="h6">{messages.footer.legal}</h3>
             <ul className="list-unstyled">
               <li>
-                <Link href={`${prefix}/privacy-policy`} className="text-white-50">
+                <Link href={localePath(locale, "privacy-policy")} className="text-white-50">
                   {messages.footer.privacyPolicy}
                 </Link>
               </li>
               <li>
-                <Link href={`${prefix}/terms`} className="text-white-50">
+                <Link href={localePath(locale, "terms")} className="text-white-50">
                   {messages.footer.termsOfService}
                 </Link>
               </li>

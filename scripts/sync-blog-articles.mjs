@@ -1,0 +1,229 @@
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const ROOT = path.join(__dirname, "..");
+const LEGACY_BLOG = path.join(ROOT, "legacy-site", "blog");
+const PUBLIC_BLOG = path.join(ROOT, "public", "blog");
+
+/** Minimal inline copies — keep in sync with lib/blogMetaOverrides.js and lib/htmlTransforms.js */
+const BLOG_POST_META_OVERRIDES = {
+  "tools/is-using-instanavigation-and-anonymous-insta-story-views-affect-algorithms.html": {
+    title: "Is InstaNavigation Story Viewing Safe? | TheInstaViewer",
+    description:
+      "Learn whether InstaNavigation and anonymous Instagram story viewers are safe to use and how they may affect privacy and viewing behavior.",
+  },
+  "tools/best-instagram-story-viewers-2025-comparison.html": {
+    title: "Best Instagram Story Viewers in 2025 | TheInstaViewer",
+    description:
+      "Compare the best Instagram story viewer tools in 2025 for anonymous viewing, free access, downloads, and simple private browsing.",
+  },
+  "tools/fix-instagram-sound-issues-best-speaker-cleaner-tips-for-distorted-audio.html": {
+    title: "Fix Instagram Sound Issues | TheInstaViewer",
+    description:
+      "Learn simple ways to fix Instagram sound issues, distorted audio, speaker problems, and improve your video viewing experience.",
+  },
+  "tools/enhancing-online-experiences-beyond-instagram-with-delta-executor.html": {
+    title: "Enhancing Online Experiences Beyond Instagram",
+    description:
+      "Explore how online tools can improve digital experiences beyond Instagram, including access, usability, and smoother browsing.",
+  },
+  "guides/how-to-conduct-competitor-analysis-on-instagram-using-ig-story-viewer.html": {
+    title: "Instagram Competitor Analysis Using Story Viewer",
+    description:
+      "Learn how to use an Instagram story viewer for competitor analysis, content research, story trends, and smarter social media planning.",
+  },
+  "guides/mastering-instagram-seo-in-2025.html": {
+    title: "Mastering Instagram SEO in 2025 | TheInstaViewer",
+    description:
+      "Learn Instagram SEO tips for 2025, including profile optimization, keywords, hashtags, captions, and content visibility strategies.",
+  },
+  "guides/introduction-of-vertical-design-in-insta-story-highlights.html": {
+    title: "Vertical Design in Instagram Story Highlights",
+    description:
+      "Learn how vertical design improves Instagram story highlights, profile appeal, mobile viewing, and content organization.",
+  },
+  "guides/best-ways-to-save-instagram-stories.html": {
+    title: "Best Ways to Save Instagram Stories",
+    description:
+      "Discover the best ways to save Instagram stories safely, manage favorite content, and keep useful posts for later viewing.",
+  },
+  "guides/how-to-fix-insta-login-issues-best-tips-for-users.html": {
+    title: "How to Fix Instagram Login Issues",
+    description:
+      "Learn practical tips to fix Instagram login issues, account access problems, app errors, and common sign-in troubles.",
+  },
+  "advice/how-location-tags-boost-insta-story-2025.html": {
+    title: "How Location Tags Boost Instagram Stories",
+    description:
+      "Discover how Instagram location tags can increase story visibility, reach local audiences, and improve engagement in 2025.",
+  },
+  "advice/carousel-trends-2026.html": {
+    title: "Current Carousel Trends to Follow in 2026",
+    description:
+      "Discover the latest Instagram carousel trends for 2026 and learn how to create scroll-stopping posts that improve reach and engagement.",
+  },
+  "advise/how-android-security-features-protect-social-media-accounts.html": {
+    title: "Android Security for Social Media Accounts",
+    description:
+      "Learn how Android security features help protect social media accounts, privacy, logins, and personal data from common risks.",
+  },
+  "advise/how-to-optimize-your-pc-for-faster-instagram-video-rendering.html": {
+    title: "Optimize Your PC for Instagram Video Rendering",
+    description:
+      "Learn how to optimize your PC for faster Instagram video rendering, smoother editing, better speed, and improved performance.",
+  },
+  "advise/how-to-skyrocket-your-instagram-story-views.html": {
+    title: "How to Skyrocket Instagram Story Views",
+    description:
+      "Learn practical ways to increase Instagram story views with better content timing, engagement tactics, hashtags, and audience insights.",
+  },
+  "instagram-marketing/the-golden-era-of-social-media.html": {
+    title: "The Golden Era of Social Media in 2026",
+    description:
+      "Explore why 2026 is becoming a major year for social media growth, creator tools, Instagram trends, and digital marketing opportunities.",
+  },
+  "instagram-marketing/instaup-apk-and-how-users-think-about-control-on-social-platforms.html": {
+    title: "InstUp APK and Control on Social Platforms",
+    description:
+      "Learn how users think about control, growth, engagement, and platform behavior when using social media tools like InstUp APK.",
+  },
+  "instagram-marketing/5-manychat-features-to-build-connections-on-instagram.html": {
+    title: "5 ManyChat Features for Instagram Connections",
+    description:
+      "Discover useful ManyChat features that help build stronger Instagram connections, automate replies, and improve audience engagement.",
+  },
+  "Digital life/how-people-manage-time-privacy-and-digital-access-in-everyday-online-life.html": {
+    title: "Managing Time, Privacy and Digital Access",
+    description:
+      "Learn how people manage time, privacy, digital access, and everyday online habits across apps, platforms, and connected devices.",
+  },
+};
+
+const SITE = "https://theinstaviewer.com";
+const LOCALES = ["en", "es", "fr", "de", "it", "ar", "tr", "vi", "pt-BR", "ko"];
+
+function localePath(locale, subpath = "") {
+  const tail = String(subpath || "").replace(/^\/+|\/+$/g, "");
+  return tail ? `/${locale}/${tail}/` : `/${locale}/`;
+}
+
+function blogPostCanonicalUrl(relativePath) {
+  const normalized = relativePath.replace(/\\/g, "/");
+  const parts = normalized.split("/");
+  const encoded = parts.map((seg) => encodeURIComponent(seg)).join("/");
+  return `${SITE}/blog/${encoded}`;
+}
+
+function normalizeBlogArticlePage(rawHtml) {
+  let html = rawHtml
+    .replace(/\r\n/g, "\n")
+    .replace(/\r/g, "\n")
+    .replaceAll(' src="../../assets/', ' src="/assets/')
+    .replaceAll(' href="../../assets/', ' href="/assets/')
+    .replaceAll(' href="../../favicon.ico"', ' href="/favicon.ico"')
+    .replaceAll('href="../../index.html"', `href="${localePath("en")}"`)
+    .replaceAll('href="../index.html"', 'href="/blog/"')
+    .replaceAll('href="index.html"', 'href="/blog/"');
+
+  for (const code of LOCALES) {
+    const p = localePath(code);
+    html = html
+      .replaceAll(`href="../../${code}/"`, `href="${p}"`)
+      .replaceAll(`href="../${code}/"`, `href="${p}"`);
+  }
+
+  html = html.replace(/href="\.\/([^"]+\.html)"/g, 'href="/blog/$1"');
+  html = html.replace(/href="\.\.\/([^"]+\.html)"/g, 'href="/blog/$1"');
+
+  return html;
+}
+
+function applyOverrides(relativePath, rawHtml) {
+  const key = relativePath.replace(/\\/g, "/");
+  const override = BLOG_POST_META_OVERRIDES[key];
+  const canonical = blogPostCanonicalUrl(key);
+  let html = rawHtml;
+
+  if (override?.title) {
+    html = html.replace(/<title>[\s\S]*?<\/title>/i, `<title>${override.title}</title>`);
+    html = html.replace(
+      /<meta\s+property="og:title"\s+content="[^"]*"/i,
+      `<meta property="og:title" content="${override.title}"`,
+    );
+    html = html.replace(
+      /<meta\s+name="twitter:title"\s+content="[^"]*"/i,
+      `<meta name="twitter:title" content="${override.title}"`,
+    );
+  }
+
+  if (override?.description) {
+    html = html.replace(
+      /<meta\s+name="description"\s+content="[^"]*"/i,
+      `<meta name="description" content="${override.description}"`,
+    );
+    html = html.replace(
+      /<meta\s+property="og:description"\s+content="[^"]*"/i,
+      `<meta property="og:description" content="${override.description}"`,
+    );
+    html = html.replace(
+      /<meta\s+name="twitter:description"\s+content="[^"]*"/i,
+      `<meta name="twitter:description" content="${override.description}"`,
+    );
+  }
+
+  if (/<link\s+rel="canonical"/i.test(html)) {
+    html = html.replace(
+      /<link\s+rel="canonical"\s+href="[^"]*"/i,
+      `<link rel="canonical" href="${canonical}"`,
+    );
+  } else {
+    html = html.replace(/<\/head>/i, `  <link rel="canonical" href="${canonical}">\n</head>`);
+  }
+
+  html = html.replace(
+    /<meta\s+property="og:url"\s+content="[^"]*"/i,
+    `<meta property="og:url" content="${canonical}"`,
+  );
+
+  return html;
+}
+
+function walkArticles(relativeDir, files = []) {
+  const dirPath = path.join(LEGACY_BLOG, relativeDir);
+  for (const entry of fs.readdirSync(dirPath, { withFileTypes: true })) {
+    const rel = relativeDir ? `${relativeDir}/${entry.name}` : entry.name;
+    if (entry.isDirectory()) {
+      walkArticles(rel, files);
+    } else if (entry.isFile() && entry.name.endsWith(".html") && entry.name !== "index.html") {
+      files.push(rel.replace(/\\/g, "/"));
+    }
+  }
+  return files;
+}
+
+function rmDir(dir) {
+  if (fs.existsSync(dir)) {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+rmDir(PUBLIC_BLOG);
+fs.mkdirSync(PUBLIC_BLOG, { recursive: true });
+
+const articles = walkArticles("");
+let count = 0;
+
+for (const relativePath of articles) {
+  const raw = fs.readFileSync(path.join(LEGACY_BLOG, relativePath), "utf-8");
+  let html = normalizeBlogArticlePage(raw);
+  html = applyOverrides(relativePath, html);
+
+  const dest = path.join(PUBLIC_BLOG, relativePath);
+  fs.mkdirSync(path.dirname(dest), { recursive: true });
+  fs.writeFileSync(dest, html, "utf-8");
+  count++;
+}
+
+console.log(`Synced ${count} blog articles to public/blog/`);

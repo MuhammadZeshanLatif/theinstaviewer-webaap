@@ -95,7 +95,7 @@ export default function NotFound() {
             Sorry, the page you are looking for seems to be lost.<br />
             Return to the homepage to continue viewing stories anonymously!
           </p>
-          <Link href="/en" className="nf-btn">Return to Homepage</Link>
+          <Link href="/en/" className="nf-btn">Return to Homepage</Link>
         </div>
       </div>
     </>

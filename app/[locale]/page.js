@@ -3,27 +3,39 @@ import HomeViewerWrapper from "@/components/HomeViewerWrapper";
 import PageHtml from "@/components/PageHtml";
 import { resolveLocale } from "@/lib/i18n/config";
 import { getHomepageContent } from "@/lib/localeHome";
+import { getLegacyHomeMeta } from "@/lib/localeMeta";
 import { homeCanonicalUrl, homeHreflangLanguages, SITE_ORIGIN } from "@/lib/seo";
 
 const OG_IMAGE = `${SITE_ORIGIN}/assets/images/TheInstaViewer-logo.webp`;
 
+const EN_HOME_META = {
+  title: "Instagram Story Viewer & Downloader | TheInstaViewer",
+  description:
+    "Free Watch Instagram stories as an unknown, download stories and posts for free, and browse without sign up. A fast story viewer just like anonyIG.",
+  ogDescription: "Watch and download Instagram stories anonymously, for free. No login required.",
+};
+
 export async function generateMetadata({ params }) {
   const locale = resolveLocale((await params).locale);
   const { schema } = getHomepageContent(locale);
-  const canonical = homeCanonicalUrl(locale);
+  const canonical = locale === "en" ? `${SITE_ORIGIN}/` : homeCanonicalUrl(locale);
+
+  const legacyMeta = locale === "en" ? null : getLegacyHomeMeta(locale);
+  const title = locale === "en" ? EN_HOME_META.title : legacyMeta?.title ?? EN_HOME_META.title;
+  const description =
+    locale === "en" ? EN_HOME_META.description : legacyMeta?.description ?? EN_HOME_META.description;
+  const ogDescription = locale === "en" ? EN_HOME_META.ogDescription : description;
 
   return {
-    title: "Instagram Story Viewer & Downloader | TheInstaViewer",
-    description:
-      "Free Watch Instagram stories as an unknown, download stories and posts for free, and browse without sign up. A fast story viewer just like anonyIG.",
+    title,
+    description,
     alternates: {
       canonical,
       languages: homeHreflangLanguages(),
     },
     openGraph: {
-      title: "Instagram Story Viewer & Downloader | TheInstaViewer",
-      description:
-        "Watch and download Instagram stories anonymously, for free. No login required.",
+      title,
+      description: ogDescription,
       url: canonical,
       siteName: "TheInstaViewer",
       images: [
@@ -38,9 +50,8 @@ export async function generateMetadata({ params }) {
     },
     twitter: {
       card: "summary_large_image",
-      title: "Instagram Story Viewer & Downloader | TheInstaViewer",
-      description:
-        "Watch and download Instagram stories anonymously, for free. No login required.",
+      title,
+      description: ogDescription,
       images: [OG_IMAGE],
     },
     other: schema ? { "script:ld+json": schema } : undefined,
