@@ -63,8 +63,19 @@ jobs:
           ssh $SSH_OPTS "$REMOTE" "
             set -e
             mkdir -p ${REMOTE_DIR}
+            # _next must be wiped — hashed chunks change every build.
             rm -rf ${REMOTE_DIR}/_next
-            tar -xzf /tmp/site-deploy.tar.gz -C ${REMOTE_DIR}
+            # Blog used to export as directories; now articles are .html files.
+            # Leaving old blog/ dirs blocks tar (\"File exists\") when extracting .html.
+            rm -rf ${REMOTE_DIR}/blog
+            # Legacy locale prefix before pt-BR migration.
+            rm -rf ${REMOTE_DIR}/pt
+            # Overwrite existing files; fall back for older tar without --overwrite.
+            if tar --help 2>&1 | grep -q overwrite; then
+              tar -xzf /tmp/site-deploy.tar.gz -C ${REMOTE_DIR} --overwrite
+            else
+              tar -xzf /tmp/site-deploy.tar.gz -C ${REMOTE_DIR} --unlink-first
+            fi
             rm -f /tmp/site-deploy.tar.gz
             find ${REMOTE_DIR} -type f -exec chmod 644 {} \;
             find ${REMOTE_DIR} -type d -exec chmod 755 {} \;
