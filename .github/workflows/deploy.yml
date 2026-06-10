@@ -9,7 +9,7 @@ on:
 jobs:
   build-and-deploy:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 60
 
     steps:
       - name: Checkout code
@@ -36,49 +36,16 @@ jobs:
           PORT="${PORT:-22}"
           ssh-keyscan -p "$PORT" -H ${{ secrets.SSH_HOST }} >> ~/.ssh/known_hosts
 
-      # Shared hosting jailshell has no rsync. lftp mirror checks 1400+ files
-      # one-by-one over SFTP and hangs. Faster: one gzip tar upload + extract.
-      - name: Deploy via tar archive
+      - name: Deploy incrementally via SFTP
         env:
-          SSH_HOST: ${{ secrets.SSH_HOST }}
-          SSH_PORT: ${{ secrets.SSH_PORT }}
-        run: |
-          set -euo pipefail
-          PORT="${SSH_PORT:-22}"
-          REMOTE="theins20@${SSH_HOST}"
-          REMOTE_DIR="/home/theins20/public_html"
-          KEY="$HOME/.ssh/deploy_key"
-          # scp uses -P (uppercase) for port; ssh uses -p (lowercase)
-          SCP_OPTS="-i $KEY -P $PORT -o StrictHostKeyChecking=no -o BatchMode=yes -o ConnectTimeout=30"
-          SSH_OPTS="-i $KEY -p $PORT -o StrictHostKeyChecking=no -o BatchMode=yes -o ConnectTimeout=30"
+          DEPLOY_HOST: ${{ secrets.SSH_HOST }}
+          DEPLOY_PORT: ${{ secrets.SSH_PORT }}
+          DEPLOY_USER: theins20
+          DEPLOY_REMOTE_DIR: /home/theins20/public_html
+          DEPLOY_LOCAL_DIR: out
+          DEPLOY_KEY_PATH: ~/.ssh/deploy_key
+          DEPLOY_CONCURRENCY: "8"
+        run: node scripts/deploy-incremental.mjs
 
-          echo "Packing out/ ($(find out -type f | wc -l) files)..."
-          tar -C out -czf /tmp/site-deploy.tar.gz .
-          echo "Archive size: $(du -h /tmp/site-deploy.tar.gz | cut -f1)"
-
-          echo "Uploading archive (single file, not 1400+ SFTP calls)..."
-          scp $SCP_OPTS /tmp/site-deploy.tar.gz "${REMOTE}:/tmp/site-deploy.tar.gz"
-
-          echo "Extracting on server..."
-          ssh $SSH_OPTS "$REMOTE" "
-            set -e
-            mkdir -p ${REMOTE_DIR}
-            # _next must be wiped — hashed chunks change every build.
-            rm -rf ${REMOTE_DIR}/_next
-            # Blog used to export as directories; now articles are .html files.
-            # Leaving old blog/ dirs blocks tar (\"File exists\") when extracting .html.
-            rm -rf ${REMOTE_DIR}/blog
-            # Legacy locale prefix before pt-BR migration.
-            rm -rf ${REMOTE_DIR}/pt
-            # Overwrite existing files; fall back for older tar without --overwrite.
-            if tar --help 2>&1 | grep -q overwrite; then
-              tar -xzf /tmp/site-deploy.tar.gz -C ${REMOTE_DIR} --overwrite
-            else
-              tar -xzf /tmp/site-deploy.tar.gz -C ${REMOTE_DIR} --unlink-first
-            fi
-            rm -f /tmp/site-deploy.tar.gz
-            find ${REMOTE_DIR} -type f -exec chmod 644 {} \;
-            find ${REMOTE_DIR} -type d -exec chmod 755 {} \;
-          "
-
-          echo "Deploy complete."
+      - name: Verify indexed URLs live (200)
+        run: node scripts/verify-indexed-urls.mjs
