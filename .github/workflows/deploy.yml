@@ -30,8 +30,8 @@ jobs:
       - name: Setup SSH
         run: |
           mkdir -p ~/.ssh
-          echo "${{ secrets.SSH_PRIVATE_KEY }}" > ~/.ssh/deploy_key
-          chmod 600 ~/.ssh/deploy_key
+          echo "${{ secrets.SSH_PRIVATE_KEY }}" > "${{ github.workspace }}/.ssh-deploy-key"
+          chmod 600 "${{ github.workspace }}/.ssh-deploy-key"
           PORT="${{ secrets.SSH_PORT }}"
           PORT="${PORT:-22}"
           ssh-keyscan -p "$PORT" -H ${{ secrets.SSH_HOST }} >> ~/.ssh/known_hosts
@@ -43,7 +43,7 @@ jobs:
           DEPLOY_USER: theins20
           DEPLOY_REMOTE_DIR: /home/theins20/public_html
           DEPLOY_LOCAL_DIR: out
-          DEPLOY_KEY_PATH: ~/.ssh/deploy_key
+          DEPLOY_KEY_PATH: ${{ github.workspace }}/.ssh-deploy-key
           DEPLOY_CONCURRENCY: "8"
         run: node scripts/deploy-incremental.mjs
 

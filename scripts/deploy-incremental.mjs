@@ -12,7 +12,15 @@ const MANIFEST_NAME = ".deploy-manifest.json";
 const HOST = process.env.DEPLOY_HOST;
 const PORT = Number(process.env.DEPLOY_PORT || 22);
 const USER = process.env.DEPLOY_USER || "theins20";
-const KEY_PATH = process.env.DEPLOY_KEY_PATH || `${process.env.HOME}/.ssh/deploy_key`;
+function resolveKeyPath(raw) {
+  const value = raw || `${process.env.HOME}/.ssh/deploy_key`;
+  if (value.startsWith("~/")) {
+    return path.join(process.env.HOME || "", value.slice(2));
+  }
+  return value;
+}
+
+const KEY_PATH = resolveKeyPath(process.env.DEPLOY_KEY_PATH);
 const CONCURRENCY = Number(process.env.DEPLOY_CONCURRENCY || 6);
 const FORCE_FULL = process.env.DEPLOY_FORCE_FULL === "1";
 
@@ -138,6 +146,10 @@ async function main() {
   }
   if (!fs.existsSync(LOCAL_DIR)) {
     console.error(`Local directory not found: ${LOCAL_DIR}`);
+    process.exit(1);
+  }
+  if (!fs.existsSync(KEY_PATH)) {
+    console.error(`SSH key not found: ${KEY_PATH}`);
     process.exit(1);
   }
 
