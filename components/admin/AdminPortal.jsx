@@ -1,125 +1,137 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import s from "./Admin.module.css";
 
-// Talks to the Python scraper backend directly — the frontend is a static
-// export with no server of its own. Auth is a signed session token issued by
-// POST /admin/login and kept in sessionStorage, sent back as X-Admin-Session.
 const BACKEND_BASE = "https://api.theinstaviewer.com/api/v2";
-const SESSION_KEY = "tiv_admin_session";
+const SESSION_KEY  = "tiv_admin_session";
 
-const getToken = () =>
-  typeof window === "undefined" ? "" : window.sessionStorage.getItem(SESSION_KEY) || "";
-const setToken = (token) => window.sessionStorage.setItem(SESSION_KEY, token);
-const clearToken = () => window.sessionStorage.removeItem(SESSION_KEY);
+const getToken   = () => (typeof window === "undefined" ? "" : window.sessionStorage.getItem(SESSION_KEY) || "");
+const setToken   = (t) => window.sessionStorage.setItem(SESSION_KEY, t);
+const clearToken = ()  => window.sessionStorage.removeItem(SESSION_KEY);
 
-const adminFetch = (path, options = {}) =>
+const adminFetch = (path, opts = {}) =>
   fetch(`${BACKEND_BASE}${path}`, {
-    ...options,
-    headers: {
-      "Content-Type": "application/json",
-      "X-Admin-Session": getToken(),
-      ...(options.headers || {}),
-    },
+    ...opts,
+    headers: { "Content-Type": "application/json", "X-Admin-Session": getToken(), ...(opts.headers || {}) },
   });
 
-const STATUS_CONFIG = {
-  active:          { cls: "success", label: "Active" },
-  failed:          { cls: "danger",  label: "Failed" },
-  pending:         { cls: "warning", label: "Pending" },
-  session_expired: { cls: "warning", label: "Session Expired" },
-};
+// Proxies that are datacenter (skip for Instagram accounts)
+const DATACENTER_IPS = new Set(["104.252.75.101", "31.98.14.111"]);
 
-function StatusBadge({ status }) {
-  const { cls, label } = STATUS_CONFIG[status] || { cls: "secondary", label: status };
-  return <span className={`badge text-bg-${cls}`}>{label}</span>;
+// ── Icons (inline SVG) ────────────────────────────────────────────────────────
+
+function IconAccounts() {
+  return <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="8" r="4"/><path d="M20 21a8 8 0 1 0-16 0"/></svg>;
+}
+function IconProxy() {
+  return <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/><path d="m4.93 4.93 2.12 2.12m9.9 9.9 2.12 2.12M4.93 19.07l2.12-2.12m9.9-9.9 2.12-2.12"/></svg>;
+}
+function IconLogout() {
+  return <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>;
+}
+function IconCopy() {
+  return <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>;
+}
+function IconTrash() {
+  return <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/></svg>;
+}
+function IconSearch() {
+  return <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>;
+}
+function IconRefresh() {
+  return <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 2v6h-6"/><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M3 22v-6h6"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/></svg>;
+}
+function IconCheck() {
+  return <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12"/></svg>;
+}
+function IconPlus() {
+  return <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>;
+}
+function IconChrome() {
+  return <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="4"/><line x1="21.17" y1="8" x2="12" y2="8"/><line x1="3.95" y1="6.06" x2="8.54" y2="14"/><line x1="10.88" y1="21.94" x2="15.46" y2="14"/></svg>;
 }
 
-function LoginTypeBadge({ loginType }) {
-  return loginType === "sessionid"
-    ? <span className="badge text-bg-info">Session ID</span>
-    : <span className="badge text-bg-secondary">Password</span>;
+// ── Helpers ───────────────────────────────────────────────────────────────────
+
+function CopyBtn({ text, label = "Copy", small = false }) {
+  const [done, setDone] = useState(false);
+  const copy = async () => {
+    try { await navigator.clipboard.writeText(text); } catch { /* ignore */ }
+    setDone(true);
+    setTimeout(() => setDone(false), 2000);
+  };
+  const cls = small ? s.btnSmOutline : s.btnOutline;
+  return (
+    <button type="button" className={cls} onClick={copy} style={done ? { borderColor: "#86efac", color: "#16a34a" } : {}}>
+      {done ? <IconCheck /> : <IconCopy />}
+      {done ? "Copied!" : label}
+    </button>
+  );
 }
 
 function parseProxyHost(proxy) {
   if (!proxy) return null;
   try {
-    const atMatch = proxy.match(/@([^:@/]+)/);
-    if (atMatch) return atMatch[1];
+    const m = proxy.match(/@([^:@/]+)/);
+    if (m) return m[1];
     return new URL(proxy).hostname;
-  } catch {
-    return proxy.split("@").pop().split(":")[0] || null;
-  }
+  } catch { return proxy.split("@").pop()?.split(":")[0] || null; }
 }
 
-function IpBadge({ proxy }) {
-  if (!proxy) {
-    return <span className="badge text-bg-secondary">🖥️ Contabo IP</span>;
-  }
-  const host = parseProxyHost(proxy);
-  return (
-    <span className="badge text-bg-info text-dark" title={proxy}>
-      🔗 {host || "Proxy"}
-    </span>
-  );
+function chromeCmd(ip, port) {
+  return `Start-Process "chrome.exe" "--proxy-server=\`"http://${ip}:${port}\`" --proxy-bypass-list=\`"<-loopback>\`" --user-data-dir=\`"C:\\Temp\\chrome-proxy-${ip.replace(/\./g, "-")}\`""`;
 }
 
-function LoginForm({ onSuccess }) {
-  const [password, setPassword] = useState("");
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
+// ── Login ─────────────────────────────────────────────────────────────────────
+
+function LoginPage({ onSuccess }) {
+  const [pw, setPw]     = useState("");
+  const [err, setErr]   = useState("");
+  const [busy, setBusy] = useState(false);
 
   const submit = async (e) => {
     e.preventDefault();
-    setLoading(true);
-    setError("");
-
+    setBusy(true); setErr("");
     try {
-      const res = await fetch(`${BACKEND_BASE}/admin/login`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ password }),
+      const res  = await fetch(`${BACKEND_BASE}/admin/login`, {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ password: pw }),
       });
       const data = await res.json();
-      if (!res.ok || !data.token) {
-        setError(data.error || "Login failed");
-        return;
-      }
+      if (!res.ok || !data.token) { setErr(data.error || "Invalid password"); return; }
       setToken(data.token);
       onSuccess();
-    } catch {
-      setError("Network error. Please try again.");
-    } finally {
-      setLoading(false);
-    }
+    } catch { setErr("Network error — check connection."); }
+    finally   { setBusy(false); }
   };
 
   return (
-    <div className="card shadow-sm border-0">
-      <div className="card-body p-4">
-        <h1 className="h4 mb-1">Admin Login</h1>
-        <p className="text-muted small mb-4">
-          Sign in to manage Instagram scraper accounts for the Python backend.
-        </p>
-        {error && <div className="alert alert-danger py-2">{error}</div>}
-        <form onSubmit={submit}>
-          <div className="mb-3">
-            <label htmlFor="adminPassword" className="form-label">
-              Admin password
-            </label>
-            <input
-              id="adminPassword"
-              type="password"
-              className="form-control"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              autoComplete="current-password"
-              disabled={loading}
-              required
-            />
+    <div className={s.loginWrap}>
+      <div className={s.loginCard}>
+        <div className={s.loginBrand}>
+          <img
+            src="/assets/images/TheInstaViewer-logo.webp"
+            alt="TheInstaViewer"
+            style={{ width: 38, height: 38, borderRadius: 10, objectFit: "cover", flexShrink: 0 }}
+          />
+          <div>
+            <div style={{ fontSize: "0.9rem", fontWeight: 700, color: "#0f172a", lineHeight: 1.2 }}>TheInstaViewer</div>
+            <div style={{ fontSize: "0.7rem", color: "#94a3b8" }}>Admin Panel</div>
           </div>
-          <button type="submit" className="btn btn-primary w-100" disabled={loading}>
-            {loading ? "Signing in…" : "Sign in"}
+        </div>
+        <h1 className={s.loginTitle}>Sign in</h1>
+        <p className={s.loginSub}>Enter your admin password to continue.</p>
+        {err && <div className={s.alertDanger}>{err}</div>}
+        <form onSubmit={submit}>
+          <div className={s.formGroup}>
+            <label className={s.label} htmlFor="pw">Password</label>
+            <input id="pw" type="password" className={s.input}
+              value={pw} onChange={(e) => setPw(e.target.value)}
+              autoComplete="current-password" disabled={busy} required />
+          </div>
+          <button type="submit" className={s.btnPrimary} style={{ width: "100%", justifyContent: "center" }} disabled={busy}>
+            {busy ? "Signing in…" : "Sign in"}
           </button>
         </form>
       </div>
@@ -127,192 +139,368 @@ function LoginForm({ onSuccess }) {
   );
 }
 
-function AddAccountForm({ onAdded }) {
-  const [username, setUsername] = useState("");
-  const [sessionid, setSessionid] = useState("");
-  const [proxy, setProxy] = useState("");
-  const [password, setPassword] = useState("");
+// ── Badges ────────────────────────────────────────────────────────────────────
+
+const STATUS_MAP = {
+  active:          { cls: s.badgeGreen,  label: "Active" },
+  failed:          { cls: s.badgeRed,    label: "Failed" },
+  pending:         { cls: s.badgeAmber,  label: "Pending" },
+  session_expired: { cls: s.badgeAmber,  label: "Session Expired" },
+};
+
+function StatusBadge({ status }) {
+  const { cls, label } = STATUS_MAP[status] || { cls: s.badgeGray, label: status };
+  return <span className={`${s.badge} ${cls}`}>{label}</span>;
+}
+
+function ProxyBadge({ proxy }) {
+  if (!proxy) return <span className={`${s.badge} ${s.badgeGray}`}>Contabo IP</span>;
+  const host = parseProxyHost(proxy);
+  return <span className={`${s.badge} ${s.badgePurple}`} title={proxy}>{host || "Proxy"}</span>;
+}
+
+// ── Email Challenge cell ───────────────────────────────────────────────────────
+
+function EmailChallengeCell({ account, onChanged }) {
+  const [open, setOpen]   = useState(false);
   const [email, setEmail] = useState("");
-  const [emailAppPassword, setEmailAppPassword] = useState("");
-  const [showAdvanced, setShowAdvanced] = useState(false);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
-  const [success, setSuccess] = useState("");
+  const [pw, setPw]       = useState("");
+  const [busy, setBusy]   = useState(false);
+  const [err, setErr]     = useState("");
+  const configured = Boolean(account.email_challenge_configured);
+
+  const save = async (e) => {
+    e.preventDefault(); setBusy(true); setErr("");
+    try {
+      const res = await adminFetch(`/admin/accounts/${encodeURIComponent(account.username)}/email-challenge`, {
+        method: "PUT", body: JSON.stringify({ email, app_password: pw }),
+      });
+      const d = await res.json();
+      if (!res.ok) { setErr(d.error || "Failed"); return; }
+      setOpen(false); onChanged();
+    } catch { setErr("Network error."); }
+    finally   { setBusy(false); }
+  };
+
+  const clear = async () => {
+    if (!confirm(`Remove email auto-code for @${account.username}?`)) return;
+    setBusy(true);
+    try {
+      await adminFetch(`/admin/accounts/${encodeURIComponent(account.username)}/email-challenge`, { method: "DELETE" });
+      setOpen(false); onChanged();
+    } catch { /* ignore */ }
+    finally { setBusy(false); }
+  };
+
+  if (!open) return (
+    <div className={s.row}>
+      <span className={`${s.badge} ${configured ? s.badgeGreen : s.badgeGray}`}>
+        {configured ? "On" : "Off"}
+      </span>
+      <button className={s.btnSmOutline} onClick={() => { setEmail(""); setPw(""); setErr(""); setOpen(true); }}>
+        {configured ? "Edit" : "Set up"}
+      </button>
+    </div>
+  );
+
+  return (
+    <form onSubmit={save} className={s.inlineForm} style={{ minWidth: 240 }}>
+      {err && <div className={s.alertDanger}>{err}</div>}
+      <div className={s.formGroup}>
+        <label className={s.label}>Recovery Gmail</label>
+        <input type="email" className={s.input} placeholder="name@gmail.com"
+          value={email} onChange={(e) => setEmail(e.target.value)} disabled={busy} required />
+      </div>
+      <div className={s.formGroup}>
+        <label className={s.label}>App Password</label>
+        <input type="text" className={s.input} placeholder="abcd efgh ijkl mnop"
+          value={pw} onChange={(e) => setPw(e.target.value)} disabled={busy} required />
+      </div>
+      <div className={s.row}>
+        <button type="submit" className={s.btnSmPurple} disabled={busy}>{busy ? "Saving…" : "Save"}</button>
+        {configured && <button type="button" className={s.btnDanger} onClick={clear} disabled={busy}>Clear</button>}
+        <button type="button" className={s.btnSmOutline} onClick={() => setOpen(false)} disabled={busy}>Cancel</button>
+      </div>
+    </form>
+  );
+}
+
+// ── Proxy cell (inline edit per-account) ─────────────────────────────────────
+
+function ProxyCell({ account, savedProxies, onChanged }) {
+  const [open, setOpen]     = useState(false);
+  const [mode, setMode]     = useState("saved");
+  const [sel, setSel]       = useState("");
+  const [custom, setCustom] = useState("");
+  const [busy, setBusy]     = useState(false);
+  const [err, setErr]       = useState("");
+
+  const save = async (e) => {
+    e.preventDefault(); setBusy(true); setErr("");
+    const url = mode === "custom" ? custom.trim() || null
+      : mode === "none" ? null
+      : (savedProxies.find((p) => p.id === sel)?.url || null);
+    try {
+      const res = await adminFetch(`/admin/accounts/${encodeURIComponent(account.username)}/proxy`, {
+        method: "PUT", body: JSON.stringify({ proxy: url }),
+      });
+      const d = await res.json();
+      if (!res.ok) { setErr(d.error || "Failed"); return; }
+      setOpen(false); onChanged();
+    } catch { setErr("Network error."); }
+    finally   { setBusy(false); }
+  };
+
+  if (!open) return (
+    <div className={s.row}>
+      <ProxyBadge proxy={account.proxy} />
+      <button className={s.btnSmOutline}
+        onClick={() => { setSel(""); setCustom(account.proxy || ""); setErr(""); setOpen(true); }}>Edit</button>
+    </div>
+  );
+
+  return (
+    <form onSubmit={save} className={s.inlineForm} style={{ minWidth: 240 }}>
+      {err && <div className={s.alertDanger}>{err}</div>}
+      <div className={s.formGroup}>
+        <label className={s.label}>Proxy</label>
+        <div style={{ display: "flex", gap: 4, marginBottom: 8 }}>
+          {["saved","custom","none"].map((m) => (
+            <button key={m} type="button" onClick={() => setMode(m)}
+              className={`${s.toggleBtn} ${mode === m ? s.toggleBtnActive : ""}`}
+              style={{ borderRadius: 6, padding: "4px 10px", fontSize: "0.78rem", border: "1px solid #e2e8f0" }}>
+              {m === "saved" ? "Saved" : m === "custom" ? "Custom" : "None"}
+            </button>
+          ))}
+        </div>
+        {mode === "saved" && (
+          savedProxies.length ? (
+            <select className={s.select} value={sel} onChange={(e) => setSel(e.target.value)} disabled={busy}>
+              <option value="">— Select proxy —</option>
+              {savedProxies.map((p) => <option key={p.id} value={p.id}>{p.ip}:{p.port}</option>)}
+            </select>
+          ) : <p className={s.muted} style={{ fontSize: "0.8rem" }}>No saved proxies yet.</p>
+        )}
+        {mode === "custom" && (
+          <input type="text" className={s.input} placeholder="http://user:pass@host:port"
+            value={custom} onChange={(e) => setCustom(e.target.value)} disabled={busy} />
+        )}
+        {mode === "none" && <p className={s.muted} style={{ fontSize: "0.8rem" }}>⚠ Contabo IP will be used.</p>}
+      </div>
+      <div className={s.row}>
+        <button type="submit" className={s.btnSmPurple} disabled={busy}>{busy ? "Saving…" : "Save & relogin"}</button>
+        <button type="button" className={s.btnSmOutline} onClick={() => setOpen(false)} disabled={busy}>Cancel</button>
+      </div>
+    </form>
+  );
+}
+
+// ── Chrome Launch Button (per account) ───────────────────────────────────────
+
+function ChromeLaunchBtn({ account }) {
+  const [copied, setCopied] = useState(false);
+
+  const getCmd = () => {
+    if (!account.proxy) return null;
+    const m = account.proxy.match(/@([^:@/]+):(\d+)/);
+    if (!m) return null;
+    return chromeCmd(m[1], m[2]);
+  };
+
+  const downloadBat = () => {
+    const cmd = getCmd();
+    if (!cmd) return;
+    const bat = `@echo off\npowershell -Command "${cmd.replace(/"/g, '\\"')}"\n`;
+    const blob = new Blob([bat], { type: "text/plain" });
+    const url  = URL.createObjectURL(blob);
+    const a    = document.createElement("a");
+    a.href     = url;
+    a.download = `chrome-${account.username}.bat`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const copyCmd2 = async () => {
+    const cmd = getCmd();
+    if (!cmd) return;
+    try { await navigator.clipboard.writeText(cmd); } catch { /* ignore */ }
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  };
+
+  if (!account.proxy) {
+    return <span className={s.muted} style={{ fontSize: "0.75rem" }}>—</span>;
+  }
+
+  return (
+    <div style={{ display: "flex", gap: 4 }}>
+      <button
+        type="button"
+        className={s.btnSmPurple}
+        onClick={downloadBat}
+        title="Download .bat — double-click karo Chrome khulega"
+      >
+        <IconChrome /> .bat
+      </button>
+      <button
+        type="button"
+        className={s.btnSmOutline}
+        onClick={copyCmd2}
+        title="PowerShell command copy karo"
+        style={copied ? { borderColor: "#86efac", color: "#16a34a" } : {}}
+      >
+        {copied ? <IconCheck /> : <IconCopy />}
+      </button>
+    </div>
+  );
+}
+
+// ── Add Account Form ──────────────────────────────────────────────────────────
+
+function AddAccountForm({ savedProxies, onAdded }) {
+  const [sessionid,   setSessionid]   = useState("");
+  const [username,    setUsername]    = useState("");
+  const [proxyMode,   setProxyMode]   = useState("saved");
+  const [selProxy,    setSelProxy]    = useState("");
+  const [customProxy, setCustomProxy] = useState("");
+  const [password,    setPassword]    = useState("");
+  const [email,       setEmail]       = useState("");
+  const [emailPw,     setEmailPw]     = useState("");
+  const [adv,         setAdv]         = useState(false);
+  const [busy,        setBusy]        = useState(false);
+  const [err,         setErr]         = useState("");
+  const [ok,          setOk]          = useState("");
+
+  const proxyUrl = () => {
+    if (proxyMode === "none")   return null;
+    if (proxyMode === "custom") return customProxy.trim() || null;
+    return savedProxies.find((p) => p.id === selProxy)?.url || null;
+  };
 
   const submit = async (e) => {
     e.preventDefault();
-    if (!sessionid.trim() && !password.trim()) {
-      setError("Provide either a Session ID or a Password.");
-      return;
-    }
-    setLoading(true);
-    setError("");
-    setSuccess("");
-
+    if (!username.trim()) { setErr("Auto-detect username first."); return; }
+    if (!sessionid.trim() && !password.trim()) { setErr("Provide session ID or password."); return; }
+    setBusy(true); setErr(""); setOk("");
     try {
       const res = await adminFetch("/admin/accounts", {
         method: "POST",
         body: JSON.stringify({
-          username: username.trim(),
-          sessionid: sessionid.trim() || null,
-          password: password.trim() || null,
-          proxy: proxy.trim() || null,
-          email: email.trim() || null,
-          email_app_password: emailAppPassword.trim() || null,
+          username:          username.trim(),
+          sessionid:         sessionid.trim() || null,
+          password:          password.trim()  || null,
+          proxy:             proxyUrl(),
+          email:             email.trim()   || null,
+          email_app_password:emailPw.trim() || null,
         }),
       });
-      const data = await res.json();
-      if (!res.ok) {
-        setError(data.error || "Failed to add account");
-        return;
-      }
-
-      setUsername("");
-      setSessionid("");
-      setProxy("");
-      setPassword("");
-      setEmail("");
-      setEmailAppPassword("");
-      setSuccess(`@${data.account?.username || username} added and logged in.`);
+      const d = await res.json();
+      if (!res.ok) { setErr(d.error || "Failed"); return; }
+      setSessionid(""); setUsername(""); setSelProxy(""); setCustomProxy("");
+      setPassword(""); setEmail(""); setEmailPw("");
+      setOk(`@${d.account?.username || username} added ✓`);
       onAdded();
-    } catch {
-      setError("Network error. Please try again.");
-    } finally {
-      setLoading(false);
-    }
+    } catch { setErr("Network error."); }
+    finally   { setBusy(false); }
   };
 
   return (
-    <div className="card shadow-sm border-0 h-100">
-      <div className="card-body p-4">
-        <h2 className="h5 mb-1">Add Instagram account</h2>
-        <p className="text-muted small mb-3">
-          Paste the <strong>sessionid</strong> cookie from a logged-in browser — no password
-          needed, no checkpoint triggered.
-        </p>
-        {error && <div className="alert alert-danger py-2">{error}</div>}
-        {success && <div className="alert alert-success py-2">{success}</div>}
+    <div className={s.card}>
+      <div className={s.cardBody}>
+        <div className={s.cardHeader}>
+          <div>
+            <h2 className={s.cardTitle}>Add Account</h2>
+            <p className={s.cardSubtitle}>Session ID → auto-detect username</p>
+          </div>
+        </div>
+
+        {err && <div className={s.alertDanger}>{err}</div>}
+        {ok  && <div className={s.alertSuccess}>{ok}</div>}
+
         <form onSubmit={submit}>
-          <div className="mb-3">
-            <label htmlFor="igUsername" className="form-label fw-semibold">
-              Instagram username
-            </label>
-            <input
-              id="igUsername"
-              type="text"
-              className="form-control"
-              placeholder="e.g. myaccount"
+          <div className={s.formGroup}>
+            <label className={s.label}>Instagram Username</label>
+            <input type="text" className={s.input}
+              placeholder="username (without @)"
               value={username}
-              onChange={(e) => setUsername(e.target.value)}
-              autoComplete="off"
-              disabled={loading}
-              required
-            />
+              onChange={(e) => setUsername(e.target.value.replace("@", "").trim())}
+              disabled={busy} />
           </div>
 
-          <div className="mb-3">
-            <label htmlFor="igSessionId" className="form-label fw-semibold">
-              Session ID <span className="badge text-bg-info ms-1">Recommended</span>
-            </label>
-            <textarea
-              id="igSessionId"
-              className="form-control font-monospace"
-              rows={3}
-              placeholder="Paste sessionid cookie value here…"
+          <div className={s.formGroup}>
+            <label className={s.label}>Session ID</label>
+            <textarea className={s.textarea} rows={3}
+              placeholder="Paste sessionid cookie value…"
               value={sessionid}
               onChange={(e) => setSessionid(e.target.value)}
-              autoComplete="off"
-              disabled={loading}
-              style={{ fontSize: "0.78rem" }}
-            />
-            <div className="form-text">
-              In Chrome: Instagram → F12 → Application → Cookies → <code>sessionid</code>
+              disabled={busy} />
+            <p className={s.helpText}>F12 → Application → Cookies → <code>sessionid</code></p>
+          </div>
+
+          <div className={s.formGroup}>
+            <label className={s.label}>Proxy</label>
+            <div style={{ display: "flex", gap: 4, marginBottom: 8 }}>
+              {["saved","custom","none"].map((m) => (
+                <button key={m} type="button" onClick={() => setProxyMode(m)}
+                  className={`${s.toggleBtn} ${proxyMode === m ? s.toggleBtnActive : ""}`}
+                  style={{ borderRadius: 6, padding: "4px 12px", fontSize: "0.78rem", border: "1px solid #e2e8f0" }}>
+                  {m === "saved" ? "Saved" : m === "custom" ? "Custom" : "None"}
+                </button>
+              ))}
             </div>
+            {proxyMode === "saved" && (
+              savedProxies.length ? (
+                <select className={s.select} value={selProxy} onChange={(e) => setSelProxy(e.target.value)} disabled={busy}>
+                  <option value="">— Select proxy —</option>
+                  {savedProxies.filter((p) => !DATACENTER_IPS.has(p.ip)).map((p) => (
+                    <option key={p.id} value={p.id}>{p.ip}:{p.port}</option>
+                  ))}
+                  {savedProxies.filter((p) => DATACENTER_IPS.has(p.ip)).map((p) => (
+                    <option key={p.id} value={p.id}>{p.ip}:{p.port} (datacenter)</option>
+                  ))}
+                </select>
+              ) : <p className={s.muted} style={{ fontSize: "0.8rem" }}>No saved proxies — go to Proxies tab first.</p>
+            )}
+            {proxyMode === "custom" && (
+              <input type="text" className={s.input} placeholder="http://user:pass@host:port"
+                value={customProxy} onChange={(e) => setCustomProxy(e.target.value)} disabled={busy} />
+            )}
+            {proxyMode === "none" && (
+              <p className={s.muted} style={{ fontSize: "0.8rem" }}>⚠ Contabo IP — sessions may expire quickly.</p>
+            )}
           </div>
 
-          <div className="mb-3">
-            <label htmlFor="igProxy" className="form-label">
-              Proxy <span className="text-muted">(optional)</span>
-            </label>
-            <input
-              id="igProxy"
-              type="text"
-              className="form-control"
-              placeholder="http://user:pass@host:port"
-              value={proxy}
-              onChange={(e) => setProxy(e.target.value)}
-              disabled={loading}
-            />
-            <div className="form-text">Leave blank to use Contabo server IP directly.</div>
-          </div>
-
-          <button
-            type="button"
-            className="btn btn-sm btn-link text-muted px-0 mb-3"
-            onClick={() => setShowAdvanced((v) => !v)}
-          >
-            {showAdvanced ? "▲ Hide advanced options" : "▼ Advanced options (password / email challenge)"}
+          <button type="button" className={s.advToggle} onClick={() => setAdv((v) => !v)}>
+            {adv ? "▲ Hide advanced" : "▼ Advanced (password / email)"}
           </button>
 
-          {showAdvanced && (
+          {adv && (
             <>
-              <div className="mb-3">
-                <label htmlFor="igPassword" className="form-label">
-                  Password <span className="text-muted">(alternative to Session ID)</span>
-                </label>
-                <input
-                  id="igPassword"
-                  type="password"
-                  className="form-control"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  autoComplete="new-password"
-                  disabled={loading}
-                />
+              <div className={s.formGroup}>
+                <label className={s.label}>Password <span className={s.muted}>(alt. to session ID)</span></label>
+                <input type="password" className={s.input}
+                  value={password} onChange={(e) => setPassword(e.target.value)} disabled={busy} />
               </div>
-              <hr className="my-2" />
-              <p className="small text-muted mb-2">
-                Email auto-resolve — if Instagram emails a verification code, the backend
-                fetches it automatically.
-              </p>
-              <div className="mb-3">
-                <label htmlFor="igRecoveryEmail" className="form-label">
-                  Recovery Gmail address
-                </label>
-                <input
-                  id="igRecoveryEmail"
-                  type="email"
-                  className="form-control"
-                  placeholder="name@gmail.com"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  autoComplete="off"
-                  disabled={loading}
-                />
+              <hr className={s.divider} />
+              <p className={s.helpText} style={{ marginBottom: 10 }}>Gmail auto-resolve for email challenge codes.</p>
+              <div className={s.formGroup}>
+                <label className={s.label}>Recovery Gmail</label>
+                <input type="email" className={s.input} placeholder="name@gmail.com"
+                  value={email} onChange={(e) => setEmail(e.target.value)} disabled={busy} />
               </div>
-              <div className="mb-3">
-                <label htmlFor="igEmailAppPassword" className="form-label">
-                  Gmail App Password
-                </label>
-                <input
-                  id="igEmailAppPassword"
-                  type="text"
-                  className="form-control"
-                  placeholder="abcd efgh ijkl mnop"
-                  value={emailAppPassword}
-                  onChange={(e) => setEmailAppPassword(e.target.value)}
-                  autoComplete="off"
-                  disabled={loading}
-                />
-                <div className="form-text">
-                  16-char code from Google Account → Security → App passwords.
-                </div>
+              <div className={s.formGroup}>
+                <label className={s.label}>Gmail App Password</label>
+                <input type="text" className={s.input} placeholder="abcd efgh ijkl mnop"
+                  value={emailPw} onChange={(e) => setEmailPw(e.target.value)} disabled={busy} />
               </div>
             </>
           )}
 
-          <button type="submit" className="btn btn-success w-100" disabled={loading}>
-            {loading ? "Adding & logging in…" : "Add account"}
+          <button type="submit" className={s.btnPrimary}
+            style={{ width: "100%", justifyContent: "center" }}
+            disabled={busy || !username.trim()}>
+            <IconPlus />
+            {busy ? "Adding & logging in…" : "Add Account"}
           </button>
         </form>
       </div>
@@ -320,341 +508,86 @@ function AddAccountForm({ onAdded }) {
   );
 }
 
-function EmailChallengeCell({ account, onChanged }) {
-  const [open, setOpen] = useState(false);
-  const [email, setEmail] = useState("");
-  const [appPassword, setAppPassword] = useState("");
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
+// ── Accounts Tab ──────────────────────────────────────────────────────────────
 
-  const configured = Boolean(account.email_challenge_configured);
-
-  const save = async (e) => {
-    e.preventDefault();
-    setLoading(true);
-    setError("");
-
-    try {
-      const res = await adminFetch(
-        `/admin/accounts/${encodeURIComponent(account.username)}/email-challenge`,
-        {
-          method: "PUT",
-          body: JSON.stringify({ email, app_password: appPassword }),
-        }
-      );
-      const data = await res.json();
-      if (!res.ok) {
-        setError(data.error || "Failed to save");
-        return;
-      }
-      setAppPassword("");
-      setOpen(false);
-      onChanged();
-    } catch {
-      setError("Network error. Please try again.");
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const clear = async () => {
-    if (!window.confirm(`Stop auto-resolving email codes for @${account.username}?`)) return;
-
-    setLoading(true);
-    setError("");
-    try {
-      const res = await adminFetch(
-        `/admin/accounts/${encodeURIComponent(account.username)}/email-challenge`,
-        { method: "DELETE" }
-      );
-      const data = await res.json();
-      if (!res.ok) {
-        setError(data.error || "Failed to clear");
-        return;
-      }
-      setOpen(false);
-      onChanged();
-    } catch {
-      setError("Network error. Please try again.");
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  if (!open) {
-    return (
-      <div className="d-flex align-items-center gap-2">
-        <span className={`badge text-bg-${configured ? "success" : "secondary"}`}>
-          {configured ? "Auto-code on" : "Not set"}
-        </span>
-        <button
-          type="button"
-          className="btn btn-sm btn-outline-secondary"
-          onClick={() => {
-            setEmail("");
-            setAppPassword("");
-            setError("");
-            setOpen(true);
-          }}
-        >
-          {configured ? "Edit" : "Set up"}
-        </button>
-      </div>
-    );
-  }
-
-  return (
-    <form onSubmit={save} className="border rounded p-2 bg-white" style={{ minWidth: 260 }}>
-      {error && <div className="alert alert-danger py-1 px-2 small mb-2">{error}</div>}
-      <div className="mb-2">
-        <label className="form-label small mb-1">Recovery Gmail</label>
-        <input
-          type="email"
-          className="form-control form-control-sm"
-          placeholder="name@gmail.com"
-          value={email}
-          onChange={(ev) => setEmail(ev.target.value)}
-          autoComplete="off"
-          disabled={loading}
-          required
-        />
-      </div>
-      <div className="mb-2">
-        <label className="form-label small mb-1">Gmail App Password</label>
-        <input
-          type="text"
-          className="form-control form-control-sm"
-          placeholder="abcd efgh ijkl mnop"
-          value={appPassword}
-          onChange={(ev) => setAppPassword(ev.target.value)}
-          autoComplete="off"
-          disabled={loading}
-          required
-        />
-        <div className="form-text">16-char code from Google App passwords — not the regular password.</div>
-      </div>
-      <div className="d-flex gap-2">
-        <button type="submit" className="btn btn-sm btn-success" disabled={loading}>
-          {loading ? "Saving…" : "Save & retry login"}
-        </button>
-        {configured && (
-          <button
-            type="button"
-            className="btn btn-sm btn-outline-danger"
-            onClick={clear}
-            disabled={loading}
-          >
-            Clear
-          </button>
-        )}
-        <button
-          type="button"
-          className="btn btn-sm btn-outline-secondary"
-          onClick={() => setOpen(false)}
-          disabled={loading}
-        >
-          Cancel
-        </button>
-      </div>
-    </form>
-  );
-}
-
-function ProxyCell({ account, onChanged }) {
-  const [open, setOpen] = useState(false);
-  const [proxy, setProxy] = useState("");
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
-
-  const save = async (e) => {
-    e.preventDefault();
-    setLoading(true);
-    setError("");
-
-    try {
-      const res = await adminFetch(
-        `/admin/accounts/${encodeURIComponent(account.username)}/proxy`,
-        {
-          method: "PUT",
-          body: JSON.stringify({ proxy: proxy.trim() || null }),
-        }
-      );
-      const data = await res.json();
-      if (!res.ok) {
-        setError(data.error || "Failed to save");
-        return;
-      }
-      if (!data.ok) {
-        setError("Saved, but relogin through the new proxy failed — check the account status.");
-        return;
-      }
-      setOpen(false);
-      onChanged();
-    } catch {
-      setError("Network error. Please try again.");
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  if (!open) {
-    return (
-      <div className="d-flex align-items-center gap-2">
-        <span className="small text-muted">{account.proxy || "—"}</span>
-        <button
-          type="button"
-          className="btn btn-sm btn-outline-secondary"
-          onClick={() => {
-            setProxy(account.proxy || "");
-            setError("");
-            setOpen(true);
-          }}
-        >
-          Edit
-        </button>
-      </div>
-    );
-  }
-
-  return (
-    <form onSubmit={save} className="border rounded p-2 bg-white" style={{ minWidth: 260 }}>
-      {error && <div className="alert alert-danger py-1 px-2 small mb-2">{error}</div>}
-      <div className="mb-2">
-        <label className="form-label small mb-1">Proxy URL</label>
-        <input
-          type="text"
-          className="form-control form-control-sm"
-          placeholder="http://user:pass@host:port (blank to clear)"
-          value={proxy}
-          onChange={(ev) => setProxy(ev.target.value)}
-          autoComplete="off"
-          disabled={loading}
-        />
-        <div className="form-text">
-          Saving forces an immediate relogin through the new proxy (the cached session is dropped
-          first, since reusing one across IPs can trip Instagram's anomaly detection).
-        </div>
-      </div>
-      <div className="d-flex gap-2">
-        <button type="submit" className="btn btn-sm btn-success" disabled={loading}>
-          {loading ? "Saving & relogging in…" : "Save & relogin"}
-        </button>
-        <button
-          type="button"
-          className="btn btn-sm btn-outline-secondary"
-          onClick={() => setOpen(false)}
-          disabled={loading}
-        >
-          Cancel
-        </button>
-      </div>
-    </form>
-  );
-}
-
-function AccountList({ accounts, loading, onRefresh, onRemove }) {
+function AccountsTab({ accounts, loading, onRefresh, savedProxies }) {
   const [removing, setRemoving] = useState(null);
 
-  // Refresh every 2 min so expired sessions appear without manual click
   useEffect(() => {
     const id = setInterval(onRefresh, 120_000);
     return () => clearInterval(id);
   }, [onRefresh]);
 
   const remove = async (username) => {
-    if (!window.confirm(`Remove @${username} from the scraper pool?`)) return;
-
+    if (!confirm(`Remove @${username}?`)) return;
     setRemoving(username);
     try {
-      const res = await adminFetch(`/admin/accounts/${encodeURIComponent(username)}`, {
-        method: "DELETE",
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        window.alert(data.error || "Failed to remove account");
-        return;
-      }
-      onRemove();
-    } catch {
-      window.alert("Network error. Please try again.");
-    } finally {
-      setRemoving(null);
-    }
+      const res = await adminFetch(`/admin/accounts/${encodeURIComponent(username)}`, { method: "DELETE" });
+      const d = await res.json();
+      if (!res.ok) { alert(d.error || "Failed"); return; }
+      onRefresh();
+    } catch { alert("Network error."); }
+    finally   { setRemoving(null); }
   };
 
   return (
-    <div className="card shadow-sm border-0">
-      <div className="card-body p-4">
-        <div className="d-flex justify-content-between align-items-center mb-3">
-          <h2 className="h5 mb-0">Scraper accounts</h2>
-          <button
-            type="button"
-            className="btn btn-sm btn-outline-secondary"
-            onClick={onRefresh}
-            disabled={loading}
-          >
-            Refresh
-          </button>
+    <div className={s.grid2} style={{ gridTemplateColumns: "300px 1fr", alignItems: "start" }}>
+      <div style={{ alignSelf: "start" }}>
+        <AddAccountForm savedProxies={savedProxies} onAdded={onRefresh} />
+      </div>
+
+      <div className={s.card}>
+        <div className={s.cardBody} style={{ paddingBottom: 0 }}>
+          <div className={s.cardHeader}>
+            <div>
+              <h2 className={s.cardTitle}>
+                Accounts <span className={s.muted} style={{ fontWeight: 400, fontSize: "0.85rem" }}>({accounts.length})</span>
+              </h2>
+              <p className={s.cardSubtitle}>Active Instagram scraper sessions</p>
+            </div>
+            <button className={s.btnOutline} onClick={onRefresh} disabled={loading}>
+              <IconRefresh /> Refresh
+            </button>
+          </div>
         </div>
 
         {loading && !accounts.length ? (
-          <div className="text-center py-4 text-muted">Loading accounts…</div>
+          <div className={s.empty}><span className={s.emptyIcon}>⏳</span> Loading accounts…</div>
         ) : !accounts.length ? (
-          <div className="text-center py-4 text-muted">
-            No accounts yet. Add one using the form.
-          </div>
+          <div className={s.empty}><span className={s.emptyIcon}>👤</span> No accounts yet — add one.</div>
         ) : (
-          <div className="table-responsive">
-            <table className="table table-sm align-middle mb-0">
+          <div className={s.tableWrap}>
+            <table className={s.table}>
               <thead>
                 <tr>
                   <th>Username</th>
-                  <th>Login</th>
                   <th>Status</th>
-                  <th>Connection</th>
-                  <th>Proxy</th>
-                  <th>Email auto-code</th>
-                  <th>Added</th>
-                  <th />
+                  <th>Proxy / IP</th>
+                  <th>Chrome</th>
+                  <th>Email code</th>
+                  <th></th>
                 </tr>
               </thead>
               <tbody>
-                {accounts.map((account) => (
-                  <tr key={account.username}>
-                    <td className="fw-semibold">@{account.username}</td>
+                {accounts.map((acc) => (
+                  <tr key={acc.username}>
+                    <td className={s.mono} style={{ fontWeight: 600 }}>@{acc.username}</td>
                     <td>
-                      <LoginTypeBadge loginType={account.login_type} />
-                    </td>
-                    <td>
-                      <StatusBadge status={account.status} />
-                      {account.reason && (
-                        <div className="small text-danger mt-1" style={{ maxWidth: 200 }}>
-                          {account.reason}
+                      <StatusBadge status={acc.status} />
+                      {acc.reason && (
+                        <div style={{ fontSize: "0.72rem", color: "#dc2626", marginTop: 2, maxWidth: 160 }}>
+                          {acc.reason}
                         </div>
                       )}
                     </td>
-                    <td>
-                      <IpBadge proxy={account.proxy} />
-                    </td>
-                    <td>
-                      <ProxyCell account={account} onChanged={onRefresh} />
-                    </td>
-                    <td>
-                      <EmailChallengeCell account={account} onChanged={onRefresh} />
-                    </td>
-                    <td className="small text-muted">
-                      {account.added_at
-                        ? new Date(account.added_at).toLocaleString()
-                        : "—"}
-                    </td>
-                    <td className="text-end">
-                      <button
-                        type="button"
-                        className="btn btn-sm btn-outline-danger"
-                        onClick={() => remove(account.username)}
-                        disabled={removing === account.username}
-                      >
-                        {removing === account.username ? "Removing…" : "Remove"}
+                    <td><ProxyCell account={acc} savedProxies={savedProxies} onChanged={onRefresh} /></td>
+                    <td><ChromeLaunchBtn account={acc} /></td>
+                    <td><EmailChallengeCell account={acc} onChanged={onRefresh} /></td>
+                    <td className={s.textEnd}>
+                      <button className={s.btnDanger} onClick={() => remove(acc.username)}
+                        disabled={removing === acc.username}>
+                        <IconTrash />
+                        {removing === acc.username ? "…" : ""}
                       </button>
                     </td>
                   </tr>
@@ -668,95 +601,600 @@ function AccountList({ accounts, loading, onRefresh, onRemove }) {
   );
 }
 
-export default function AdminPortal() {
-  const [authenticated, setAuthenticated] = useState(false);
-  const [accounts, setAccounts] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [configError, setConfigError] = useState("");
+// ── Per-proxy inline account adder ───────────────────────────────────────────
 
-  const loadAccounts = useCallback(async () => {
-    if (!getToken()) {
-      setAuthenticated(false);
-      setAccounts([]);
-      setLoading(false);
-      return;
-    }
+function ProxyAccountForm({ proxy, onAdded, onClose }) {
+  const [sessionid, setSessionid] = useState("");
+  const [username,  setUsername]  = useState("");
+  const [busy,      setBusy]      = useState(false);
+  const [err,       setErr]       = useState("");
+  const [ok,        setOk]        = useState("");
 
-    setLoading(true);
-    setConfigError("");
-
+  const submit = async (e) => {
+    e.preventDefault();
+    if (!username.trim()) { setErr("Pehle username detect karo."); return; }
+    setBusy(true); setErr(""); setOk("");
     try {
-      const res = await adminFetch("/admin/accounts");
-      const data = await res.json();
-
-      if (res.status === 401) {
-        clearToken();
-        setAuthenticated(false);
-        setAccounts([]);
-        return;
-      }
-
-      if (!res.ok) {
-        setConfigError(data.error || "Failed to load accounts.");
-        return;
-      }
-
-      setAuthenticated(true);
-      setAccounts(data.accounts || []);
-    } catch {
-      setConfigError("Failed to reach the scraper backend.");
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    loadAccounts();
-  }, [loadAccounts]);
-
-  const logout = () => {
-    clearToken();
-    setAuthenticated(false);
-    setAccounts([]);
+      const res = await adminFetch("/admin/accounts", {
+        method: "POST",
+        body: JSON.stringify({
+          username:  username.trim(),
+          sessionid: sessionid.trim(),
+          proxy:     proxy.url,
+        }),
+      });
+      const d = await res.json();
+      if (!res.ok) { setErr(d.error || "Failed"); return; }
+      setOk(`@${d.account?.username || username} added ✓`);
+      onAdded();
+      setTimeout(onClose, 1500);
+    } catch { setErr("Network error."); }
+    finally   { setBusy(false); }
   };
 
   return (
-    <div className="admin-portal min-vh-100 bg-light">
-      <nav className="navbar navbar-dark bg-dark mb-4">
-        <div className="container">
-          <span className="navbar-brand mb-0 h1">TheInstaViewer Admin</span>
-          {authenticated && (
-            <button type="button" className="btn btn-outline-light btn-sm" onClick={logout}>
-              Log out
-            </button>
-          )}
-        </div>
-      </nav>
+    <div className={s.proxySessionForm}>
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 10 }}>
+        <span style={{ fontSize: "0.8rem", fontWeight: 600, color: "#1e293b" }}>
+          Add account via <span style={{ color: "#835bd8" }}>{proxy.ip}:{proxy.port}</span>
+        </span>
+        <button type="button" onClick={onClose}
+          style={{ background: "none", border: "none", color: "#94a3b8", cursor: "pointer", fontSize: "1rem", lineHeight: 1 }}>✕</button>
+      </div>
 
-      <div className="container pb-5">
-        {configError && <div className="alert alert-danger">{configError}</div>}
-        {!authenticated ? (
-          <div className="row justify-content-center">
-            <div className="col-md-5">
-              <LoginForm onSuccess={loadAccounts} />
+      {err && <div className={s.alertDanger}>{err}</div>}
+      {ok  && <div className={s.alertSuccess}>{ok}</div>}
+
+      <form onSubmit={submit}>
+        <div className={s.formGroup}>
+          <label className={s.label}>Instagram Username</label>
+          <input type="text" className={s.input}
+            placeholder="username (without @)"
+            value={username}
+            onChange={(e) => setUsername(e.target.value.replace("@", "").trim())}
+            disabled={busy} style={{ fontSize: "0.78rem" }} />
+        </div>
+
+        <div className={s.formGroup}>
+          <label className={s.label}>Session ID</label>
+          <textarea className={s.textarea} rows={2}
+            placeholder="Paste sessionid cookie value…"
+            value={sessionid}
+            onChange={(e) => setSessionid(e.target.value)}
+            disabled={busy} style={{ fontSize: "0.75rem" }} />
+        </div>
+
+        <div style={{ display: "flex", gap: 8 }}>
+          <button type="submit" className={s.btnPrimary}
+            style={{ flex: 1, justifyContent: "center" }}
+            disabled={busy || !username.trim()}>
+            <IconPlus />
+            {busy ? "Adding…" : "Add Account"}
+          </button>
+          <button type="button" className={s.btnOutline} onClick={onClose} disabled={busy}>Cancel</button>
+        </div>
+      </form>
+    </div>
+  );
+}
+
+// ── Country flag image (flagcdn.com — works on Windows) ──────────────────────
+function FlagImg({ code }) {
+  if (!code) return <span style={{ fontSize: "1rem" }}>🌐</span>;
+  return (
+    <img
+      src={`https://flagcdn.com/20x15/${code.toLowerCase()}.png`}
+      alt={code}
+      style={{ width: 20, height: 15, borderRadius: 2, objectFit: "cover", flexShrink: 0 }}
+    />
+  );
+}
+
+const TYPE_LABELS = {
+  residential: { cls: s.typeResidential, label: "Residential ✓" },
+  datacenter:  { cls: s.typeDatacenter,  label: "Datacenter ⚠"  },
+  mobile:      { cls: s.typeMobile,      label: "Mobile"         },
+};
+
+// ── Single proxy card with 3-step flow ───────────────────────────────────────
+
+function ProxyCard({ proxy, index, onRemove, onEdited, onAdded, accounts = [], verifyInfo = null, onVerified }) {
+  const [showForm,  setShowForm]  = useState(false);
+  const [showEdit,  setShowEdit]  = useState(false);
+  const [copiedCmd, setCopiedCmd] = useState(false);
+  const [verifying, setVerifying] = useState(false);
+  const [verifyErr, setVerifyErr] = useState("");
+
+  // Email note — stored in localStorage per proxy
+  const noteKey = `proxy-note-${proxy.id}`;
+  const [note,     setNote]     = useState(() => (typeof window !== "undefined" ? localStorage.getItem(noteKey) || "" : ""));
+  const [editNote, setEditNote] = useState(false);
+  const [noteDraft,setNoteDraft]= useState("");
+
+  // Edit state
+  const [eIp,   setEIp]   = useState(proxy.ip);
+  const [ePort, setEPort] = useState(String(proxy.port));
+  const [eUser, setEUser] = useState(proxy.username);
+  const [ePass, setEPass] = useState(proxy.password);
+  const [saving, setSaving] = useState(false);
+
+  const cmd = chromeCmd(proxy.ip, proxy.port);
+
+  const copyCmd = async () => {
+    try { await navigator.clipboard.writeText(cmd); } catch { /* ignore */ }
+    setCopiedCmd(true);
+    setTimeout(() => setCopiedCmd(false), 2500);
+  };
+
+  const verify = async () => {
+    setVerifying(true); setVerifyErr("");
+    try {
+      const res = await adminFetch(`/admin/proxies/${proxy.id}/verify`);
+      const d   = await res.json();
+      if (!res.ok) { setVerifyErr(d.error || "Verify failed"); return; }
+      onVerified(d);
+    } catch { setVerifyErr("Network error."); }
+    finally   { setVerifying(false); }
+  };
+
+  const saveNote = () => {
+    localStorage.setItem(noteKey, noteDraft.trim());
+    setNote(noteDraft.trim());
+    setEditNote(false);
+  };
+
+  const saveEdit = async (e) => {
+    e.preventDefault(); setSaving(true);
+    try {
+      const res = await adminFetch(`/admin/proxies/${proxy.id}`, {
+        method: "PUT",
+        body: JSON.stringify({ ip: eIp, port: parseInt(ePort), username: eUser, password: ePass }),
+      });
+      if (res.ok) { setShowEdit(false); onEdited(); }
+    } catch { /* ignore */ }
+    finally { setSaving(false); }
+  };
+
+  const typeInfo = TYPE_LABELS[verifyInfo?.type] || null;
+
+  const linkedAccounts = accounts.filter((a) => {
+    if (!a.proxy) return false;
+    try {
+      const u = new URL(a.proxy);
+      return u.hostname === proxy.ip && u.port === String(proxy.port);
+    } catch {
+      return a.proxy.includes(`@${proxy.ip}:${proxy.port}`);
+    }
+  });
+
+  return (
+    <div className={s.proxyCard}>
+      {/* ── Header ── */}
+      <div className={s.proxyCardHeader}>
+        <div className={s.proxyNum}>{index + 1}</div>
+        <div style={{ flex: 1, minWidth: 0 }}>
+          <div className={s.proxyIp}>
+            {proxy.ip}:{proxy.port}
+          </div>
+          <div className={s.proxyCreds}>{proxy.username} / {proxy.password}</div>
+        </div>
+        <div style={{ display: "flex", gap: 4, alignItems: "center" }}>
+          <button type="button" className={s.btnSmOutline}
+            onClick={() => { setShowEdit(v => !v); setShowForm(false); }}
+            style={showEdit ? { borderColor: "#835bd8", color: "#835bd8" } : {}}>
+            ✏
+          </button>
+          <button type="button" className={s.btnDanger} onClick={() => onRemove(proxy.id)}
+            style={{ padding: "4px 8px" }}>
+            <IconTrash />
+          </button>
+        </div>
+      </div>
+
+      {/* ── Accounts strip ── */}
+      <div className={s.proxyAccountsStrip}>
+        <span className={s.proxyAccountsLabel}>Accounts:</span>
+        {linkedAccounts.length === 0 ? (
+          <span className={s.proxyNoAccounts}>koi account nahi</span>
+        ) : (
+          linkedAccounts.map((a) => {
+            const bad = a.status === "session_expired" || a.status === "failed";
+            return (
+              <span key={a.username}
+                className={s.proxyAccountChip}
+                style={bad ? { background: "#fee2e2", color: "#dc2626" } : {}}>
+                @{a.username}{bad ? " ⚠" : ""}
+              </span>
+            );
+          })
+        )}
+      </div>
+
+      {/* ── Verify strip — always visible ── */}
+      <div className={s.verifyStrip}>
+        {verifyInfo ? (
+          <>
+            <FlagImg code={verifyInfo.countryCode} />
+            <span className={s.verifyCountry}>{verifyInfo.country}</span>
+            <span className={s.verifyIsp}>· {verifyInfo.city} · {verifyInfo.isp}</span>
+            {typeInfo && <span className={`${s.verifyTypeBadge} ${typeInfo.cls}`}>{typeInfo.label}</span>}
+            <button type="button" className={s.btnSmOutline} onClick={verify} disabled={verifying}
+              style={{ marginLeft: "auto", borderColor: "#86efac", color: "#16a34a", fontSize: "0.68rem", padding: "2px 8px" }}>
+              {verifying ? "…" : "↺"}
+            </button>
+          </>
+        ) : verifyErr ? (
+          <>
+            <span style={{ fontSize: "0.72rem", color: "#dc2626" }}>⚠ {verifyErr}</span>
+            <button type="button" className={s.btnSmOutline} onClick={verify} disabled={verifying}
+              style={{ marginLeft: 4 }}>Retry</button>
+          </>
+        ) : (
+          <>
+            <FlagImg code={null} />
+            <span className={s.proxyNoAccounts}>Not verified yet</span>
+            <button type="button" className={s.btnSmOutline} onClick={verify} disabled={verifying}
+              style={{ marginLeft: 4 }}>
+              {verifying ? "Checking…" : "🔍 Verify"}
+            </button>
+          </>
+        )}
+      </div>
+
+      {/* ── Email note strip ── */}
+      <div style={{ display: "flex", alignItems: "center", gap: 8, padding: "6px 14px", background: "#fffbeb", borderTop: "1px solid #fef3c7", minHeight: 32 }}>
+        <span style={{ fontSize: "0.68rem", fontWeight: 700, color: "#d97706", textTransform: "uppercase", letterSpacing: "0.05em", flexShrink: 0 }}>Gmail:</span>
+        {editNote ? (
+          <>
+            <input
+              type="text"
+              value={noteDraft}
+              onChange={e => setNoteDraft(e.target.value)}
+              onKeyDown={e => { if (e.key === "Enter") saveNote(); if (e.key === "Escape") setEditNote(false); }}
+              placeholder="email@gmail.com"
+              autoFocus
+              style={{ flex: 1, fontSize: "0.75rem", border: "1px solid #fde68a", borderRadius: 5, padding: "2px 7px", background: "#fff", minWidth: 0 }}
+            />
+            <button type="button" className={s.btnSmPurple} onClick={saveNote} style={{ padding: "2px 8px", fontSize: "0.7rem" }}>Save</button>
+            <button type="button" className={s.btnSmOutline} onClick={() => setEditNote(false)} style={{ padding: "2px 8px", fontSize: "0.7rem" }}>✕</button>
+          </>
+        ) : (
+          <>
+            <span style={{ flex: 1, fontSize: "0.75rem", color: note ? "#92400e" : "#94a3b8", fontStyle: note ? "normal" : "italic" }}>
+              {note || "not set"}
+            </span>
+            <button type="button" className={s.btnSmOutline}
+              onClick={() => { setNoteDraft(note); setEditNote(true); }}
+              style={{ padding: "2px 8px", fontSize: "0.68rem" }}>
+              {note ? "Edit" : "+ Add"}
+            </button>
+          </>
+        )}
+      </div>
+
+      {/* ── Edit form ── */}
+      {showEdit && (
+        <form onSubmit={saveEdit} className={s.proxyEditForm}>
+          <div>
+            <label className={s.label} style={{ fontSize: "0.7rem" }}>IP</label>
+            <input className={s.input} value={eIp} onChange={e => setEIp(e.target.value)} disabled={saving} style={{ fontSize: "0.78rem", padding: "5px 8px" }} />
+          </div>
+          <div>
+            <label className={s.label} style={{ fontSize: "0.7rem" }}>Port</label>
+            <input className={s.input} value={ePort} onChange={e => setEPort(e.target.value)} disabled={saving} style={{ fontSize: "0.78rem", padding: "5px 8px" }} />
+          </div>
+          <div>
+            <label className={s.label} style={{ fontSize: "0.7rem" }}>Username</label>
+            <input className={s.input} value={eUser} onChange={e => setEUser(e.target.value)} disabled={saving} style={{ fontSize: "0.78rem", padding: "5px 8px" }} />
+          </div>
+          <div>
+            <label className={s.label} style={{ fontSize: "0.7rem" }}>Password</label>
+            <input className={s.input} value={ePass} onChange={e => setEPass(e.target.value)} disabled={saving} style={{ fontSize: "0.78rem", padding: "5px 8px" }} />
+          </div>
+          <div style={{ gridColumn: "1/-1", display: "flex", gap: 8 }}>
+            <button type="submit" className={s.btnSmPurple} disabled={saving}>{saving ? "Saving…" : "Save"}</button>
+            <button type="button" className={s.btnSmOutline} onClick={() => setShowEdit(false)}>Cancel</button>
+          </div>
+        </form>
+      )}
+
+      {/* ── 3-step bar ── */}
+      <div className={s.proxySteps}>
+        {/* Step 1 */}
+        <div className={s.proxyStep}>
+          <div className={s.stepNum}>Step 1</div>
+          <div style={{ fontSize: "0.75rem", fontWeight: 600, color: "#334155", marginBottom: 6 }}>Open Chrome</div>
+          <button type="button" className={s.btnSmPurple} onClick={copyCmd}
+            style={copiedCmd ? { background: "#16a34a" } : {}}>
+            {copiedCmd ? <><IconCheck /> Copied!</> : <><IconCopy /> Copy Cmd</>}
+          </button>
+          <div style={{ fontSize: "0.68rem", color: "#94a3b8", marginTop: 4 }}>Paste in PowerShell</div>
+        </div>
+
+        {/* Step 2 */}
+        <div className={s.proxyStep}>
+          <div className={s.stepNum}>Step 2</div>
+          <div style={{ fontSize: "0.75rem", fontWeight: 600, color: "#334155", marginBottom: 6 }}>Verify Proxy</div>
+          <div style={{ fontSize: "0.78rem" }}>
+            {verifyInfo
+              ? <span style={{ color: "#16a34a", fontWeight: 600 }}><IconCheck /> Done</span>
+              : <span style={{ color: "#94a3b8" }}>See above ↑</span>}
+          </div>
+          <div style={{ fontSize: "0.68rem", color: "#94a3b8", marginTop: 4 }}>Country + type</div>
+        </div>
+
+        {/* Step 3 */}
+        <div className={s.proxyStep}>
+          <div className={s.stepNum}>Step 3</div>
+          <div style={{ fontSize: "0.75rem", fontWeight: 600, color: "#334155", marginBottom: 6 }}>Add Account</div>
+          <button type="button"
+            className={showForm ? s.btnSmPurple : s.btnSmOutline}
+            onClick={() => { setShowForm(v => !v); setShowEdit(false); }}
+            style={showForm ? { background: "#6d3ec0" } : {}}>
+            <IconPlus />
+            {showForm ? "Close" : "Add Session"}
+          </button>
+          <div style={{ fontSize: "0.68rem", color: "#94a3b8", marginTop: 4 }}>Login Instagram → sessionid</div>
+        </div>
+      </div>
+
+      {/* ── Inline session form ── */}
+      {showForm && (
+        <ProxyAccountForm proxy={proxy} onAdded={onAdded} onClose={() => setShowForm(false)} />
+      )}
+    </div>
+  );
+}
+
+// ── Proxies Tab ───────────────────────────────────────────────────────────────
+
+function ProxiesTab({ proxies, loading, onRefresh, onAccountAdded, accounts = [] }) {
+  const [bulk,        setBulk]        = useState("");
+  const [adding,      setAdding]      = useState(false);
+  const [addErr,      setAddErr]      = useState("");
+  const [addOk,       setAddOk]       = useState("");
+  const [showAdd,     setShowAdd]     = useState(false);
+  const [verifyCache, setVerifyCache] = useState({});
+
+  const handleVerified = (proxyId, info) =>
+    setVerifyCache(prev => ({ ...prev, [proxyId]: info }));
+
+  const addBulk = async (e) => {
+    e.preventDefault();
+    const lines = bulk.trim().split("\n").map((l) => l.trim()).filter(Boolean);
+    if (!lines.length) return;
+    setAdding(true); setAddErr(""); setAddOk("");
+    let added = 0, failed = 0;
+    for (const line of lines) {
+      const [ip, port, username, ...rest] = line.split(":");
+      if (!ip || !port || !username) { failed++; continue; }
+      try {
+        const res = await adminFetch("/admin/proxies", {
+          method: "POST",
+          body: JSON.stringify({ ip, port: parseInt(port), username, password: rest.join(":") }),
+        });
+        if (res.ok) added++; else failed++;
+      } catch { failed++; }
+    }
+    setAdding(false); setBulk("");
+    if (added)  setAddOk(`✓ ${added} proxies added.`);
+    if (failed) setAddErr(`⚠ ${failed} failed.`);
+    onRefresh();
+  };
+
+  const removeProxy = async (id) => {
+    if (!confirm("Remove this proxy?")) return;
+    await adminFetch(`/admin/proxies/${id}`, { method: "DELETE" });
+    onRefresh();
+  };
+
+  return (
+    <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
+
+      {/* Top bar: add proxies */}
+      <div className={s.card}>
+        <div className={s.cardBody} style={{ paddingBottom: showAdd ? 0 : undefined }}>
+          <div className={s.cardHeader} style={{ marginBottom: 0 }}>
+            <div>
+              <h2 className={s.cardTitle}>Proxy List
+                <span className={s.muted} style={{ fontWeight: 400, fontSize: "0.82rem", marginLeft: 6 }}>
+                  ({proxies.length})
+                </span>
+              </h2>
+              <p className={s.cardSubtitle}>
+                Follow 3 steps per proxy — open Chrome, verify IP, then add Instagram account.
+              </p>
+            </div>
+            <div style={{ display: "flex", gap: 8 }}>
+              <button className={s.btnOutline} onClick={onRefresh} disabled={loading}>
+                <IconRefresh /> Refresh
+              </button>
+              <button className={s.btnPrimary}
+                onClick={() => setShowAdd((v) => !v)}>
+                <IconPlus /> {showAdd ? "Hide" : "Add Proxies"}
+              </button>
             </div>
           </div>
-        ) : (
-          <div className="row g-4">
-            <div className="col-lg-4">
-              <AddAccountForm onAdded={loadAccounts} />
-            </div>
-            <div className="col-lg-8">
-              <AccountList
-                accounts={accounts}
-                loading={loading}
-                onRefresh={loadAccounts}
-                onRemove={loadAccounts}
-              />
+        </div>
+
+        {showAdd && (
+          <div style={{ padding: "0 20px 20px", borderTop: "1px solid #f1f5f9", marginTop: 16 }}>
+            {addErr && <div className={s.alertWarn} style={{ marginTop: 12 }}>{addErr}</div>}
+            {addOk  && <div className={s.alertSuccess} style={{ marginTop: 12 }}>{addOk}</div>}
+
+            <div style={{ display: "flex", gap: 12, marginTop: 14, alignItems: "flex-start" }}>
+              <div style={{ flex: 1 }}>
+                <label className={s.label}>Paste proxies (IP:PORT:USER:PASS — one per line)</label>
+                <textarea className={s.textarea} rows={4}
+                  placeholder={"9.249.20.31:6665:user:pass\n207.228.7.40:7222:user:pass"}
+                  value={bulk} onChange={(e) => setBulk(e.target.value)} disabled={adding} />
+              </div>
+              <div style={{ display: "flex", flexDirection: "column", gap: 8, paddingTop: 20 }}>
+                <button type="button" className={s.btnPrimary}
+                  onClick={addBulk} disabled={adding || !bulk.trim()} style={{ whiteSpace: "nowrap" }}>
+                  <IconPlus /> {adding ? "Adding…" : "Add Proxies"}
+                </button>
+              </div>
             </div>
           </div>
         )}
       </div>
+
+      {/* Proxy cards grid */}
+      {loading && !proxies.length ? (
+        <div className={s.empty} style={{ background: "#fff", border: "1px solid #e2e8f0", borderRadius: 12 }}>
+          <span className={s.emptyIcon}>⏳</span> Loading proxies…
+        </div>
+      ) : !proxies.length ? (
+        <div className={s.empty} style={{ background: "#fff", border: "1px solid #e2e8f0", borderRadius: 12, padding: 40 }}>
+          <span className={s.emptyIcon}>🔗</span>
+          No proxies yet — click "+ Add Proxies" above.
+        </div>
+      ) : (
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(480px, 1fr))", gap: 12 }}>
+          {proxies.map((p, i) => (
+            <ProxyCard
+              key={p.id}
+              proxy={p}
+              index={i}
+              accounts={accounts}
+              verifyInfo={verifyCache[p.id] || null}
+              onVerified={(info) => handleVerified(p.id, info)}
+              onRemove={removeProxy}
+              onEdited={onRefresh}
+              onAdded={() => { onRefresh(); onAccountAdded(); }}
+            />
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ── Main AdminPortal ──────────────────────────────────────────────────────────
+
+export default function AdminPortal() {
+  const [authed,     setAuthed]     = useState(false);
+  const [tab,        setTab]        = useState("accounts");
+  const [accounts,   setAccounts]   = useState([]);
+  const [proxies,    setProxies]    = useState([]);
+  const [loadingAcc, setLoadingAcc] = useState(true);
+  const [loadingPx,  setLoadingPx]  = useState(true);
+  const [topErr,     setTopErr]     = useState("");
+
+  const loadAccounts = useCallback(async () => {
+    if (!getToken()) { setAuthed(false); setLoadingAcc(false); return; }
+    setLoadingAcc(true); setTopErr("");
+    try {
+      const res = await adminFetch("/admin/accounts");
+      const d   = await res.json();
+      if (res.status === 401) { clearToken(); setAuthed(false); return; }
+      if (!res.ok) { setTopErr(d.error || "Failed to load accounts."); return; }
+      setAuthed(true);
+      setAccounts(d.accounts || []);
+    } catch { setTopErr("Cannot reach the scraper backend."); }
+    finally   { setLoadingAcc(false); }
+  }, []);
+
+  const loadProxies = useCallback(async () => {
+    if (!getToken()) return;
+    setLoadingPx(true);
+    try {
+      const res = await adminFetch("/admin/proxies");
+      const d   = await res.json();
+      if (res.ok) setProxies(d.proxies || []);
+    } catch { /* ignore */ }
+    finally   { setLoadingPx(false); }
+  }, []);
+
+  useEffect(() => { loadAccounts(); }, [loadAccounts]);
+  useEffect(() => { if (authed) loadProxies(); }, [authed, loadProxies]);
+
+  const logout = () => { clearToken(); setAuthed(false); setAccounts([]); setProxies([]); };
+
+  if (!authed) return <LoginPage onSuccess={loadAccounts} />;
+
+  const tabs = [
+    { key: "accounts", label: "Accounts", icon: <IconAccounts />, count: accounts.length },
+    { key: "proxies",  label: "Proxies",  icon: <IconProxy />,   count: proxies.length  },
+  ];
+
+  return (
+    <div className={s.root}>
+      {/* ── Sidebar ── */}
+      <aside className={s.sidebar}>
+        <div className={s.sidebarBrand}>
+          <img
+            src="/assets/images/TheInstaViewer-logo.webp"
+            alt="TheInstaViewer"
+            className={s.sidebarLogo}
+          />
+          <div>
+            <div className={s.sidebarTitle}>TheInstaViewer</div>
+            <div className={s.sidebarSubtitle}>Admin Panel</div>
+          </div>
+        </div>
+
+        <nav className={s.sidebarNav}>
+          {tabs.map((t) => (
+            <button key={t.key} type="button"
+              className={`${s.navLink} ${tab === t.key ? s.active : ""}`}
+              onClick={() => setTab(t.key)}>
+              {t.icon}
+              {t.label}
+              {t.count > 0 && (
+                <span style={{
+                  marginLeft: "auto",
+                  background: tab === t.key ? "rgba(255,255,255,0.25)" : "#ede9fe",
+                  color:      tab === t.key ? "#fff" : "#6d3ec0",
+                  borderRadius: 999, padding: "1px 7px", fontSize: "0.7rem", fontWeight: 700,
+                }}>{t.count}</span>
+              )}
+            </button>
+          ))}
+        </nav>
+
+        <div className={s.sidebarFooter}>
+          <button type="button" className={s.logoutBtn} onClick={logout}>
+            <IconLogout /> Sign out
+          </button>
+        </div>
+      </aside>
+
+      {/* ── Main ── */}
+      <main className={s.main}>
+        <div className={s.mainInner}>
+          {topErr && <div className={s.alertDanger} style={{ marginBottom: 20 }}>{topErr}</div>}
+
+          <div className={s.pageHeader}>
+            <h1 className={s.pageTitle}>
+              {tab === "accounts" ? "Instagram Accounts" : "Proxy Manager"}
+            </h1>
+            <p className={s.pageDesc}>
+              {tab === "accounts"
+                ? "Manage scraper accounts in the session pool."
+                : "Manage residential proxies and launch Chrome sessions."}
+            </p>
+          </div>
+
+          {tab === "accounts" ? (
+            <AccountsTab
+              accounts={accounts}
+              loading={loadingAcc}
+              onRefresh={() => { loadAccounts(); loadProxies(); }}
+              savedProxies={proxies}
+            />
+          ) : (
+            <ProxiesTab
+              proxies={proxies}
+              loading={loadingPx}
+              onRefresh={loadProxies}
+              onAccountAdded={loadAccounts}
+              accounts={accounts}
+            />
+          )}
+        </div>
+      </main>
     </div>
   );
 }
