@@ -3,6 +3,7 @@
 import { usePathname } from "next/navigation";
 import Script from "next/script";
 import AdUnit from "@/components/AdUnit";
+import AdPlacementFix from "@/components/AdPlacementFix";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import AdsenseBoot from "@/components/AdsenseBoot";
@@ -41,6 +42,7 @@ export default function LocaleShell({ locale, messages, children }) {
 
   return (
     <>
+      <AdPlacementFix />
       <Header locale={locale} messages={messages} activePage={activePage} />
       <style dangerouslySetInnerHTML={{ __html: footerListStyle }} />
       {/* Top leaderboard — below header, above page content */}

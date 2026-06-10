@@ -8,6 +8,13 @@ body {
   margin: 0;
 }
 
+/* Keep main nav above auto-injected ad layers */
+header.header {
+  position: relative;
+  z-index: 1050;
+  background-color: var(--bs-body-bg, #fff);
+}
+
 /* Temporarily hide Reels (3rd) & Highlights (4th) viewer tabs */
 .nav-tabs .nav-item:nth-child(3),
 .nav-tabs .nav-item:nth-child(4) { display: none; }
