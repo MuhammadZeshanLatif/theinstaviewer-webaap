@@ -1,0 +1,14 @@
+▲ Next.js 16.2.6 (Turbopack)
+- Local:         http://localhost:3001
+- Network:       http://172.30.64.1:3001
+- Environments: .env.local, .env
+✓ Ready in 890ms
+⨯ Another next dev server is already running.
+
+- Local:        http://localhost:3000
+- PID:          6268
+- Dir:          E:\Projects\nextjs-theinstaviewer\theinstaviewer-next
+- Log:          .next\dev\logs\next-development.log
+
+Run taskkill /PID 6268 /F to stop it.
+[?25h

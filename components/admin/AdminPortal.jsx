@@ -51,6 +51,9 @@ function IconPlus() {
 function IconChrome() {
   return <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="4"/><line x1="21.17" y1="8" x2="12" y2="8"/><line x1="3.95" y1="6.06" x2="8.54" y2="14"/><line x1="10.88" y1="21.94" x2="15.46" y2="14"/></svg>;
 }
+function IconSources() {
+  return <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>;
+}
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
@@ -1071,16 +1074,151 @@ function ProxiesTab({ proxies, loading, onRefresh, onAccountAdded, accounts = []
   );
 }
 
+// ── Free Sources Tab ──────────────────────────────────────────────────────────
+
+function timeAgo(ts) {
+  if (!ts) return "never";
+  const secs = Math.floor(Date.now() / 1000 - ts);
+  if (secs < 10)  return "just now";
+  if (secs < 60)  return `${secs}s ago`;
+  const mins = Math.floor(secs / 60);
+  if (mins < 60)  return `${mins} min ago`;
+  const hrs = Math.floor(mins / 60);
+  return `${hrs}h ago`;
+}
+
+const STATUS_BADGE = {
+  online:       { cls: "badgeGreen",  label: "Online"       },
+  offline:      { cls: "badgeRed",    label: "Offline"      },
+  blocked:      { cls: "badgeAmber",  label: "Blocked (403)" },
+  rate_limited: { cls: "badgeAmber",  label: "Rate Limited" },
+  unknown:      { cls: "badgeGray",   label: "Unknown"      },
+};
+
+function SourceCard({ source }) {
+  const badge = STATUS_BADGE[source.status] || STATUS_BADGE.unknown;
+  return (
+    <div className={s.sourceCard}>
+      <div className={s.sourceCardHeader}>
+        <div className={s.sourceNameRow}>
+          <span className={s.sourceName}>{source.name}</span>
+          <a href={source.url} target="_blank" rel="noopener noreferrer" className={s.sourceUrl}>
+            {source.url.replace(/^https?:\/\//, "")}
+          </a>
+        </div>
+        <span className={`${s.badge} ${s[badge.cls]}`}>{badge.label}</span>
+      </div>
+
+      <div className={s.sourceTypesRow}>
+        {source.types.map((t) => (
+          <span key={t} className={s.sourceTypeChip}>{t}</span>
+        ))}
+      </div>
+
+      <div className={s.sourceFooter}>
+        <span>Checked: {timeAgo(source.checked_at)}</span>
+        {source.latency_ms != null && (
+          <span className={s.sourceLatency}>{source.latency_ms} ms</span>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function AltFetcherCard({ altStatus }) {
+  if (!altStatus) return null;
+  const ready = altStatus.ready;
+  const gdl = altStatus.gallery_dl || {};
+  const sids = altStatus.sessionid_accounts || 0;
+  return (
+    <div className={s.card} style={{ borderLeft: `4px solid ${ready ? "#22c55e" : "#f59e0b"}` }}>
+      <div className={s.cardBody}>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
+          <div>
+            <h3 style={{ margin: "0 0 4px", fontWeight: 700, fontSize: "0.95rem", color: "#1e293b" }}>
+              Alt Fetcher (gallery-dl)
+              <span style={{
+                marginLeft: 8, fontSize: "0.72rem", fontWeight: 600, padding: "2px 8px", borderRadius: 999,
+                background: ready ? "#dcfce7" : "#fef3c7",
+                color: ready ? "#15803d" : "#b45309",
+              }}>
+                {ready ? "Ready" : "Not Ready"}
+              </span>
+            </h3>
+            <p style={{ margin: 0, fontSize: "0.8rem", color: "#64748b" }}>
+              gallery-dl {gdl.available ? `v${gdl.version}` : "not installed"} · {sids} account{sids !== 1 ? "s" : ""} with sessionid
+            </p>
+          </div>
+        </div>
+        <p style={{ margin: "10px 0 0", fontSize: "0.78rem", color: "#475569", lineHeight: 1.5 }}>
+          Alternative Instagram fetcher using <strong>gallery-dl</strong> — a completely separate HTTP client and API
+          path from instagrapi. Uses the same Instagram sessionids but different endpoints (separate rate-limit bucket).
+          Endpoint: <code style={{ background: "#f1f5f9", padding: "1px 4px", borderRadius: 3 }}>GET /alt/fetch?target=username&amp;type=posts|reels|stories|highlights</code>
+        </p>
+        {!ready && (
+          <p style={{ margin: "8px 0 0", fontSize: "0.78rem", color: "#b45309" }}>
+            {!gdl.available ? "Install gallery-dl: pip install gallery-dl" : "Add a fresh Instagram sessionid in the Accounts tab to enable."}
+          </p>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function SourcesTab({ sources, loading, onRefresh, checking, altStatus }) {
+  return (
+    <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
+      <div className={s.card}>
+        <div className={s.cardBody}>
+          <div className={s.cardHeader} style={{ marginBottom: 0 }}>
+            <div>
+              <h2 className={s.cardTitle}>Free Sources
+                <span className={s.muted} style={{ fontWeight: 400, fontSize: "0.82rem", marginLeft: 6 }}>
+                  ({sources.length})
+                </span>
+              </h2>
+              <p className={s.cardSubtitle}>
+                Third-party Instagram viewer sites — connectivity status checked via Webshare proxies.
+              </p>
+            </div>
+            <button className={s.btnPrimary} onClick={onRefresh} disabled={checking || loading}>
+              <IconRefresh /> {checking ? "Checking…" : "Refresh All"}
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <AltFetcherCard altStatus={altStatus} />
+
+      {loading ? (
+        <div className={s.empty}>Loading sources…</div>
+      ) : sources.length === 0 ? (
+        <div className={s.empty}>No sources configured.</div>
+      ) : (
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(300px, 1fr))", gap: 12 }}>
+          {sources.map((src) => (
+            <SourceCard key={src.name} source={src} />
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
 // ── Main AdminPortal ──────────────────────────────────────────────────────────
 
 export default function AdminPortal() {
-  const [authed,     setAuthed]     = useState(false);
-  const [tab,        setTab]        = useState("accounts");
-  const [accounts,   setAccounts]   = useState([]);
-  const [proxies,    setProxies]    = useState([]);
-  const [loadingAcc, setLoadingAcc] = useState(true);
-  const [loadingPx,  setLoadingPx]  = useState(true);
-  const [topErr,     setTopErr]     = useState("");
+  const [authed,      setAuthed]      = useState(false);
+  const [tab,         setTab]         = useState("accounts");
+  const [accounts,    setAccounts]    = useState([]);
+  const [proxies,     setProxies]     = useState([]);
+  const [sources,     setSources]     = useState([]);
+  const [altStatus,   setAltStatus]   = useState(null);
+  const [loadingAcc,  setLoadingAcc]  = useState(true);
+  const [loadingPx,   setLoadingPx]   = useState(true);
+  const [loadingSrc,  setLoadingSrc]  = useState(false);
+  const [checkingSrc, setCheckingSrc] = useState(false);
+  const [topErr,      setTopErr]      = useState("");
 
   const loadAccounts = useCallback(async () => {
     if (!getToken()) { setAuthed(false); setLoadingAcc(false); return; }
@@ -1107,16 +1245,46 @@ export default function AdminPortal() {
     finally   { setLoadingPx(false); }
   }, []);
 
+  const loadSources = useCallback(async () => {
+    if (!getToken()) return;
+    setLoadingSrc(true);
+    try {
+      const res = await adminFetch("/admin/sources");
+      const d   = await res.json();
+      if (res.ok) setSources(d.sources || []);
+    } catch { /* ignore */ }
+    finally   { setLoadingSrc(false); }
+  }, []);
+
+  const loadAltStatus = useCallback(async () => {
+    if (!getToken()) return;
+    try {
+      const res = await adminFetch("/admin/alt-status");
+      const d   = await res.json();
+      if (res.ok) setAltStatus(d);
+    } catch { /* ignore */ }
+  }, []);
+
+  const checkSources = useCallback(async () => {
+    setCheckingSrc(true);
+    try {
+      await adminFetch("/admin/sources/check", { method: "POST" });
+      setTimeout(() => { loadSources(); setCheckingSrc(false); }, 3500);
+    } catch { setCheckingSrc(false); }
+  }, [loadSources]);
+
   useEffect(() => { loadAccounts(); }, [loadAccounts]);
   useEffect(() => { if (authed) loadProxies(); }, [authed, loadProxies]);
+  useEffect(() => { if (authed) { loadSources(); loadAltStatus(); } }, [authed, loadSources, loadAltStatus]);
 
-  const logout = () => { clearToken(); setAuthed(false); setAccounts([]); setProxies([]); };
+  const logout = () => { clearToken(); setAuthed(false); setAccounts([]); setProxies([]); setSources([]); setAltStatus(null); };
 
   if (!authed) return <LoginPage onSuccess={loadAccounts} />;
 
   const tabs = [
     { key: "accounts", label: "Accounts", icon: <IconAccounts />, count: accounts.length },
     { key: "proxies",  label: "Proxies",  icon: <IconProxy />,   count: proxies.length  },
+    { key: "sources",  label: "Sources",  icon: <IconSources />, count: sources.length  },
   ];
 
   return (
@@ -1168,29 +1336,41 @@ export default function AdminPortal() {
 
           <div className={s.pageHeader}>
             <h1 className={s.pageTitle}>
-              {tab === "accounts" ? "Instagram Accounts" : "Proxy Manager"}
+              {tab === "accounts" ? "Instagram Accounts" : tab === "proxies" ? "Proxy Manager" : "Free Sources"}
             </h1>
             <p className={s.pageDesc}>
               {tab === "accounts"
                 ? "Manage scraper accounts in the session pool."
-                : "Manage residential proxies and launch Chrome sessions."}
+                : tab === "proxies"
+                ? "Manage residential proxies and launch Chrome sessions."
+                : "Monitor third-party Instagram viewer sites as alternative content sources."}
             </p>
           </div>
 
-          {tab === "accounts" ? (
+          {tab === "accounts" && (
             <AccountsTab
               accounts={accounts}
               loading={loadingAcc}
               onRefresh={() => { loadAccounts(); loadProxies(); }}
               savedProxies={proxies}
             />
-          ) : (
+          )}
+          {tab === "proxies" && (
             <ProxiesTab
               proxies={proxies}
               loading={loadingPx}
               onRefresh={loadProxies}
               onAccountAdded={loadAccounts}
               accounts={accounts}
+            />
+          )}
+          {tab === "sources" && (
+            <SourcesTab
+              sources={sources}
+              loading={loadingSrc}
+              checking={checkingSrc}
+              onRefresh={checkSources}
+              altStatus={altStatus}
             />
           )}
         </div>

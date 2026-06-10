@@ -71,4 +71,4 @@ RewriteRule ^(en|es|fr|de|it|ar|tr|vi|pt-BR|ko)(/|$) - [L]
 
 # Everything else → prefix with the default locale
 RewriteRule ^(.*)$ /en/$1/ [R=302,L]
-
+
