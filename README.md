@@ -67,7 +67,7 @@ ssh -i $env:USERPROFILE\.ssh\contabo -D 8080 -N root@212.47.73.76
 **Naya PowerShell window** mein ye chalao:
 
 ```powershell
-& "C:\Program Files\Google\Chrome\Application\chrome.exe" --proxy-server="socks5://127.0.0.1:8080"
+Start-Process "chrome.exe" "--proxy-server=`"socks5://127.0.0.1:8080`" --proxy-bypass-list=`"<-loopback>`" --user-data-dir=`"C:\Temp\chrome-proxy-contabo`""
 ```
 
 **Verify karo** — is Chrome mein ye open karo:
