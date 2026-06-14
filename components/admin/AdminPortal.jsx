@@ -1403,10 +1403,22 @@ function RequestDetailsModal({ session, onClose }) {
 }
 
 function RequestsTab({
-  sessions, stats, pagination, loading, onRefresh, onClear, clearing,
+  sessions, stats, pagination, loading, onRefresh, onBulkDelete, bulkDeleting,
+  onDeleteSession, deletingId,
   filter, setFilter, page, setPage,
 }) {
   const [detailRow, setDetailRow] = useState(null);
+
+  const handleBulkDelete = async (scope) => {
+    await onBulkDelete(scope);
+    setDetailRow(null);
+  };
+
+  const handleDeleteRow = async (id) => {
+    const ok = await onDeleteSession(id);
+    if (ok) setDetailRow((prev) => (prev?.id === id ? null : prev));
+  };
+
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
       <div className={s.card}>
@@ -1422,9 +1434,29 @@ function RequestsTab({
               <button className={s.btnOutline} onClick={onRefresh} disabled={loading}>
                 <IconRefresh /> {loading ? "Loading…" : "Refresh"}
               </button>
-              <button className={s.btnOutline} onClick={onClear} disabled={clearing || !(stats?.sessions_total)}
-                style={clearing ? {} : { borderColor: "#fecaca", color: "#b91c1c" }}>
-                <IconTrash /> {clearing ? "Clearing…" : "Clear Log"}
+              <button
+                className={s.btnOutline}
+                disabled={bulkDeleting || !(stats?.success)}
+                onClick={() => handleBulkDelete("success")}
+                style={{ borderColor: "#bbf7d0", color: "#15803d" }}
+              >
+                <IconTrash /> {bulkDeleting ? "…" : "Delete passed"}
+              </button>
+              <button
+                className={s.btnOutline}
+                disabled={bulkDeleting || !(stats?.failed)}
+                onClick={() => handleBulkDelete("failed")}
+                style={{ borderColor: "#fecaca", color: "#b91c1c" }}
+              >
+                <IconTrash /> {bulkDeleting ? "…" : "Delete failed"}
+              </button>
+              <button
+                className={s.btnOutline}
+                disabled={bulkDeleting || !(stats?.sessions_total)}
+                onClick={() => handleBulkDelete("all")}
+                style={bulkDeleting ? {} : { borderColor: "#fecaca", color: "#b91c1c" }}
+              >
+                <IconTrash /> {bulkDeleting ? "Deleting…" : "Delete all"}
               </button>
             </div>
           </div>
@@ -1477,9 +1509,8 @@ function RequestsTab({
                   <th>Data fetched</th>
                   <th>Status</th>
                   <th>Country</th>
-                  <th>IP</th>
                   <th>Scrape via</th>
-                  <th>Details</th>
+                  <th>Actions</th>
                 </tr>
               </thead>
               <tbody>
@@ -1515,17 +1546,27 @@ function RequestsTab({
                       </span>
                     </td>
                     <td style={{ fontSize: "0.72rem", whiteSpace: "nowrap" }}>{countryLabel(row)}</td>
-                    <td style={{ fontSize: "0.72rem", whiteSpace: "nowrap" }} title="Visitor IP">{row.ip || "—"}</td>
-                    <td style={{ fontSize: "0.72rem", maxWidth: 90 }} title="Outbound IP used for scraping">{row.egress || "—"}</td>
+                    <td style={{ fontSize: "0.72rem", maxWidth: 100, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }} title={row.egress}>{row.egress || "—"}</td>
                     <td>
-                      <button
-                        type="button"
-                        className={s.btnOutline}
-                        style={{ padding: "4px 10px", fontSize: "0.72rem" }}
-                        onClick={() => setDetailRow(row)}
-                      >
-                        Details
-                      </button>
+                      <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+                        <button
+                          type="button"
+                          className={s.btnOutline}
+                          style={{ padding: "4px 10px", fontSize: "0.72rem" }}
+                          onClick={() => setDetailRow(row)}
+                        >
+                          Details
+                        </button>
+                        <button
+                          type="button"
+                          className={s.btnOutline}
+                          style={{ padding: "4px 10px", fontSize: "0.72rem", borderColor: "#fecaca", color: "#b91c1c" }}
+                          disabled={deletingId === row.id || bulkDeleting}
+                          onClick={() => handleDeleteRow(row.id)}
+                        >
+                          {deletingId === row.id ? "…" : "Delete"}
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 ))}
@@ -1582,6 +1623,7 @@ export default function AdminPortal() {
   const [loadingReq,  setLoadingReq]  = useState(false);
   const [checkingSrc, setCheckingSrc] = useState(false);
   const [clearingReq, setClearingReq] = useState(false);
+  const [deletingReqId, setDeletingReqId] = useState(null);
   const [reqFilter,   setReqFilter]   = useState("all");
   const [topErr,      setTopErr]      = useState("");
 
@@ -1646,20 +1688,30 @@ export default function AdminPortal() {
     finally   { setLoadingReq(false); }
   }, [reqPage, reqFilter]);
 
-  const clearRequests = useCallback(async () => {
-    if (!confirm("Clear all request logs?")) return;
+  const bulkDeleteRequests = useCallback(async (scope) => {
+    const labels = { all: "ALL request logs", success: "all PASSED searches", failed: "all FAILED searches" };
+    if (!confirm(`Delete ${labels[scope] || scope}?`)) return;
     setClearingReq(true);
     try {
-      const res = await adminFetch("/admin/requests", { method: "DELETE" });
+      const q = scope === "all" ? "" : `?scope=${scope}`;
+      const res = await adminFetch(`/admin/requests${q}`, { method: "DELETE" });
+      if (res.ok) loadRequests();
+    } catch { /* ignore */ }
+    finally { setClearingReq(false); }
+  }, [loadRequests]);
+
+  const deleteOneRequest = useCallback(async (sessionId) => {
+    if (!sessionId || !confirm("Delete this search log?")) return false;
+    setDeletingReqId(sessionId);
+    try {
+      const res = await adminFetch(`/admin/requests/${encodeURIComponent(sessionId)}`, { method: "DELETE" });
       if (res.ok) {
-        setRequests([]);
-        setReqStats(null);
-        setReqPagination(null);
-        setReqPage(1);
-        loadRequests();
+        await loadRequests();
+        return true;
       }
     } catch { /* ignore */ }
-    finally   { setClearingReq(false); }
+    finally { setDeletingReqId(null); }
+    return false;
   }, [loadRequests]);
 
   const checkSources = useCallback(async () => {
@@ -1792,8 +1844,10 @@ export default function AdminPortal() {
               pagination={reqPagination}
               loading={loadingReq}
               onRefresh={loadRequests}
-              onClear={clearRequests}
-              clearing={clearingReq}
+              onBulkDelete={bulkDeleteRequests}
+              bulkDeleting={clearingReq}
+              onDeleteSession={deleteOneRequest}
+              deletingId={deletingReqId}
               filter={reqFilter}
               setFilter={setReqFilter}
               page={reqPage}
