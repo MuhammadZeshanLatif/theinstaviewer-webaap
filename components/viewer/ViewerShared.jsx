@@ -258,17 +258,31 @@ export function Lightbox({ items, startIndex, onClose }) {
 // ── ProfileCard ───────────────────────────────────────────────────────────────
 
 export function ProfileCard({ data }) {
+  const fullPic = profilePicUrl(data, true);
+  const picFilename = `${data.username || "instagram"}-profile.jpg`;
+
   return (
     <div className="card border-0 shadow-sm mb-4">
       <div className="card-body p-4">
         <div className="d-flex align-items-start gap-4 flex-wrap">
-          <img
-            src={proxy(data.profile_pic_url)}
-            alt={data.username}
-            className="rounded-circle flex-shrink-0"
-            width={88} height={88}
-            style={{ objectFit: "cover", border: "3px solid #e1306c" }}
-          />
+          <div className="position-relative flex-shrink-0" style={{ width: 88, height: 88 }}>
+            <img
+              src={proxy(data.profile_pic_url)}
+              alt={data.username}
+              className="rounded-circle"
+              width={88} height={88}
+              style={{ objectFit: "cover", border: "3px solid #e1306c", display: "block" }}
+            />
+            {fullPic && (
+              <div
+                className="position-absolute"
+                style={{ right: -2, bottom: -2, zIndex: 2 }}
+                title="Download full profile picture"
+              >
+                <DownloadBtn url={fullPic} filename={picFilename} small />
+              </div>
+            )}
+          </div>
           <div className="flex-grow-1">
             <div className="d-flex align-items-center flex-wrap gap-2 mb-1">
               <h5 className="mb-0 fw-bold">{data.full_name || data.username}</h5>
@@ -366,18 +380,24 @@ export function MediaGrid({ items }) {
 
 // ── StoriesGrid ───────────────────────────────────────────────────────────────
 
-export function StoriesGrid({ items }) {
+export function StoriesGrid({ items, cached = false }) {
   const [lightbox, setLightbox] = useState(null);
 
   if (!items.length) return (
     <div className="text-center py-4">
       <i className="far fa-clock fa-2x d-block mb-2 text-muted opacity-50" />
-      <p className="text-muted mb-0">No stories posted in the last 24 hours.</p>
+      <p className="text-muted mb-0">No stories available for this account right now.</p>
     </div>
   );
 
   return (
     <>
+      {cached && (
+        <p className="text-muted small mb-3">
+          <i className="far fa-clock me-1" />
+          Cached stories — may be slightly older than 24 hours.
+        </p>
+      )}
       <div className="row g-3">
         {items.map((item, i) => (
           <div key={i} className="col-6 col-sm-4 col-md-3">
@@ -632,7 +652,7 @@ export function useViewerState() {
       const items = data.stories || [];
       if (!data.error && items.length > 0) {
         hasStories = true;
-        setTab("stories", { status: "done", data: items });
+        setTab("stories", { status: "done", data: items, cached: !!data.cached });
       } else {
         setTab("stories", { status: "done", data: [] });
       }
@@ -710,7 +730,7 @@ export function useViewerState() {
       </div>
     );
 
-    if (tab === "stories")    return <StoriesGrid   items={data} />;
+    if (tab === "stories")    return <StoriesGrid   items={data} cached={tabData.stories.cached} />;
     if (tab === "posts")      return <MediaGrid     items={data} />;
     if (tab === "reels")      return <MediaGrid     items={data} />;
     if (tab === "highlights") return <HighlightsGrid items={data} />;
