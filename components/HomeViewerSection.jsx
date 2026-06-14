@@ -94,7 +94,7 @@ export default function HomeViewerSection() {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const showResults = profile || searchLoading;
+  const showResults = (profile || searchLoading) && !error;
 
   return (
     <div ref={sectionRef}>
@@ -105,8 +105,9 @@ export default function HomeViewerSection() {
         <div className="container">
           <div className="row justify-content-center">
             <div className="col-md-8 col-lg-6 text-center py-4">
-              <i className="fas fa-exclamation-circle fa-2x d-block mb-3 text-danger opacity-75" />
-              <p className="text-muted mb-3">{error}</p>
+              <i className="fas fa-user-slash fa-2x d-block mb-3 text-danger opacity-75" />
+              <p className="fw-semibold mb-2" style={{ fontSize: "16px" }}>{error}</p>
+              <p className="text-muted small mb-3">Please check the username and try again.</p>
               <button className="btn btn-primary" onClick={retrySearch}>
                 <i className="fas fa-redo me-2" />Try Again
               </button>
@@ -116,7 +117,7 @@ export default function HomeViewerSection() {
       )}
 
       {/* Results */}
-      {showResults && (
+      {(profile || searchLoading) && !error && (
         <section className="py-5" style={{ borderTop: "1px solid #f0f0f0" }}>
           <div className="container">
             <div className="row justify-content-center">

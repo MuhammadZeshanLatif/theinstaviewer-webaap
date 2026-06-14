@@ -564,6 +564,21 @@ const PRIVATE_MSG = {
   highlights: "This account is private. Highlights are not available.",
 };
 
+function isGhostProfile(data) {
+  if (!data) return true;
+  const name = (data.full_name || "").toLowerCase();
+  if (name.includes("watch instagram stories") || name.includes("anonymous profile view")) return true;
+  const pic = (data.profile_pic_url || data.profile_pic_full_url || "").toLowerCase();
+  if (pic.includes("logo") || pic.includes("dumpor")) return true;
+  const hasStats = (data.followers || 0) > 0 || (data.following || 0) > 0 || (data.posts_count || 0) > 0;
+  const hasPosts = (data.posts || []).length > 0;
+  const goodPic = pic && (
+    pic.includes("cdninstagram") || pic.includes("imginn") || pic.includes("fbcdn")
+    || pic.includes("insta-stories-viewer")
+  );
+  return !hasStats && !hasPosts && !goodPic;
+}
+
 export function useViewerState() {
   const [searchLoading, setSearchLoading] = useState(false);
   const [error,         setError]         = useState(null);
@@ -603,6 +618,14 @@ export function useViewerState() {
 
       if (!res.ok || data.error) {
         setError(data.error || "Failed to fetch profile.");
+        setProfile(null);
+        setTabData({ stories: IDLE, posts: IDLE, reels: IDLE, highlights: IDLE });
+        return;
+      }
+
+      if (isGhostProfile(data)) {
+        setError("This user does not exist on Instagram.");
+        setProfile(null);
         setTabData({ stories: IDLE, posts: IDLE, reels: IDLE, highlights: IDLE });
         return;
       }

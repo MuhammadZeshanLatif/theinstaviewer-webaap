@@ -74,8 +74,9 @@ export default function InstagramViewer() {
       {error && !searchLoading && (
         <div className="row justify-content-center">
           <div className="col-md-8 col-lg-6 text-center">
-            <i className="fas fa-exclamation-circle fa-2x d-block mb-3 text-danger opacity-75" />
-            <p className="text-muted mb-3">{error}</p>
+            <i className="fas fa-user-slash fa-2x d-block mb-3 text-danger opacity-75" />
+            <p className="fw-semibold mb-2" style={{ fontSize: "16px" }}>{error}</p>
+            <p className="text-muted small mb-3">Please check the username and try again.</p>
             <button className="btn btn-primary" onClick={retrySearch}>
               <i className="fas fa-redo me-2" />Try Again
             </button>
@@ -89,7 +90,7 @@ export default function InstagramViewer() {
       </div>
 
       {/* ── Results ── */}
-      {(profile || searchLoading) && (
+      {(profile || searchLoading) && !error && (
         <div className="row justify-content-center">
           <div className="col-lg-10 col-xl-9">
             {profile ? <ProfileCard data={profile} /> : <ProfileSkeleton />}
