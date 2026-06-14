@@ -57,6 +57,9 @@ function IconDownload() {
 function IconSources() {
   return <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>;
 }
+function IconTracker() {
+  return <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 3v18h18"/><path d="M7 16l4-4 4 4 5-6"/></svg>;
+}
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
@@ -1256,6 +1259,150 @@ function SourcesTab({ sources, loading, onRefresh, checking, altStatus }) {
   );
 }
 
+// ── Request Tracker Tab ─────────────────────────────────────────────────────
+
+function formatTs(ts) {
+  if (!ts) return "—";
+  const d = new Date(ts * 1000);
+  return d.toLocaleString(undefined, { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit", second: "2-digit" });
+}
+
+function shortTarget(target) {
+  if (!target) return "—";
+  if (target.length <= 48) return target;
+  return `${target.slice(0, 24)}…${target.slice(-16)}`;
+}
+
+function StatPill({ label, value, tone = "default" }) {
+  const colors = {
+    default: { bg: "#f1f5f9", color: "#334155" },
+    green:   { bg: "#dcfce7", color: "#15803d" },
+    red:     { bg: "#fee2e2", color: "#b91c1c" },
+    purple:  { bg: "#ede9fe", color: "#6d28d9" },
+  };
+  const c = colors[tone] || colors.default;
+  return (
+    <div style={{ background: c.bg, color: c.color, borderRadius: 10, padding: "10px 14px", minWidth: 110 }}>
+      <div style={{ fontSize: "0.68rem", fontWeight: 600, opacity: 0.85, textTransform: "uppercase", letterSpacing: ".04em" }}>{label}</div>
+      <div style={{ fontSize: "1.25rem", fontWeight: 800, marginTop: 2 }}>{value}</div>
+    </div>
+  );
+}
+
+function RequestsTab({ requests, stats, loading, onRefresh, onClear, clearing, filter, setFilter }) {
+  const filtered = requests.filter((r) => {
+    if (filter === "success") return r.success;
+    if (filter === "failed") return !r.success;
+    return true;
+  });
+
+  return (
+    <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+      <div className={s.card}>
+        <div className={s.cardBody}>
+          <div className={s.cardHeader} style={{ marginBottom: 12 }}>
+            <div>
+              <h2 className={s.cardTitle}>Request Tracker</h2>
+              <p className={s.cardSubtitle}>Live log of /fetch, /proxy and /alt/fetch — success, failure, source, IP and referer.</p>
+            </div>
+            <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+              <button className={s.btnOutline} onClick={onRefresh} disabled={loading}>
+                <IconRefresh /> {loading ? "Loading…" : "Refresh"}
+              </button>
+              <button className={s.btnOutline} onClick={onClear} disabled={clearing || !requests.length}
+                style={clearing ? {} : { borderColor: "#fecaca", color: "#b91c1c" }}>
+                <IconTrash /> {clearing ? "Clearing…" : "Clear Log"}
+              </button>
+            </div>
+          </div>
+
+          {stats && (
+            <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
+              <StatPill label="Total logged" value={stats.total || 0} />
+              <StatPill label="Success" value={stats.success || 0} tone="green" />
+              <StatPill label="Failed" value={stats.failed || 0} tone="red" />
+              <StatPill label="Last 24h" value={stats.last_24h || 0} tone="purple" />
+            </div>
+          )}
+        </div>
+      </div>
+
+      <div className={s.card}>
+        <div className={s.cardBody} style={{ paddingBottom: 0 }}>
+          <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 12 }}>
+            {[
+              { key: "all", label: "All" },
+              { key: "success", label: "Passed" },
+              { key: "failed", label: "Failed" },
+            ].map(({ key, label }) => (
+              <button key={key} type="button"
+                className={filter === key ? s.btnPrimary : s.btnOutline}
+                onClick={() => setFilter(key)}
+                style={{ padding: "6px 14px", fontSize: "0.78rem" }}>
+                {label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {loading && !requests.length ? (
+          <div className={s.empty}>Loading request log…</div>
+        ) : !filtered.length ? (
+          <div className={s.empty}>No requests logged yet.</div>
+        ) : (
+          <div className={s.tableWrap}>
+            <table className={s.table}>
+              <thead>
+                <tr>
+                  <th>Time</th>
+                  <th>Target</th>
+                  <th>Type</th>
+                  <th>Status</th>
+                  <th>Source</th>
+                  <th>Account</th>
+                  <th>From</th>
+                  <th>IP</th>
+                  <th>ms</th>
+                  <th>Error</th>
+                </tr>
+              </thead>
+              <tbody>
+                {filtered.map((row) => (
+                  <tr key={row.id}>
+                    <td style={{ whiteSpace: "nowrap", fontSize: "0.75rem" }} title={formatTs(row.ts)}>
+                      {timeAgo(row.ts)}
+                    </td>
+                    <td style={{ maxWidth: 180, fontSize: "0.78rem", wordBreak: "break-all" }} title={row.target}>
+                      {shortTarget(row.target)}
+                    </td>
+                    <td><span className={s.sourceTypeChip}>{row.type || row.endpoint || "—"}</span></td>
+                    <td>
+                      <span className={`${s.badge} ${row.success ? s.badgeGreen : s.badgeRed}`}>
+                        {row.success ? "Pass" : "Fail"} {row.status_code ? `(${row.status_code})` : ""}
+                      </span>
+                      {row.cached && <span className={s.sourceTypeChip} style={{ marginLeft: 4 }}>cache</span>}
+                    </td>
+                    <td style={{ fontSize: "0.78rem" }}>{row.source || "—"}</td>
+                    <td style={{ fontSize: "0.78rem" }}>{row.account || "—"}</td>
+                    <td style={{ maxWidth: 120, fontSize: "0.72rem", wordBreak: "break-all" }} title={row.referer || ""}>
+                      {row.referer_host || "—"}
+                    </td>
+                    <td style={{ fontSize: "0.72rem", whiteSpace: "nowrap" }}>{row.ip || "—"}</td>
+                    <td style={{ fontSize: "0.78rem" }}>{row.duration_ms ?? "—"}</td>
+                    <td style={{ maxWidth: 160, fontSize: "0.72rem", color: "#b91c1c", wordBreak: "break-word" }} title={row.error || ""}>
+                      {row.error ? (row.error.length > 60 ? `${row.error.slice(0, 60)}…` : row.error) : "—"}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
 // ── Main AdminPortal ──────────────────────────────────────────────────────────
 
 export default function AdminPortal() {
@@ -1264,11 +1411,16 @@ export default function AdminPortal() {
   const [accounts,    setAccounts]    = useState([]);
   const [proxies,     setProxies]     = useState([]);
   const [sources,     setSources]     = useState([]);
+  const [requests,    setRequests]    = useState([]);
+  const [reqStats,    setReqStats]    = useState(null);
   const [altStatus,   setAltStatus]   = useState(null);
   const [loadingAcc,  setLoadingAcc]  = useState(true);
   const [loadingPx,   setLoadingPx]   = useState(true);
   const [loadingSrc,  setLoadingSrc]  = useState(false);
+  const [loadingReq,  setLoadingReq]  = useState(false);
   const [checkingSrc, setCheckingSrc] = useState(false);
+  const [clearingReq, setClearingReq] = useState(false);
+  const [reqFilter,   setReqFilter]   = useState("all");
   const [topErr,      setTopErr]      = useState("");
 
   const loadAccounts = useCallback(async () => {
@@ -1316,6 +1468,34 @@ export default function AdminPortal() {
     } catch { /* ignore */ }
   }, []);
 
+  const loadRequests = useCallback(async () => {
+    if (!getToken()) return;
+    setLoadingReq(true);
+    try {
+      const res = await adminFetch("/admin/requests?limit=300");
+      const d   = await res.json();
+      if (res.ok) {
+        setRequests(d.requests || []);
+        setReqStats(d.stats || null);
+      }
+    } catch { /* ignore */ }
+    finally   { setLoadingReq(false); }
+  }, []);
+
+  const clearRequests = useCallback(async () => {
+    if (!confirm("Clear all request logs?")) return;
+    setClearingReq(true);
+    try {
+      const res = await adminFetch("/admin/requests", { method: "DELETE" });
+      if (res.ok) {
+        setRequests([]);
+        setReqStats(null);
+        loadRequests();
+      }
+    } catch { /* ignore */ }
+    finally   { setClearingReq(false); }
+  }, [loadRequests]);
+
   const checkSources = useCallback(async () => {
     setCheckingSrc(true);
     try {
@@ -1326,9 +1506,14 @@ export default function AdminPortal() {
 
   useEffect(() => { loadAccounts(); }, [loadAccounts]);
   useEffect(() => { if (authed) loadProxies(); }, [authed, loadProxies]);
-  useEffect(() => { if (authed) { loadSources(); loadAltStatus(); } }, [authed, loadSources, loadAltStatus]);
+  useEffect(() => { if (authed) { loadSources(); loadAltStatus(); loadRequests(); } }, [authed, loadSources, loadAltStatus, loadRequests]);
+  useEffect(() => {
+    if (!authed || tab !== "requests") return;
+    const id = setInterval(loadRequests, 30_000);
+    return () => clearInterval(id);
+  }, [authed, tab, loadRequests]);
 
-  const logout = () => { clearToken(); setAuthed(false); setAccounts([]); setProxies([]); setSources([]); setAltStatus(null); };
+  const logout = () => { clearToken(); setAuthed(false); setAccounts([]); setProxies([]); setSources([]); setRequests([]); setReqStats(null); setAltStatus(null); };
 
   if (!authed) return <LoginPage onSuccess={loadAccounts} />;
 
@@ -1336,6 +1521,7 @@ export default function AdminPortal() {
     { key: "accounts", label: "Accounts", icon: <IconAccounts />, count: accounts.length },
     { key: "proxies",  label: "Proxies",  icon: <IconProxy />,   count: proxies.length  },
     { key: "sources",  label: "Sources",  icon: <IconSources />, count: sources.length  },
+    { key: "requests", label: "Tracker",  icon: <IconTracker />, count: requests.length },
   ];
 
   return (
@@ -1387,14 +1573,19 @@ export default function AdminPortal() {
 
           <div className={s.pageHeader}>
             <h1 className={s.pageTitle}>
-              {tab === "accounts" ? "Instagram Accounts" : tab === "proxies" ? "Proxy Manager" : "Free Sources"}
+              {tab === "accounts" ? "Instagram Accounts"
+                : tab === "proxies" ? "Proxy Manager"
+                : tab === "sources" ? "Free Sources"
+                : "Request Tracker"}
             </h1>
             <p className={s.pageDesc}>
               {tab === "accounts"
                 ? "Manage scraper accounts in the session pool."
                 : tab === "proxies"
                 ? "Manage residential proxies and launch Chrome sessions."
-                : "Monitor third-party Instagram viewer sites as alternative content sources."}
+                : tab === "sources"
+                ? "Monitor third-party Instagram viewer sites as alternative content sources."
+                : "Track every API request — username/URL, pass/fail, source, IP and referer."}
             </p>
           </div>
 
@@ -1422,6 +1613,18 @@ export default function AdminPortal() {
               checking={checkingSrc}
               onRefresh={checkSources}
               altStatus={altStatus}
+            />
+          )}
+          {tab === "requests" && (
+            <RequestsTab
+              requests={requests}
+              stats={reqStats}
+              loading={loadingReq}
+              onRefresh={loadRequests}
+              onClear={clearRequests}
+              clearing={clearingReq}
+              filter={reqFilter}
+              setFilter={setReqFilter}
             />
           )}
         </div>
