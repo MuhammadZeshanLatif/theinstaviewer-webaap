@@ -1302,6 +1302,15 @@ function chipLabel(chip) {
   return labels[t] || t;
 }
 
+function countryLabel(row) {
+  if (row.country && row.country !== "Unknown") {
+    const cc = (row.country_code || "").toUpperCase();
+    return cc ? `${row.country} (${cc})` : row.country;
+  }
+  if (row.ip === "127.0.0.1") return "Server/local";
+  return row.country || "—";
+}
+
 function RequestsTab({
   sessions, stats, pagination, loading, onRefresh, onClear, clearing,
   filter, setFilter, page, setPage,
@@ -1377,7 +1386,9 @@ function RequestsTab({
                   <th>Status</th>
                   <th>Source</th>
                   <th>From</th>
+                  <th>Country</th>
                   <th>IP</th>
+                  <th>Scrape via</th>
                   <th>ms</th>
                 </tr>
               </thead>
@@ -1415,7 +1426,9 @@ function RequestsTab({
                     </td>
                     <td style={{ fontSize: "0.75rem", maxWidth: 100 }} title={row.source}>{row.source || "—"}</td>
                     <td style={{ fontSize: "0.72rem" }} title={row.referer || ""}>{row.referer_host || "—"}</td>
-                    <td style={{ fontSize: "0.72rem", whiteSpace: "nowrap" }}>{row.ip || "—"}</td>
+                    <td style={{ fontSize: "0.72rem", whiteSpace: "nowrap" }}>{countryLabel(row)}</td>
+                    <td style={{ fontSize: "0.72rem", whiteSpace: "nowrap" }} title="Visitor IP">{row.ip || "—"}</td>
+                    <td style={{ fontSize: "0.72rem", maxWidth: 90 }} title="Outbound IP used for scraping">{row.egress || "—"}</td>
                     <td style={{ fontSize: "0.78rem" }}>{row.duration_ms ?? "—"}</td>
                   </tr>
                 ))}
