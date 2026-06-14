@@ -33,6 +33,18 @@ export const dlUrl = (url, filename) =>
 const fetchProfileData = (username, type) =>
   fetch(`${BACKEND_BASE}/fetch?target=${encodeURIComponent(username)}&type=${type}`);
 
+export const mediaUrl = (item, full = false) => {
+  if (!item) return "";
+  if (item.is_video) return item.video_url || item.url || "";
+  if (full) return item.full_url || item.url || "";
+  return item.url || "";
+};
+
+export const profilePicUrl = (data, full = false) =>
+  full
+    ? data?.profile_pic_full_url || data?.profile_pic_url || ""
+    : data?.profile_pic_url || "";
+
 export const mediaFilename = (item, i) =>
   `instagram-${item.shortcode || i}.${item.is_video ? "mp4" : "jpg"}`;
 
@@ -211,14 +223,14 @@ export function Lightbox({ items, startIndex, onClose }) {
       >
         {item.is_video ? (
           <video
-            key={item.video_url || item.url}
-            src={proxy(item.video_url || item.url)}
+            key={mediaUrl(item)}
+            src={proxy(mediaUrl(item))}
             controls autoPlay
             style={{ maxWidth: "90vw", maxHeight: "80vh", borderRadius: "8px" }}
           />
         ) : (
           <img
-            src={proxy(item.url)}
+            src={proxy(mediaUrl(item, true))}
             alt={item.caption || ""}
             style={{ maxWidth: "90vw", maxHeight: "80vh", borderRadius: "8px", objectFit: "contain" }}
           />
@@ -228,7 +240,7 @@ export function Lightbox({ items, startIndex, onClose }) {
             {idx + 1} / {items.length}
             {item.caption ? ` — ${item.caption.slice(0, 80)}` : ""}
           </span>
-          <DownloadBtn url={item.video_url || item.url} filename={mediaFilename(item, idx)} />
+          <DownloadBtn url={mediaUrl(item, true) || mediaUrl(item)} filename={mediaFilename(item, idx)} />
         </div>
       </div>
 
@@ -337,7 +349,7 @@ export function MediaGrid({ items }) {
                     <span className="text-white" style={{ fontSize: "11px" }}>
                       {item.likes > 0 && `❤ ${formatNumber(item.likes)}`}
                     </span>
-                    <DownloadBtn url={item.video_url || item.url} filename={mediaFilename(item, i)} small />
+                    <DownloadBtn url={mediaUrl(item, true) || mediaUrl(item)} filename={mediaFilename(item, i)} small />
                   </div>
                 </div>
               </button>
@@ -372,7 +384,7 @@ export function StoriesGrid({ items }) {
             <div className="position-relative rounded-3 overflow-hidden"
               style={{ aspectRatio: "9/16", background: "#111" }}>
               {item.is_video ? (
-                <video src={proxy(item.video_url || item.url)}
+                <video src={proxy(mediaUrl(item))}
                   style={{ width: "100%", height: "100%", objectFit: "cover" }}
                   muted loop playsInline
                   onMouseEnter={(e) => e.target.play()}
@@ -387,7 +399,7 @@ export function StoriesGrid({ items }) {
                   onClick={() => setLightbox(i)}>
                   <i className="fas fa-expand me-1" />View
                 </button>
-                <DownloadBtn url={item.video_url || item.url}
+                <DownloadBtn url={mediaUrl(item)}
                   filename={`story-${i + 1}.${item.is_video ? "mp4" : "jpg"}`} small />
               </div>
               {item.is_video && (
