@@ -1289,13 +1289,23 @@ function StatPill({ label, value, tone = "default" }) {
   );
 }
 
-function RequestsTab({ requests, stats, loading, onRefresh, onClear, clearing, filter, setFilter }) {
-  const filtered = requests.filter((r) => {
-    if (filter === "success") return r.success;
-    if (filter === "failed") return !r.success;
-    return true;
-  });
+function chipLabel(chip) {
+  const t = chip.type || "?";
+  const n = chip.count;
+  if (n != null && n !== undefined) {
+    const name = t === "posts" ? "posts" : t === "stories" ? "stories" : t === "reels" ? "reels" : t;
+    if (t === "profile") return n === 1 ? "Profile" : "Profile";
+    if (t === "url") return n === 1 ? "Media" : "Media";
+    return `${n} ${name}`;
+  }
+  const labels = { profile: "Profile", posts: "Posts", stories: "Stories", reels: "Reels", highlights: "Highlights", url: "Media" };
+  return labels[t] || t;
+}
 
+function RequestsTab({
+  sessions, stats, pagination, loading, onRefresh, onClear, clearing,
+  filter, setFilter, page, setPage,
+}) {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
       <div className={s.card}>
@@ -1303,13 +1313,15 @@ function RequestsTab({ requests, stats, loading, onRefresh, onClear, clearing, f
           <div className={s.cardHeader} style={{ marginBottom: 12 }}>
             <div>
               <h2 className={s.cardTitle}>Request Tracker</h2>
-              <p className={s.cardSubtitle}>Live log of /fetch, /proxy and /alt/fetch — success, failure, source, IP and referer.</p>
+              <p className={s.cardSubtitle}>
+                One row per search visit — profile, stories, posts shown as chips. Media proxy calls are hidden.
+              </p>
             </div>
             <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
               <button className={s.btnOutline} onClick={onRefresh} disabled={loading}>
                 <IconRefresh /> {loading ? "Loading…" : "Refresh"}
               </button>
-              <button className={s.btnOutline} onClick={onClear} disabled={clearing || !requests.length}
+              <button className={s.btnOutline} onClick={onClear} disabled={clearing || !(stats?.sessions_total)}
                 style={clearing ? {} : { borderColor: "#fecaca", color: "#b91c1c" }}>
                 <IconTrash /> {clearing ? "Clearing…" : "Clear Log"}
               </button>
@@ -1318,8 +1330,8 @@ function RequestsTab({ requests, stats, loading, onRefresh, onClear, clearing, f
 
           {stats && (
             <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
-              <StatPill label="Total logged" value={stats.total || 0} />
-              <StatPill label="Success" value={stats.success || 0} tone="green" />
+              <StatPill label="Searches" value={stats.sessions_total || 0} />
+              <StatPill label="Passed" value={stats.success || 0} tone="green" />
               <StatPill label="Failed" value={stats.failed || 0} tone="red" />
               <StatPill label="Last 24h" value={stats.last_24h || 0} tone="purple" />
             </div>
@@ -1329,7 +1341,7 @@ function RequestsTab({ requests, stats, loading, onRefresh, onClear, clearing, f
 
       <div className={s.card}>
         <div className={s.cardBody} style={{ paddingBottom: 0 }}>
-          <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 12 }}>
+          <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 12, alignItems: "center" }}>
             {[
               { key: "all", label: "All" },
               { key: "success", label: "Passed" },
@@ -1337,18 +1349,23 @@ function RequestsTab({ requests, stats, loading, onRefresh, onClear, clearing, f
             ].map(({ key, label }) => (
               <button key={key} type="button"
                 className={filter === key ? s.btnPrimary : s.btnOutline}
-                onClick={() => setFilter(key)}
+                onClick={() => { setFilter(key); setPage(1); }}
                 style={{ padding: "6px 14px", fontSize: "0.78rem" }}>
                 {label}
               </button>
             ))}
+            {pagination && pagination.total_pages > 1 && (
+              <span className={s.muted} style={{ marginLeft: "auto", fontSize: "0.78rem" }}>
+                Page {pagination.page} of {pagination.total_pages} ({pagination.total} searches)
+              </span>
+            )}
           </div>
         </div>
 
-        {loading && !requests.length ? (
+        {loading && !sessions.length ? (
           <div className={s.empty}>Loading request log…</div>
-        ) : !filtered.length ? (
-          <div className={s.empty}>No requests logged yet.</div>
+        ) : !sessions.length ? (
+          <div className={s.empty}>No searches logged yet.</div>
         ) : (
           <div className={s.tableWrap}>
             <table className={s.table}>
@@ -1356,46 +1373,78 @@ function RequestsTab({ requests, stats, loading, onRefresh, onClear, clearing, f
                 <tr>
                   <th>Time</th>
                   <th>Target</th>
-                  <th>Type</th>
+                  <th>Data fetched</th>
                   <th>Status</th>
                   <th>Source</th>
-                  <th>Account</th>
                   <th>From</th>
                   <th>IP</th>
                   <th>ms</th>
-                  <th>Error</th>
                 </tr>
               </thead>
               <tbody>
-                {filtered.map((row) => (
+                {sessions.map((row) => (
                   <tr key={row.id}>
                     <td style={{ whiteSpace: "nowrap", fontSize: "0.75rem" }} title={formatTs(row.ts)}>
                       {timeAgo(row.ts)}
                     </td>
-                    <td style={{ maxWidth: 180, fontSize: "0.78rem", wordBreak: "break-all" }} title={row.target}>
-                      {shortTarget(row.target)}
+                    <td style={{ fontSize: "0.85rem", fontWeight: 600 }}>
+                      @{row.target?.startsWith("http") ? shortTarget(row.target) : (row.target || "—")}
                     </td>
-                    <td><span className={s.sourceTypeChip}>{row.type || row.endpoint || "—"}</span></td>
+                    <td>
+                      <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+                        {(row.chips || []).map((chip, i) => (
+                          <span
+                            key={`${chip.type}-${i}`}
+                            className={s.sourceTypeChip}
+                            title={chip.error || chip.source || ""}
+                            style={{
+                              background: chip.success ? "#ede9fe" : "#fee2e2",
+                              color: chip.success ? "#6d28d9" : "#b91c1c",
+                              border: chip.cached ? "1px dashed #a78bfa" : undefined,
+                            }}
+                          >
+                            {chipLabel(chip)}{chip.cached ? " · cache" : ""}
+                          </span>
+                        ))}
+                      </div>
+                    </td>
                     <td>
                       <span className={`${s.badge} ${row.success ? s.badgeGreen : s.badgeRed}`}>
-                        {row.success ? "Pass" : "Fail"} {row.status_code ? `(${row.status_code})` : ""}
+                        {row.success ? "Pass" : "Fail"}
                       </span>
-                      {row.cached && <span className={s.sourceTypeChip} style={{ marginLeft: 4 }}>cache</span>}
                     </td>
-                    <td style={{ fontSize: "0.78rem" }}>{row.source || "—"}</td>
-                    <td style={{ fontSize: "0.78rem" }}>{row.account || "—"}</td>
-                    <td style={{ maxWidth: 120, fontSize: "0.72rem", wordBreak: "break-all" }} title={row.referer || ""}>
-                      {row.referer_host || "—"}
-                    </td>
+                    <td style={{ fontSize: "0.75rem", maxWidth: 100 }} title={row.source}>{row.source || "—"}</td>
+                    <td style={{ fontSize: "0.72rem" }} title={row.referer || ""}>{row.referer_host || "—"}</td>
                     <td style={{ fontSize: "0.72rem", whiteSpace: "nowrap" }}>{row.ip || "—"}</td>
                     <td style={{ fontSize: "0.78rem" }}>{row.duration_ms ?? "—"}</td>
-                    <td style={{ maxWidth: 160, fontSize: "0.72rem", color: "#b91c1c", wordBreak: "break-word" }} title={row.error || ""}>
-                      {row.error ? (row.error.length > 60 ? `${row.error.slice(0, 60)}…` : row.error) : "—"}
-                    </td>
                   </tr>
                 ))}
               </tbody>
             </table>
+          </div>
+        )}
+
+        {pagination && pagination.total_pages > 1 && (
+          <div style={{ display: "flex", justifyContent: "center", gap: 8, padding: "16px 20px 20px" }}>
+            <button
+              type="button"
+              className={s.btnOutline}
+              disabled={page <= 1 || loading}
+              onClick={() => setPage((p) => Math.max(1, p - 1))}
+            >
+              ← Prev
+            </button>
+            <span style={{ alignSelf: "center", fontSize: "0.82rem", color: "#64748b", minWidth: 100, textAlign: "center" }}>
+              {pagination.page} / {pagination.total_pages}
+            </span>
+            <button
+              type="button"
+              className={s.btnOutline}
+              disabled={page >= pagination.total_pages || loading}
+              onClick={() => setPage((p) => p + 1)}
+            >
+              Next →
+            </button>
           </div>
         )}
       </div>
@@ -1413,6 +1462,8 @@ export default function AdminPortal() {
   const [sources,     setSources]     = useState([]);
   const [requests,    setRequests]    = useState([]);
   const [reqStats,    setReqStats]    = useState(null);
+  const [reqPagination, setReqPagination] = useState(null);
+  const [reqPage,     setReqPage]     = useState(1);
   const [altStatus,   setAltStatus]   = useState(null);
   const [loadingAcc,  setLoadingAcc]  = useState(true);
   const [loadingPx,   setLoadingPx]   = useState(true);
@@ -1472,15 +1523,17 @@ export default function AdminPortal() {
     if (!getToken()) return;
     setLoadingReq(true);
     try {
-      const res = await adminFetch("/admin/requests?limit=300");
+      const q = new URLSearchParams({ page: String(reqPage), per_page: "20", status: reqFilter });
+      const res = await adminFetch(`/admin/requests?${q}`);
       const d   = await res.json();
       if (res.ok) {
-        setRequests(d.requests || []);
+        setRequests(d.sessions || []);
         setReqStats(d.stats || null);
+        setReqPagination(d.pagination || null);
       }
     } catch { /* ignore */ }
     finally   { setLoadingReq(false); }
-  }, []);
+  }, [reqPage, reqFilter]);
 
   const clearRequests = useCallback(async () => {
     if (!confirm("Clear all request logs?")) return;
@@ -1490,6 +1543,8 @@ export default function AdminPortal() {
       if (res.ok) {
         setRequests([]);
         setReqStats(null);
+        setReqPagination(null);
+        setReqPage(1);
         loadRequests();
       }
     } catch { /* ignore */ }
@@ -1506,14 +1561,18 @@ export default function AdminPortal() {
 
   useEffect(() => { loadAccounts(); }, [loadAccounts]);
   useEffect(() => { if (authed) loadProxies(); }, [authed, loadProxies]);
-  useEffect(() => { if (authed) { loadSources(); loadAltStatus(); loadRequests(); } }, [authed, loadSources, loadAltStatus, loadRequests]);
+  useEffect(() => { if (authed) { loadSources(); loadAltStatus(); } }, [authed, loadSources, loadAltStatus]);
+  useEffect(() => { if (authed) loadRequests(); }, [authed, loadRequests]);
   useEffect(() => {
     if (!authed || tab !== "requests") return;
     const id = setInterval(loadRequests, 30_000);
     return () => clearInterval(id);
   }, [authed, tab, loadRequests]);
 
-  const logout = () => { clearToken(); setAuthed(false); setAccounts([]); setProxies([]); setSources([]); setRequests([]); setReqStats(null); setAltStatus(null); };
+  const logout = () => {
+    clearToken(); setAuthed(false); setAccounts([]); setProxies([]); setSources([]);
+    setRequests([]); setReqStats(null); setReqPagination(null); setReqPage(1); setAltStatus(null);
+  };
 
   if (!authed) return <LoginPage onSuccess={loadAccounts} />;
 
@@ -1521,7 +1580,7 @@ export default function AdminPortal() {
     { key: "accounts", label: "Accounts", icon: <IconAccounts />, count: accounts.length },
     { key: "proxies",  label: "Proxies",  icon: <IconProxy />,   count: proxies.length  },
     { key: "sources",  label: "Sources",  icon: <IconSources />, count: sources.length  },
-    { key: "requests", label: "Tracker",  icon: <IconTracker />, count: requests.length },
+    { key: "requests", label: "Tracker",  icon: <IconTracker />, count: reqStats?.sessions_total || 0 },
   ];
 
   return (
@@ -1617,14 +1676,17 @@ export default function AdminPortal() {
           )}
           {tab === "requests" && (
             <RequestsTab
-              requests={requests}
+              sessions={requests}
               stats={reqStats}
+              pagination={reqPagination}
               loading={loadingReq}
               onRefresh={loadRequests}
               onClear={clearRequests}
               clearing={clearingReq}
               filter={reqFilter}
               setFilter={setReqFilter}
+              page={reqPage}
+              setPage={setReqPage}
             />
           )}
         </div>
