@@ -30,8 +30,8 @@ export const dlUrl = (url, filename) =>
     ? `${PROXY_BASE}?url=${encodeURIComponent(url)}&download=1&filename=${encodeURIComponent(filename)}`
     : "";
 
-const fetchProfileData = (username, type) =>
-  fetch(`${BACKEND_BASE}/fetch?target=${encodeURIComponent(username)}&type=${type}`);
+const fetchProfileData = (username, type, { quick = false } = {}) =>
+  fetch(`${BACKEND_BASE}/fetch?target=${encodeURIComponent(username)}&type=${type}${quick ? "&quick=1" : ""}`);
 
 /** Never show admin/session/scraper internals to visitors. */
 export function toUserFacingError(msg, context = "profile") {
@@ -293,22 +293,36 @@ export function Lightbox({ items, startIndex, onClose }) {
 
 // ── ProfileCard ───────────────────────────────────────────────────────────────
 
-export function ProfileCard({ data }) {
+export function ProfileCard({ data, enriching = false }) {
   const fullPic = profilePicUrl(data, true);
   const picFilename = `${data.username || "instagram"}-profile.jpg`;
+  const hasAvatar = Boolean(data.profile_pic_url);
 
   return (
     <div className="card border-0 shadow-sm mb-4">
       <div className="card-body p-4">
         <div className="d-flex align-items-start gap-4 flex-wrap">
           <div className="position-relative flex-shrink-0" style={{ width: 88, height: 88 }}>
-            <img
-              src={proxy(data.profile_pic_url)}
-              alt={data.username}
-              className="rounded-circle"
-              width={88} height={88}
-              style={{ objectFit: "cover", border: "3px solid #e1306c", display: "block" }}
-            />
+            {hasAvatar ? (
+              <img
+                src={proxy(data.profile_pic_url)}
+                alt={data.username}
+                className="rounded-circle"
+                width={88} height={88}
+                style={{ objectFit: "cover", border: "3px solid #e1306c", display: "block" }}
+              />
+            ) : (
+              <div
+                className="rounded-circle d-flex align-items-center justify-content-center"
+                style={{
+                  width: 88, height: 88,
+                  border: "3px solid #e1306c",
+                  background: "linear-gradient(135deg, #f5f5f5 0%, #e8e8e8 100%)",
+                }}
+              >
+                <i className="fas fa-user fa-2x text-secondary opacity-50" />
+              </div>
+            )}
             {fullPic && (
               <div
                 className="position-absolute"
@@ -322,6 +336,11 @@ export function ProfileCard({ data }) {
           <div className="flex-grow-1">
             <div className="d-flex align-items-center flex-wrap gap-2 mb-1">
               <h5 className="mb-0 fw-bold">{data.full_name || data.username}</h5>
+              {data.anonymous_view && (
+                <span className="text-muted" style={{ fontSize: "0.92rem", fontWeight: 400 }}>
+                  (Anonymous profile view)
+                </span>
+              )}
               {data.is_verified && (
                 <span className="badge rounded-pill" style={{ background: "#0095f6" }}>✓ Verified</span>
               )}
@@ -330,6 +349,11 @@ export function ProfileCard({ data }) {
               )}
             </div>
             <p className="text-muted mb-2 small">@{data.username}</p>
+            {data.anonymous_view && !enriching && (
+              <p className="mb-2 small text-muted" style={{ fontSize: "13px" }}>
+                Public profile data is not available from our sources right now. Stories and posts may still load below.
+              </p>
+            )}
             {data.biography && (
               <p className="mb-2" style={{ fontSize: "14px", whiteSpace: "pre-wrap" }}>{data.biography}</p>
             )}
@@ -351,6 +375,12 @@ export function ProfileCard({ data }) {
                 </div>
               ))}
             </div>
+            {enriching && (
+              <p className="text-muted mb-0 mt-2 small d-flex align-items-center gap-2">
+                <span className="spinner-border spinner-border-sm" style={{ width: "0.85rem", height: "0.85rem" }} />
+                Loading more details…
+              </p>
+            )}
           </div>
           <a href={`https://www.instagram.com/${data.username}/`}
             target="_blank" rel="noopener noreferrer"
@@ -615,8 +645,32 @@ function isGhostProfile(data) {
   return !hasStats && !hasPosts && !goodPic;
 }
 
+function isNotFoundError(data) {
+  const m = String(data?.error || "").toLowerCase();
+  return m.includes("does not exist") || m.includes("not found") || m.includes("not_found");
+}
+
+function buildAnonymousProfile(username) {
+  return {
+    username,
+    full_name: username,
+    biography: "",
+    followers: 0,
+    following: 0,
+    posts_count: 0,
+    profile_pic_url: "",
+    profile_pic_full_url: "",
+    is_private: false,
+    is_verified: false,
+    external_url: "",
+    posts: [],
+    anonymous_view: true,
+  };
+}
+
 export function useViewerState() {
   const [searchLoading, setSearchLoading] = useState(false);
+  const [profileEnriching, setProfileEnriching] = useState(false);
   const [error,         setError]         = useState(null);
   const [profile,       setProfile]       = useState(null);
   const [activeTab,     setActiveTab]     = useState("posts");
@@ -630,6 +684,54 @@ export function useViewerState() {
   const setTab = (key, update) =>
     setTabData((prev) => ({ ...prev, [key]: { ...prev[key], ...update } }));
 
+  const applyAnonymousProfile = (u, id) => {
+    applyProfileAndTabs(buildAnonymousProfile(u), u, id);
+  };
+
+  const applyProfileAndTabs = (data, u, id) => {
+    setProfile(data);
+    if (data.is_private) {
+      setActiveTab("posts");
+      setTabData({
+        stories:    { status: "private", data: PRIVATE_MSG.stories    },
+        posts:      data.posts?.length
+                      ? { status: "done",    data: data.posts }
+                      : { status: "private", data: PRIVATE_MSG.posts  },
+        reels:      { status: "private", data: PRIVATE_MSG.reels      },
+        highlights: { status: "private", data: PRIVATE_MSG.highlights },
+      });
+    } else {
+      loadStoriesThenFallback(u, id);
+    }
+  };
+
+  const enrichProfileFull = async (u, id) => {
+    setProfileEnriching(true);
+    try {
+      const res  = await fetchProfileData(u, "profile");
+      const data = await res.json();
+      if (searchId.current !== id) return;
+      if (!res.ok || data.error || isGhostProfile(data)) return;
+      setProfile((prev) => {
+        const merged = { ...(prev || {}), ...data };
+        delete merged.anonymous_view;
+        return merged;
+      });
+      if (data.posts?.length) {
+        setTabData((prev) => {
+          if (prev.posts.status === "done" && !(prev.posts.data || []).length) {
+            return { ...prev, posts: { status: "done", data: data.posts } };
+          }
+          return prev;
+        });
+      }
+    } catch {
+      /* preview already shown — ignore background enrich failures */
+    } finally {
+      if (searchId.current === id) setProfileEnriching(false);
+    }
+  };
+
   const search = async (rawUsername) => {
     const u = rawUsername.trim().replace(/^@/, "");
     if (!u) return;
@@ -642,54 +744,74 @@ export function useViewerState() {
     currentUser.current = u;
 
     setSearchLoading(true);
+    setProfileEnriching(false);
     setError(null);
     setProfile(null);
     setActiveTab("stories");
     setTabData({ stories: LOAD, posts: IDLE, reels: IDLE, highlights: IDLE });
 
+    let previewShown = false;
+
     try {
+      // Phase 1 — fast preview (avatar + stats, usually under 20s)
+      try {
+        const quickRes  = await fetchProfileData(u, "profile", { quick: true });
+        const quickData = await quickRes.json();
+        if (searchId.current !== id) return;
+
+        if (quickRes.ok && !quickData.error && !isGhostProfile(quickData)) {
+          previewShown = true;
+          applyProfileAndTabs(quickData, u, id);
+          setSearchLoading(false);
+          enrichProfileFull(u, id);
+          return;
+        }
+        if (!previewShown && isNotFoundError(quickData)) {
+          previewShown = true;
+          applyAnonymousProfile(u, id);
+          setSearchLoading(false);
+          enrichProfileFull(u, id);
+          return;
+        }
+      } catch {
+        /* fall through to full profile fetch */
+      }
+
+      // Phase 2 — full profile (may take 1–2 min on hard accounts)
       const res  = await fetchProfileData(u, "profile");
       const data = await res.json();
       if (searchId.current !== id) return;
 
       if (!res.ok || data.error) {
-        setError(toUserFacingError(data.error || "Failed to fetch profile.", "profile"));
-        setProfile(null);
-        setTabData({ stories: IDLE, posts: IDLE, reels: IDLE, highlights: IDLE });
+        if (!previewShown && isNotFoundError(data)) {
+          applyAnonymousProfile(u, id);
+          enrichProfileFull(u, id);
+          return;
+        }
+        if (!previewShown) {
+          setError(toUserFacingError(data.error || "Failed to fetch profile.", "profile"));
+          setProfile(null);
+          setTabData({ stories: IDLE, posts: IDLE, reels: IDLE, highlights: IDLE });
+        }
         return;
       }
 
       if (isGhostProfile(data)) {
-        setError("This user does not exist on Instagram.");
-        setProfile(null);
-        setTabData({ stories: IDLE, posts: IDLE, reels: IDLE, highlights: IDLE });
+        if (!previewShown) {
+          applyAnonymousProfile(u, id);
+          enrichProfileFull(u, id);
+        }
         return;
       }
 
-      setProfile(data);
-
-      if (data.is_private) {
-        // Private account — no stories available, jump straight to Posts
-        setActiveTab("posts");
-        setTabData({
-          stories:    { status: "private", data: PRIVATE_MSG.stories    },
-          posts:      data.posts?.length
-                        ? { status: "done",    data: data.posts }
-                        : { status: "private", data: PRIVATE_MSG.posts  },
-          reels:      { status: "private", data: PRIVATE_MSG.reels      },
-          highlights: { status: "private", data: PRIVATE_MSG.highlights },
-        });
-      } else {
-        // Public account → STORIES FIRST.
-        // Only the stories API is called now; posts are never fetched here.
-        // If the account has no stories, we then auto-open Posts and fetch them.
-        loadStoriesThenFallback(u, id);
-      }
+      applyProfileAndTabs(data, u, id);
 
     } catch {
       if (searchId.current !== id) return;
-      setError("Network error. Please try again.");
-      setTabData({ stories: IDLE, posts: IDLE, reels: IDLE, highlights: IDLE });
+      if (!previewShown) {
+        setError("Network error. Please try again.");
+        setTabData({ stories: IDLE, posts: IDLE, reels: IDLE, highlights: IDLE });
+      }
     } finally {
       if (searchId.current === id) setSearchLoading(false);
     }
@@ -797,7 +919,7 @@ export function useViewerState() {
   };
 
   return {
-    searchLoading, error, profile, activeTab, tabData,
+    searchLoading, profileEnriching, error, profile, activeTab, tabData,
     search, clickTab, retrySearch, renderTabContent,
   };
 }

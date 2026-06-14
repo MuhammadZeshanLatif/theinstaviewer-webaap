@@ -1311,13 +1311,6 @@ function countryLabel(row) {
   return row.country || "—";
 }
 
-function shortSource(source) {
-  if (!source) return "—";
-  const parts = String(source).split(",").map((s) => s.trim()).filter(Boolean);
-  if (parts.length <= 2) return source.length > 36 ? `${source.slice(0, 34)}…` : source;
-  return `${parts[0]}, ${parts[1]} +${parts.length - 2}`;
-}
-
 function RequestDetailsModal({ session, onClose }) {
   if (!session) return null;
   return (
@@ -1352,18 +1345,20 @@ function RequestDetailsModal({ session, onClose }) {
           <div style={{ display: "grid", gridTemplateColumns: "120px 1fr", gap: "8px 12px", fontSize: "0.82rem" }}>
             <span style={{ color: "#64748b", fontWeight: 600 }}>Status</span>
             <span>{session.success ? "Passed" : "Failed"}</span>
-            <span style={{ color: "#64748b", fontWeight: 600 }}>IP</span>
-            <span>{session.ip || "—"}</span>
-            <span style={{ color: "#64748b", fontWeight: 600 }}>Country</span>
-            <span>{countryLabel(session)}</span>
+            <span style={{ color: "#64748b", fontWeight: 600 }}>Source</span>
+            <span style={{ wordBreak: "break-all" }}>{session.source || "—"}</span>
             <span style={{ color: "#64748b", fontWeight: 600 }}>From</span>
             <span style={{ wordBreak: "break-all" }}>{session.referer_host || "—"}</span>
             <span style={{ color: "#64748b", fontWeight: 600 }}>Referer</span>
             <span style={{ wordBreak: "break-all" }}>{session.referer || "—"}</span>
+            <span style={{ color: "#64748b", fontWeight: 600 }}>ms</span>
+            <span>{session.duration_ms != null ? session.duration_ms : "—"}</span>
+            <span style={{ color: "#64748b", fontWeight: 600 }}>IP</span>
+            <span>{session.ip || "—"}</span>
+            <span style={{ color: "#64748b", fontWeight: 600 }}>Country</span>
+            <span>{countryLabel(session)}</span>
             <span style={{ color: "#64748b", fontWeight: 600 }}>Scrape via</span>
             <span style={{ wordBreak: "break-all" }}>{session.egress || "—"}</span>
-            <span style={{ color: "#64748b", fontWeight: 600 }}>Duration</span>
-            <span>{session.duration_ms != null ? `${session.duration_ms} ms` : "—"}</span>
             <span style={{ color: "#64748b", fontWeight: 600 }}>User-Agent</span>
             <span style={{ wordBreak: "break-all", fontSize: "0.75rem" }}>{session.user_agent || "—"}</span>
           </div>
@@ -1481,12 +1476,9 @@ function RequestsTab({
                   <th>Target</th>
                   <th>Data fetched</th>
                   <th>Status</th>
-                  <th>Source</th>
-                  <th>From</th>
                   <th>Country</th>
                   <th>IP</th>
                   <th>Scrape via</th>
-                  <th>ms</th>
                   <th>Details</th>
                 </tr>
               </thead>
@@ -1522,12 +1514,9 @@ function RequestsTab({
                         {row.success ? "Pass" : "Fail"}
                       </span>
                     </td>
-                    <td style={{ fontSize: "0.75rem", maxWidth: 120, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }} title={row.source}>{shortSource(row.source)}</td>
-                    <td style={{ fontSize: "0.72rem" }} title={row.referer || ""}>{row.referer_host || "—"}</td>
                     <td style={{ fontSize: "0.72rem", whiteSpace: "nowrap" }}>{countryLabel(row)}</td>
                     <td style={{ fontSize: "0.72rem", whiteSpace: "nowrap" }} title="Visitor IP">{row.ip || "—"}</td>
                     <td style={{ fontSize: "0.72rem", maxWidth: 90 }} title="Outbound IP used for scraping">{row.egress || "—"}</td>
-                    <td style={{ fontSize: "0.78rem" }}>{row.duration_ms ?? "—"}</td>
                     <td>
                       <button
                         type="button"

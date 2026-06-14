@@ -10,7 +10,7 @@ export default function HomeViewerSection() {
   const sectionRef  = useRef(null);
   const autoScrollRef = useRef(null);   // holds the cancel fn of an active auto-scroll
   const {
-    searchLoading, error, profile, activeTab, tabData,
+    searchLoading, profileEnriching, error, profile, activeTab, tabData,
     search, clickTab, retrySearch, renderTabContent,
   } = useViewerState();
 
@@ -124,7 +124,7 @@ export default function HomeViewerSection() {
               <div className="col-lg-10 col-xl-9">
 
                 {/* Profile card */}
-                {profile ? <ProfileCard data={profile} /> : <ProfileSkeleton />}
+                {profile ? <ProfileCard data={profile} enriching={profileEnriching} /> : <ProfileSkeleton />}
 
                 {/* Tabs */}
                 {showResults && (

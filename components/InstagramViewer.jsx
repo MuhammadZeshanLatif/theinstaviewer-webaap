@@ -10,17 +10,17 @@ import {
 
 export default function InstagramViewer() {
   const {
-    searchLoading, error, profile, activeTab, tabData,
+    searchLoading, profileEnriching, error, profile, activeTab, tabData,
     search, clickTab, retrySearch, renderTabContent,
   } = useViewerState();
 
   const resultsRef = useRef(null);
 
   useEffect(() => {
-    if (searchLoading && resultsRef.current) {
+    if ((searchLoading || profile) && resultsRef.current) {
       resultsRef.current.scrollIntoView({ behavior: "smooth", block: "start" });
     }
-  }, [searchLoading]);
+  }, [searchLoading, profile]);
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -93,7 +93,7 @@ export default function InstagramViewer() {
       {(profile || searchLoading) && !error && (
         <div className="row justify-content-center">
           <div className="col-lg-10 col-xl-9">
-            {profile ? <ProfileCard data={profile} /> : <ProfileSkeleton />}
+            {profile ? <ProfileCard data={profile} enriching={profileEnriching} /> : <ProfileSkeleton />}
             {(profile || searchLoading) && (
               <ViewerTabs
                 tabData={tabData}
