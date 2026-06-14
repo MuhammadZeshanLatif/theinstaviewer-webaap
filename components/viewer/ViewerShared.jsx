@@ -33,6 +33,42 @@ export const dlUrl = (url, filename) =>
 const fetchProfileData = (username, type) =>
   fetch(`${BACKEND_BASE}/fetch?target=${encodeURIComponent(username)}&type=${type}`);
 
+/** Never show admin/session/scraper internals to visitors. */
+export function toUserFacingError(msg, context = "profile") {
+  if (!msg) return "Something went wrong. Please try again.";
+  const m = String(msg).toLowerCase();
+  if (
+    m.includes("admin must")
+    || m.includes("session id")
+    || m.includes("scraper accounts")
+    || m.includes("instagram sessions")
+    || m.includes("fresh session")
+    || m.includes("contabo")
+    || m.includes("blocking requests")
+  ) {
+    const tabMsgs = {
+      posts: "Posts could not be loaded right now. Please try again in a few minutes.",
+      stories: "Stories could not be loaded right now. Please try again in a few minutes.",
+      reels: "Reels could not be loaded right now. Please try again in a few minutes.",
+      highlights: "Highlights could not be loaded right now. Please try again in a few minutes.",
+      profile: "Unable to load this profile right now. Please try again in a few minutes.",
+    };
+    return tabMsgs[context] || "Unable to load data right now. Please try again.";
+  }
+  if (m.includes("no posts")) return "This account has no posts.";
+  if (m.includes("does not exist") || m.includes("not found")) {
+    return "This user does not exist on Instagram.";
+  }
+  if (m.includes("private")) return "This account is private.";
+  if (m.includes("network error") || m.includes("timed out") || m.includes("timeout")) {
+    return "Network error. Please try again.";
+  }
+  if (m.includes("admin") || m.length > 160) {
+    return "Something went wrong. Please try again.";
+  }
+  return msg;
+}
+
 export const mediaUrl = (item, full = false) => {
   if (!item) return "";
   if (item.is_video) return item.video_url || item.url || "";
@@ -617,7 +653,7 @@ export function useViewerState() {
       if (searchId.current !== id) return;
 
       if (!res.ok || data.error) {
-        setError(data.error || "Failed to fetch profile.");
+        setError(toUserFacingError(data.error || "Failed to fetch profile.", "profile"));
         setProfile(null);
         setTabData({ stories: IDLE, posts: IDLE, reels: IDLE, highlights: IDLE });
         return;
@@ -698,7 +734,7 @@ export function useViewerState() {
       const res  = await fetchProfileData(u, tab);
       const data = await res.json();
       if (searchId.current !== id) return;
-      if (data.error) setTab(tab, { status: "error", data: data.error });
+      if (data.error) setTab(tab, { status: "error", data: toUserFacingError(data.error, tab) });
       else            setTab(tab, { status: "done",  data: data[tab] || data.posts || [] });
     } catch {
       if (searchId.current !== id) return;

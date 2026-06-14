@@ -1311,10 +1311,107 @@ function countryLabel(row) {
   return row.country || "—";
 }
 
+function shortSource(source) {
+  if (!source) return "—";
+  const parts = String(source).split(",").map((s) => s.trim()).filter(Boolean);
+  if (parts.length <= 2) return source.length > 36 ? `${source.slice(0, 34)}…` : source;
+  return `${parts[0]}, ${parts[1]} +${parts.length - 2}`;
+}
+
+function RequestDetailsModal({ session, onClose }) {
+  if (!session) return null;
+  return (
+    <div
+      role="dialog"
+      aria-modal="true"
+      onClick={onClose}
+      style={{
+        position: "fixed", inset: 0, zIndex: 9999,
+        background: "rgba(15,23,42,0.55)", display: "flex",
+        alignItems: "center", justifyContent: "center", padding: 20,
+      }}
+    >
+      <div
+        onClick={(e) => e.stopPropagation()}
+        style={{
+          background: "#fff", borderRadius: 14, width: "min(640px, 100%)",
+          maxHeight: "85vh", overflow: "auto", boxShadow: "0 20px 50px rgba(0,0,0,0.2)",
+        }}
+      >
+        <div style={{ padding: "18px 20px", borderBottom: "1px solid #e2e8f0", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+          <div>
+            <div style={{ fontWeight: 800, fontSize: "1.05rem" }}>Request details</div>
+            <div style={{ fontSize: "0.8rem", color: "#64748b", marginTop: 2 }}>
+              @{session.target} · {formatTs(session.ts)}
+            </div>
+          </div>
+          <button type="button" className={s.btnOutline} onClick={onClose} style={{ padding: "6px 12px" }}>Close</button>
+        </div>
+
+        <div style={{ padding: "16px 20px", display: "flex", flexDirection: "column", gap: 14 }}>
+          <div style={{ display: "grid", gridTemplateColumns: "120px 1fr", gap: "8px 12px", fontSize: "0.82rem" }}>
+            <span style={{ color: "#64748b", fontWeight: 600 }}>Status</span>
+            <span>{session.success ? "Passed" : "Failed"}</span>
+            <span style={{ color: "#64748b", fontWeight: 600 }}>IP</span>
+            <span>{session.ip || "—"}</span>
+            <span style={{ color: "#64748b", fontWeight: 600 }}>Country</span>
+            <span>{countryLabel(session)}</span>
+            <span style={{ color: "#64748b", fontWeight: 600 }}>From</span>
+            <span style={{ wordBreak: "break-all" }}>{session.referer_host || "—"}</span>
+            <span style={{ color: "#64748b", fontWeight: 600 }}>Referer</span>
+            <span style={{ wordBreak: "break-all" }}>{session.referer || "—"}</span>
+            <span style={{ color: "#64748b", fontWeight: 600 }}>Scrape via</span>
+            <span style={{ wordBreak: "break-all" }}>{session.egress || "—"}</span>
+            <span style={{ color: "#64748b", fontWeight: 600 }}>Duration</span>
+            <span>{session.duration_ms != null ? `${session.duration_ms} ms` : "—"}</span>
+            <span style={{ color: "#64748b", fontWeight: 600 }}>User-Agent</span>
+            <span style={{ wordBreak: "break-all", fontSize: "0.75rem" }}>{session.user_agent || "—"}</span>
+          </div>
+
+          {session.error ? (
+            <div style={{ background: "#fef2f2", border: "1px solid #fecaca", borderRadius: 10, padding: "12px 14px" }}>
+              <div style={{ fontSize: "0.72rem", fontWeight: 700, color: "#b91c1c", textTransform: "uppercase", marginBottom: 6 }}>Combined error</div>
+              <div style={{ fontSize: "0.82rem", color: "#7f1d1d", whiteSpace: "pre-wrap", wordBreak: "break-word" }}>{session.error}</div>
+            </div>
+          ) : null}
+
+          <div>
+            <div style={{ fontSize: "0.72rem", fontWeight: 700, color: "#475569", textTransform: "uppercase", marginBottom: 8 }}>Per-request breakdown</div>
+            <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+              {(session.chips || []).map((chip, i) => (
+                <div key={`${chip.type}-${i}`} style={{ border: "1px solid #e2e8f0", borderRadius: 10, padding: "10px 12px", background: chip.success ? "#f8fafc" : "#fff5f5" }}>
+                  <div style={{ display: "flex", justifyContent: "space-between", gap: 8, flexWrap: "wrap" }}>
+                    <span style={{ fontWeight: 700, fontSize: "0.85rem" }}>{chipLabel(chip)}</span>
+                    <span className={`${s.badge} ${chip.success ? s.badgeGreen : s.badgeRed}`}>{chip.success ? "OK" : "Fail"}</span>
+                  </div>
+                  <div style={{ marginTop: 8, fontSize: "0.78rem", color: "#475569", display: "grid", gridTemplateColumns: "90px 1fr", gap: "4px 10px" }}>
+                    <span>Source</span><span style={{ wordBreak: "break-all" }}>{chip.source || "—"}</span>
+                    <span>Account</span><span>{chip.account || "—"}</span>
+                    <span>Egress</span><span style={{ wordBreak: "break-all" }}>{chip.egress || "—"}</span>
+                    <span>HTTP</span><span>{chip.status_code ?? "—"}</span>
+                    <span>ms</span><span>{chip.duration_ms ?? "—"}</span>
+                    {chip.cached ? <><span>Cache</span><span>yes</span></> : null}
+                  </div>
+                  {chip.error ? (
+                    <div style={{ marginTop: 8, padding: "8px 10px", background: "#fee2e2", borderRadius: 8, fontSize: "0.78rem", color: "#991b1b", whiteSpace: "pre-wrap", wordBreak: "break-word" }}>
+                      {chip.error}
+                    </div>
+                  ) : null}
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function RequestsTab({
   sessions, stats, pagination, loading, onRefresh, onClear, clearing,
   filter, setFilter, page, setPage,
 }) {
+  const [detailRow, setDetailRow] = useState(null);
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
       <div className={s.card}>
@@ -1390,6 +1487,7 @@ function RequestsTab({
                   <th>IP</th>
                   <th>Scrape via</th>
                   <th>ms</th>
+                  <th>Details</th>
                 </tr>
               </thead>
               <tbody>
@@ -1424,12 +1522,22 @@ function RequestsTab({
                         {row.success ? "Pass" : "Fail"}
                       </span>
                     </td>
-                    <td style={{ fontSize: "0.75rem", maxWidth: 100 }} title={row.source}>{row.source || "—"}</td>
+                    <td style={{ fontSize: "0.75rem", maxWidth: 120, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }} title={row.source}>{shortSource(row.source)}</td>
                     <td style={{ fontSize: "0.72rem" }} title={row.referer || ""}>{row.referer_host || "—"}</td>
                     <td style={{ fontSize: "0.72rem", whiteSpace: "nowrap" }}>{countryLabel(row)}</td>
                     <td style={{ fontSize: "0.72rem", whiteSpace: "nowrap" }} title="Visitor IP">{row.ip || "—"}</td>
                     <td style={{ fontSize: "0.72rem", maxWidth: 90 }} title="Outbound IP used for scraping">{row.egress || "—"}</td>
                     <td style={{ fontSize: "0.78rem" }}>{row.duration_ms ?? "—"}</td>
+                    <td>
+                      <button
+                        type="button"
+                        className={s.btnOutline}
+                        style={{ padding: "4px 10px", fontSize: "0.72rem" }}
+                        onClick={() => setDetailRow(row)}
+                      >
+                        Details
+                      </button>
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -1461,6 +1569,7 @@ function RequestsTab({
           </div>
         )}
       </div>
+      <RequestDetailsModal session={detailRow} onClose={() => setDetailRow(null)} />
     </div>
   );
 }
