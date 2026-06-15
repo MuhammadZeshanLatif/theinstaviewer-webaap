@@ -34,6 +34,9 @@ export default function sitemap() {
 
   for (const locale of locales) {
     for (const page of STATIC_PAGES) {
+      // English home is already listed as / — skip duplicate /en/.
+      if (locale === "en" && !page.path) continue;
+
       const path = page.path ? localePath(locale, page.path) : localePath(locale);
       urls.push({
         url: siteUrl(path),

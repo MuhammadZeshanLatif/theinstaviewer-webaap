@@ -2,7 +2,7 @@ import PageHtml from "@/components/PageHtml";
 import { getBlogIndexContent } from "@/lib/blogContent";
 import { toNextMetadata, getBlogIndexMetadata } from "@/lib/blogMetadata";
 import { localeBlogLocales, resolveLocale } from "@/lib/i18n/config";
-import { pageCanonicalUrl, homeHreflangLanguages } from "@/lib/seo";
+import { pageCanonicalUrl, pageHreflangLanguages } from "@/lib/seo";
 
 export async function generateStaticParams() {
   return localeBlogLocales.map((locale) => ({ locale }));
@@ -22,7 +22,7 @@ export async function generateMetadata({ params }) {
     }),
     alternates: {
       canonical: pageCanonicalUrl(locale, "blogs"),
-      languages: homeHreflangLanguages(),
+      languages: pageHreflangLanguages("blogs"),
     },
   };
 }

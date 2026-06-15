@@ -22,7 +22,7 @@ export default function robots() {
       {
         userAgent: "*",
         allow: ["/", ...LOCALE_PREFIXES, "/blog/", "/sitemap.xml"],
-        disallow: ["/api/", "/_next/", "/assets/"],
+        disallow: ["/api/", "/_next/", "/assets/", "/admin/"],
       },
     ],
     sitemap: `${BASE}/sitemap.xml`,

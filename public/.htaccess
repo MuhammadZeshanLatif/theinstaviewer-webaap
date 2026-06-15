@@ -19,6 +19,13 @@ DirectoryIndex index.html
 RewriteRule ^pt/?$ /pt-BR/ [R=301,L]
 RewriteRule ^pt/(.*)$ /pt-BR/$1 [R=301,L]
 
+# ---- English home duplicate: /en/ → / ----
+RewriteRule ^en/?$ / [R=301,L]
+
+# ---- Legacy root marketing pages → canonical /en/ routes ----
+RewriteRule ^about/?$ /en/about/ [R=301,L]
+RewriteRule ^contact/?$ /en/contact/ [R=301,L]
+
 # ---- Trailing slash for locale home + subfolders (not .html files) ----
 RewriteCond %{REQUEST_URI} !\.html$
 RewriteCond %{REQUEST_URI} ^/(en|es|fr|de|it|ar|tr|vi|pt-BR|ko)$
@@ -72,6 +79,6 @@ RewriteRule ^ - [L]
 # Already locale-prefixed
 RewriteRule ^(en|es|fr|de|it|ar|tr|vi|pt-BR|ko)(/|$) - [L]
 
-# Everything else → prefix with the default locale
-RewriteRule ^(.*)$ /en/$1/ [R=302,L]
+# Everything else → prefix with the default locale (permanent redirect for SEO)
+RewriteRule ^(.*)$ /en/$1/ [R=301,L]
 
