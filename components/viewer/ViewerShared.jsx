@@ -519,11 +519,23 @@ export function MediaGrid({ items, onLoadMore, loadingMore = false, hasMore = fa
         </p>
       )}
       {hasMore && onLoadMore && (
-        <div className="text-center mt-4 mb-2">
+        <div className="text-center mt-4 mb-2" style={{ position: "relative", zIndex: 5 }}>
           <button
             type="button"
-            className="btn btn-outline-primary px-4"
-            style={{ borderColor: "#e1306c", color: "#e1306c" }}
+            className="btn px-4"
+            style={{
+              border: "2px solid #e1306c",
+              color: "#e1306c",
+              backgroundColor: "transparent",
+            }}
+            onMouseEnter={(e) => {
+              e.currentTarget.style.backgroundColor = "#e1306c";
+              e.currentTarget.style.color = "#fff";
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.backgroundColor = "transparent";
+              e.currentTarget.style.color = "#e1306c";
+            }}
             onClick={onLoadMore}
             disabled={loadingMore}
           >
@@ -676,11 +688,23 @@ export function StoriesGrid({ items, cached = false, onLoadMore, loadingMore = f
         </p>
       )}
       {hasMore && onLoadMore && (
-        <div className="text-center mt-4 mb-2">
+        <div className="text-center mt-4 mb-2" style={{ position: "relative", zIndex: 5 }}>
           <button
             type="button"
-            className="btn btn-outline-primary px-4"
-            style={{ borderColor: "#e1306c", color: "#e1306c" }}
+            className="btn px-4"
+            style={{
+              border: "2px solid #e1306c",
+              color: "#e1306c",
+              backgroundColor: "transparent",
+            }}
+            onMouseEnter={(e) => {
+              e.currentTarget.style.backgroundColor = "#e1306c";
+              e.currentTarget.style.color = "#fff";
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.backgroundColor = "transparent";
+              e.currentTarget.style.color = "#e1306c";
+            }}
             onClick={onLoadMore}
             disabled={loadingMore}
           >
@@ -1057,14 +1081,19 @@ export function useViewerState() {
     pollCacheMeta(u, tab, (meta) => {
       if (searchId.current !== id) return;
       if (!meta.ready) return;
-      setTabData((prev) => ({
-        ...prev,
-        [tab]: {
-          ...prev[tab],
-          nextCursor: meta.next_cursor || prev[tab]?.nextCursor || null,
-          hasMore: !!meta.has_more,
-        },
-      }));
+      setTabData((prev) => {
+        const prevTab = prev[tab] || {};
+        const nextCursor = meta.next_cursor || prevTab.nextCursor || null;
+        const hasMore = !!(meta.has_more || nextCursor);
+        return {
+          ...prev,
+          [tab]: {
+            ...prevTab,
+            nextCursor,
+            hasMore,
+          },
+        };
+      });
     });
   };
 
