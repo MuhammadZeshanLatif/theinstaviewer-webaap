@@ -569,8 +569,9 @@ function StoryCard({ item, index, onView }) {
   const showLoader = !item.is_video ? !thumbReady : !mediaReady;
 
   return (
-    <div className="position-relative rounded-3 overflow-hidden"
-      style={{ aspectRatio: "9/16", background: "#111" }}>
+    <>
+      <div className="position-relative rounded-3 overflow-hidden"
+        style={{ aspectRatio: "9/16", background: "#111" }}>
       {thumb && (
         <img
           src={proxy(thumb)}
@@ -637,7 +638,7 @@ function StoryCard({ item, index, onView }) {
           <i className="fas fa-expand me-1" />View
         </button>
         <DownloadBtn
-          url={mediaUrl(item, true) || mediaUrl(item)}
+          url={item.download_url || mediaUrl(item, true) || mediaUrl(item)}
           filename={`story-${index + 1}.${item.is_video ? "mp4" : "jpg"}`}
           small
         />
@@ -650,7 +651,13 @@ function StoryCard({ item, index, onView }) {
           <i className="fas fa-video me-1" />Video
         </span>
       )}
-    </div>
+      </div>
+      {item.time_ago && (
+        <div className="d-flex justify-content-between align-items-center mt-1 px-1">
+          <small className="text-muted">{item.time_ago}</small>
+        </div>
+      )}
+    </>
   );
 }
 
@@ -1147,7 +1154,7 @@ export function useViewerState() {
       setTab(tab, { status: "loading", data: [] });
       const streamed = await streamTab(tab, u, id);
       if (searchId.current !== id) return;
-      if (streamed === null) {
+      if (!streamed) {
         await fetchTabClassic(tab, u, id);
       }
       return;
@@ -1164,7 +1171,7 @@ export function useViewerState() {
     if (searchId.current !== id) return;
     if (streamed === true) {
       hasStories = true;
-    } else if (streamed === null) {
+    } else {
       hasStories = await fetchTabClassic("stories", u, id);
     }
 
