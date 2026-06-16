@@ -76,11 +76,37 @@ async function pollCacheMeta(username, type, onUpdate, { maxAttempts = 12, inter
   }
 }
 
+function postMediaKey(item) {
+  if (!item) return "";
+  const sc = String(item.shortcode || "").trim();
+  if (sc && sc.length >= 8 && !/^\d+$/.test(sc)) return `sc:${sc}`;
+  for (const field of ["video_url", "full_url", "url", "thumbnail"]) {
+    const url = item[field] || "";
+    const m = url.match(/[?&]ig_cache_key=([^&]+)/i);
+    if (m) {
+      try {
+        const raw = decodeURIComponent(m[1]).split(".")[0];
+        const pad = raw + "=".repeat((4 - (raw.length % 4)) % 4);
+        const decoded = atob(pad);
+        if (/^\d{8,}$/.test(decoded)) return `id:${decoded}`;
+      } catch {
+        /* ignore */
+      }
+    }
+    const pathM = url.match(/\/(\d{10,})_/);
+    if (pathM) return `id:${pathM[1]}`;
+    const base = url.split("?")[0];
+    if (base && !base.includes("img.php")) return `u:${base}`;
+  }
+  if (sc && /^\d{8,}$/.test(sc)) return `id:${sc}`;
+  return `f:${sc || item.url || ""}`;
+}
+
 function mergePosts(existing, incoming) {
   const seen = new Set();
   const out = [];
   for (const item of [...(existing || []), ...(incoming || [])]) {
-    const key = item.shortcode || item.url;
+    const key = postMediaKey(item);
     if (!key || seen.has(key)) continue;
     seen.add(key);
     out.push(item);
@@ -88,11 +114,38 @@ function mergePosts(existing, incoming) {
   return out;
 }
 
+function storyMediaKey(item) {
+  if (!item) return "";
+  const id = String(item.id || "").trim();
+  if (id && !(id.startsWith("s") && /^\d+$/.test(id.slice(1))) && /^\d{8,}$/.test(id)) {
+    return `id:${id}`;
+  }
+  for (const field of ["video_url", "full_url", "url", "thumbnail"]) {
+    const url = item[field] || "";
+    const m = url.match(/[?&]ig_cache_key=([^&]+)/i);
+    if (m) {
+      try {
+        const raw = decodeURIComponent(m[1]).split(".")[0];
+        const pad = raw + "=".repeat((4 - (raw.length % 4)) % 4);
+        const decoded = atob(pad);
+        if (/^\d{8,}$/.test(decoded)) return `id:${decoded}`;
+      } catch {
+        /* ignore */
+      }
+    }
+    const pathM = url.match(/\/(\d{10,})_/);
+    if (pathM) return `id:${pathM[1]}`;
+    const base = url.split("?")[0];
+    if (base) return `u:${base}`;
+  }
+  return `f:${item.date || ""}-${item.url || ""}`;
+}
+
 function mergeStories(existing, incoming) {
   const seen = new Set();
   const out = [];
   for (const item of [...(existing || []), ...(incoming || [])]) {
-    const key = item.id || item.video_url || item.full_url || item.url || `${item.date}-${out.length}`;
+    const key = storyMediaKey(item);
     if (seen.has(key)) continue;
     seen.add(key);
     out.push(item);
@@ -141,6 +194,14 @@ export const mediaUrl = (item, full = false) => {
   if (item.is_video) return item.video_url || item.url || "";
   if (full) return item.full_url || item.url || "";
   return item.url || "";
+};
+
+export const postThumbUrl = (item) => {
+  if (!item) return "";
+  const thumb = item.url || item.thumbnail || "";
+  if (thumb && !thumb.includes(".mp4")) return thumb;
+  if (!item.is_video) return item.full_url || item.url || "";
+  return item.thumbnail || item.url || "";
 };
 
 export const storyThumbUrl = (item) => {
@@ -468,6 +529,110 @@ export function ProfileCard({ data, enriching = false }) {
   );
 }
 
+// ── PostCard ──────────────────────────────────────────────────────────────────
+
+function PostCard({ item, index, onView }) {
+  const [thumbReady, setThumbReady] = useState(false);
+  const [mediaReady, setMediaReady] = useState(false);
+  const thumb = postThumbUrl(item);
+  const showLoader = item.is_video ? !mediaReady : !thumbReady;
+
+  return (
+    <div className="position-relative" style={{ aspectRatio: "1/1" }}>
+      <button
+        type="button"
+        className="border-0 p-0 d-block w-100 h-100 position-relative"
+        style={{ borderRadius: "8px", overflow: "hidden", background: "#111", cursor: "pointer" }}
+        onClick={onView}
+      >
+        {thumb && (
+          <img
+            src={proxy(thumb)}
+            alt={item.caption?.slice(0, 60) || ""}
+            loading="lazy"
+            className="position-absolute top-0 start-0 w-100 h-100"
+            style={{ objectFit: "cover", zIndex: 1 }}
+            onLoad={() => setThumbReady(true)}
+            onError={() => setThumbReady(true)}
+          />
+        )}
+        {item.is_video && (
+          <video
+            src={proxy(item.video_url || mediaUrl(item))}
+            poster={thumb ? proxy(thumb) : undefined}
+            className="position-absolute top-0 start-0 w-100 h-100"
+            style={{
+              objectFit: "cover",
+              zIndex: 2,
+              opacity: mediaReady ? 1 : 0,
+              transition: "opacity 0.25s ease",
+            }}
+            muted
+            loop
+            playsInline
+            preload="metadata"
+            onLoadedData={() => setMediaReady(true)}
+            onCanPlay={() => setMediaReady(true)}
+            onError={() => setMediaReady(true)}
+            onMouseEnter={(e) => { if (mediaReady) e.target.play(); }}
+            onMouseLeave={(e) => { e.target.pause(); e.target.currentTime = 0; }}
+          />
+        )}
+        {!thumb && !item.is_video && item.url && (
+          <img
+            src={proxy(item.url)}
+            alt=""
+            loading="lazy"
+            className="position-absolute top-0 start-0 w-100 h-100"
+            style={{ objectFit: "cover", zIndex: 1 }}
+            onLoad={() => setThumbReady(true)}
+            onError={() => setThumbReady(true)}
+          />
+        )}
+        {showLoader && (
+          <div
+            className="position-absolute top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center"
+            style={{ zIndex: 3, background: thumb ? "rgba(0,0,0,0.35)" : "rgba(0,0,0,0.55)" }}
+          >
+            <span className="spinner-border text-light" role="status" aria-hidden="true" />
+          </div>
+        )}
+        {item.is_video && !showLoader && (
+          <span
+            className="position-absolute top-50 start-50 translate-middle"
+            style={{ color: "#fff", fontSize: "22px", textShadow: "0 1px 6px rgba(0,0,0,.9)", pointerEvents: "none", zIndex: 4 }}
+          >
+            ▶
+          </span>
+        )}
+        <div
+          className="position-absolute top-0 start-0 w-100 h-100 d-flex flex-column justify-content-end p-1"
+          style={{
+            background: "linear-gradient(transparent 55%,rgba(0,0,0,.65))",
+            opacity: 0,
+            transition: "opacity .2s",
+            borderRadius: "8px",
+            zIndex: 5,
+          }}
+          onMouseEnter={(e) => { e.currentTarget.style.opacity = "1"; }}
+          onMouseLeave={(e) => { e.currentTarget.style.opacity = "0"; }}
+        >
+          <div className="d-flex align-items-center justify-content-between">
+            <span className="text-white" style={{ fontSize: "11px" }}>
+              {item.likes > 0 && `❤ ${formatNumber(item.likes)}`}
+            </span>
+            <DownloadBtn
+              url={mediaUrl(item, true) || mediaUrl(item)}
+              filename={mediaFilename(item, index)}
+              small
+            />
+          </div>
+        </div>
+      </button>
+    </div>
+  );
+}
+
 // ── MediaGrid ─────────────────────────────────────────────────────────────────
 
 export function MediaGrid({ items, onLoadMore, loadingMore = false, hasMore = false, streaming = false }) {
@@ -479,36 +644,8 @@ export function MediaGrid({ items, onLoadMore, loadingMore = false, hasMore = fa
     <>
       <div className="row g-2">
         {items.map((item, i) => (
-          <div key={item.shortcode || i} className="col-4 col-sm-3">
-            <div className="position-relative" style={{ aspectRatio: "1/1" }}>
-              <button
-                className="border-0 p-0 d-block w-100 h-100"
-                style={{ borderRadius: "8px", overflow: "hidden", background: "#111", cursor: "pointer" }}
-                onClick={() => setLightbox(i)}
-              >
-                <img src={proxy(item.url)} alt={item.caption?.slice(0, 60) || ""} loading="lazy"
-                  style={{ width: "100%", height: "100%", objectFit: "cover" }} />
-                {item.is_video && (
-                  <span className="position-absolute top-50 start-50 translate-middle"
-                    style={{ color: "#fff", fontSize: "22px", textShadow: "0 1px 6px rgba(0,0,0,.9)", pointerEvents: "none" }}>
-                    ▶
-                  </span>
-                )}
-                <div
-                  className="position-absolute top-0 start-0 w-100 h-100 d-flex flex-column justify-content-end p-1"
-                  style={{ background: "linear-gradient(transparent 55%,rgba(0,0,0,.65))", opacity: 0, transition: "opacity .2s", borderRadius: "8px" }}
-                  onMouseEnter={(e) => (e.currentTarget.style.opacity = "1")}
-                  onMouseLeave={(e) => (e.currentTarget.style.opacity = "0")}
-                >
-                  <div className="d-flex align-items-center justify-content-between">
-                    <span className="text-white" style={{ fontSize: "11px" }}>
-                      {item.likes > 0 && `❤ ${formatNumber(item.likes)}`}
-                    </span>
-                    <DownloadBtn url={mediaUrl(item, true) || mediaUrl(item)} filename={mediaFilename(item, i)} small />
-                  </div>
-                </div>
-              </button>
-            </div>
+          <div key={postMediaKey(item) || item.shortcode || i} className="col-4 col-sm-3">
+            <PostCard item={item} index={i} onView={() => setLightbox(i)} />
           </div>
         ))}
       </div>
@@ -1058,14 +1195,15 @@ export function useViewerState() {
     }
   };
 
-  const applyStreamTab = (tab, data, streaming) => {
+  const applyStreamTab = (tab, data, streaming, { replace = false } = {}) => {
     const items = data[tab] || data.stories || data.posts || [];
     setTabData((prev) => {
       const prevTab = prev[tab] || {};
+      const base = replace ? [] : (prevTab.data || []);
       const merged = tab === "stories"
-        ? mergeStories(prevTab.data || [], items)
+        ? mergeStories(base, items)
         : tab === "posts"
-          ? mergePosts(prevTab.data || [], items)
+          ? mergePosts(base, items)
           : items;
       return {
         ...prev,
@@ -1075,8 +1213,8 @@ export function useViewerState() {
           data: merged,
           streaming: !!streaming,
           cached: !!data.cached,
-          nextCursor: data.next_cursor || null,
-          hasMore: !!data.has_more,
+          nextCursor: data.next_cursor ?? prevTab.nextCursor ?? null,
+          hasMore: data.has_more ?? !!data.next_cursor ?? !!prevTab.hasMore,
           loadingMore: false,
         },
       };
@@ -1104,6 +1242,40 @@ export function useViewerState() {
     });
   };
 
+  const loadAllRemainingPosts = async (u, id) => {
+    for (let guard = 0; guard < 40; guard++) {
+      if (searchId.current !== id) return;
+      let cursor = null;
+      let keep = [];
+      setTabData((prev) => {
+        cursor = prev.posts?.nextCursor;
+        keep = prev.posts?.data || [];
+        return prev;
+      });
+      if (!cursor) return;
+      try {
+        const res = await fetchProfileData(u, "posts", { cursor });
+        const data = await res.json().catch(() => ({}));
+        if (searchId.current !== id) return;
+        const incoming = data.posts || [];
+        if (!incoming.length) {
+          setTab("posts", { hasMore: false, nextCursor: null, loadingMore: false });
+          return;
+        }
+        setTab("posts", {
+          status: "done",
+          data: mergePosts(keep, incoming),
+          nextCursor: data.next_cursor || null,
+          hasMore: !!data.has_more,
+          loadingMore: false,
+        });
+        if (!data.has_more || !data.next_cursor) return;
+      } catch {
+        return;
+      }
+    }
+  };
+
   const streamTab = (tab, u, id) =>
     new Promise((resolve) => {
       let hasItems = false;
@@ -1114,8 +1286,9 @@ export function useViewerState() {
         },
         onDone: (data) => {
           if (searchId.current !== id) return;
-          if (applyStreamTab(tab, data, false)) hasItems = true;
+          if (applyStreamTab(tab, data, false, { replace: true })) hasItems = true;
           refreshPaginationMeta(tab, u, id);
+          if (tab === "posts") loadAllRemainingPosts(u, id);
           resolve(hasItems);
         },
         onError: () => resolve(null),
@@ -1141,6 +1314,7 @@ export function useViewerState() {
         loadingMore: false,
         streaming: false,
       });
+      if (tab === "posts" && data.has_more) loadAllRemainingPosts(u, id);
       return (data[tab] || data.posts || data.stories || []).length > 0;
     } catch {
       if (searchId.current !== id) return false;
