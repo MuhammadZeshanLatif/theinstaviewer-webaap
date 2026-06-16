@@ -30,8 +30,36 @@ export const dlUrl = (url, filename) =>
     ? `${PROXY_BASE}?url=${encodeURIComponent(url)}&download=1&filename=${encodeURIComponent(filename)}`
     : "";
 
-const fetchProfileData = (username, type, { quick = false } = {}) =>
-  fetch(`${BACKEND_BASE}/fetch?target=${encodeURIComponent(username)}&type=${type}${quick ? "&quick=1" : ""}`);
+const fetchProfileData = (username, type, { quick = false, cursor = null } = {}) => {
+  let url = `${BACKEND_BASE}/fetch?target=${encodeURIComponent(username)}&type=${type}`;
+  if (quick) url += "&quick=1";
+  if (cursor) url += `&cursor=${encodeURIComponent(cursor)}`;
+  return fetch(url);
+};
+
+function mergePosts(existing, incoming) {
+  const seen = new Set();
+  const out = [];
+  for (const item of [...(existing || []), ...(incoming || [])]) {
+    const key = item.shortcode || item.url;
+    if (!key || seen.has(key)) continue;
+    seen.add(key);
+    out.push(item);
+  }
+  return out;
+}
+
+function mergeStories(existing, incoming) {
+  const seen = new Set();
+  const out = [];
+  for (const item of [...(existing || []), ...(incoming || [])]) {
+    const key = item.video_url || item.full_url || item.url;
+    if (!key || seen.has(key)) continue;
+    seen.add(key);
+    out.push(item);
+  }
+  return out;
+}
 
 /** Never show admin/session/scraper internals to visitors. */
 export function toUserFacingError(msg, context = "profile") {
@@ -395,7 +423,7 @@ export function ProfileCard({ data, enriching = false }) {
 
 // ── MediaGrid ─────────────────────────────────────────────────────────────────
 
-export function MediaGrid({ items }) {
+export function MediaGrid({ items, onLoadMore, loadingMore = false, hasMore = false }) {
   const [lightbox, setLightbox] = useState(null);
 
   if (!items.length) return <p className="text-muted small py-3">No items found.</p>;
@@ -437,6 +465,29 @@ export function MediaGrid({ items }) {
           </div>
         ))}
       </div>
+      {hasMore && onLoadMore && (
+        <div className="text-center mt-4 mb-2">
+          <button
+            type="button"
+            className="btn btn-outline-primary px-4"
+            style={{ borderColor: "#e1306c", color: "#e1306c" }}
+            onClick={onLoadMore}
+            disabled={loadingMore}
+          >
+            {loadingMore ? (
+              <>
+                <span className="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true" />
+                Loading…
+              </>
+            ) : (
+              <>
+                <i className="fas fa-chevron-down me-2" />
+                See more
+              </>
+            )}
+          </button>
+        </div>
+      )}
       {lightbox !== null && (
         <Lightbox items={items} startIndex={lightbox} onClose={() => setLightbox(null)} />
       )}
@@ -446,7 +497,7 @@ export function MediaGrid({ items }) {
 
 // ── StoriesGrid ───────────────────────────────────────────────────────────────
 
-export function StoriesGrid({ items, cached = false }) {
+export function StoriesGrid({ items, cached = false, onLoadMore, loadingMore = false, hasMore = false }) {
   const [lightbox, setLightbox] = useState(null);
 
   if (!items.length) return (
@@ -466,7 +517,7 @@ export function StoriesGrid({ items, cached = false }) {
       )}
       <div className="row g-3">
         {items.map((item, i) => (
-          <div key={i} className="col-6 col-sm-4 col-md-3">
+          <div key={`${item.url || item.video_url || i}-${i}`} className="col-6 col-sm-4 col-md-3">
             <div className="position-relative rounded-3 overflow-hidden"
               style={{ aspectRatio: "9/16", background: "#111" }}>
               {item.is_video ? (
@@ -497,6 +548,29 @@ export function StoriesGrid({ items, cached = false }) {
           </div>
         ))}
       </div>
+      {hasMore && onLoadMore && (
+        <div className="text-center mt-4 mb-2">
+          <button
+            type="button"
+            className="btn btn-outline-primary px-4"
+            style={{ borderColor: "#e1306c", color: "#e1306c" }}
+            onClick={onLoadMore}
+            disabled={loadingMore}
+          >
+            {loadingMore ? (
+              <>
+                <span className="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true" />
+                Loading…
+              </>
+            ) : (
+              <>
+                <i className="fas fa-chevron-down me-2" />
+                See more
+              </>
+            )}
+          </button>
+        </div>
+      )}
       {lightbox !== null && (
         <Lightbox items={items} startIndex={lightbox} onClose={() => setLightbox(null)} />
       )}
@@ -720,7 +794,16 @@ export function useViewerState() {
       if (data.posts?.length) {
         setTabData((prev) => {
           if (prev.posts.status === "done" && !(prev.posts.data || []).length) {
-            return { ...prev, posts: { status: "done", data: data.posts } };
+            return {
+              ...prev,
+              posts: {
+                status: "done",
+                data: data.posts,
+                nextCursor: data.next_cursor || null,
+                hasMore: !!data.has_more,
+                loadingMore: false,
+              },
+            };
           }
           return prev;
         });
@@ -833,7 +916,14 @@ export function useViewerState() {
       const items = data.stories || [];
       if (!data.error && items.length > 0) {
         hasStories = true;
-        setTab("stories", { status: "done", data: items, cached: !!data.cached });
+        setTab("stories", {
+          status: "done",
+          data: items,
+          cached: !!data.cached,
+          nextCursor: data.next_cursor || null,
+          hasMore: !!data.has_more,
+          loadingMore: false,
+        });
       } else {
         setTab("stories", { status: "done", data: [] });
       }
@@ -856,11 +946,79 @@ export function useViewerState() {
       const res  = await fetchProfileData(u, tab);
       const data = await res.json();
       if (searchId.current !== id) return;
-      if (data.error) setTab(tab, { status: "error", data: toUserFacingError(data.error, tab) });
-      else            setTab(tab, { status: "done",  data: data[tab] || data.posts || [] });
+      if (data.error) {
+        setTab(tab, { status: "error", data: toUserFacingError(data.error, tab) });
+      } else {
+        setTab(tab, {
+          status: "done",
+          data: data[tab] || data.posts || data.stories || [],
+          nextCursor: data.next_cursor || null,
+          hasMore: !!data.has_more,
+          loadingMore: false,
+        });
+      }
     } catch {
       if (searchId.current !== id) return;
       setTab(tab, { status: "error", data: "Failed to load. Please try again." });
+    }
+  };
+
+  const loadMorePosts = async () => {
+    const postsTab = tabData.posts;
+    const cursor = postsTab?.nextCursor;
+    const u = currentUser.current;
+    const id = searchId.current;
+    if (!cursor || postsTab?.loadingMore || postsTab?.status !== "done") return;
+
+    setTab("posts", { loadingMore: true });
+    try {
+      const res = await fetchProfileData(u, "posts", { cursor });
+      const data = await res.json();
+      if (searchId.current !== id) return;
+      if (data.error && !(data.posts || []).length) {
+        setTab("posts", { loadingMore: false, hasMore: false, nextCursor: null });
+        return;
+      }
+      setTab("posts", {
+        status: "done",
+        data: mergePosts(postsTab.data, data.posts || []),
+        nextCursor: data.next_cursor || null,
+        hasMore: !!data.has_more,
+        loadingMore: false,
+      });
+    } catch {
+      if (searchId.current !== id) return;
+      setTab("posts", { loadingMore: false });
+    }
+  };
+
+  const loadMoreStories = async () => {
+    const storiesTab = tabData.stories;
+    const cursor = storiesTab?.nextCursor;
+    const u = currentUser.current;
+    const id = searchId.current;
+    if (!cursor || storiesTab?.loadingMore || storiesTab?.status !== "done") return;
+
+    setTab("stories", { loadingMore: true });
+    try {
+      const res = await fetchProfileData(u, "stories", { cursor });
+      const data = await res.json();
+      if (searchId.current !== id) return;
+      if (data.error && !(data.stories || []).length) {
+        setTab("stories", { loadingMore: false, hasMore: false, nextCursor: null });
+        return;
+      }
+      setTab("stories", {
+        status: "done",
+        data: mergeStories(storiesTab.data, data.stories || []),
+        nextCursor: data.next_cursor || null,
+        hasMore: !!data.has_more,
+        loadingMore: false,
+        cached: storiesTab.cached,
+      });
+    } catch {
+      if (searchId.current !== id) return;
+      setTab("stories", { loadingMore: false });
     }
   };
 
@@ -911,8 +1069,29 @@ export function useViewerState() {
       </div>
     );
 
-    if (tab === "stories")    return <StoriesGrid   items={data} cached={tabData.stories.cached} />;
-    if (tab === "posts")      return <MediaGrid     items={data} />;
+    if (tab === "stories") {
+      const storiesTab = tabData.stories;
+      return (
+        <StoriesGrid
+          items={data}
+          cached={storiesTab.cached}
+          hasMore={!!storiesTab.hasMore}
+          loadingMore={!!storiesTab.loadingMore}
+          onLoadMore={loadMoreStories}
+        />
+      );
+    }
+    if (tab === "posts") {
+      const postsTab = tabData.posts;
+      return (
+        <MediaGrid
+          items={data}
+          hasMore={!!postsTab.hasMore}
+          loadingMore={!!postsTab.loadingMore}
+          onLoadMore={loadMorePosts}
+        />
+      );
+    }
     if (tab === "reels")      return <MediaGrid     items={data} />;
     if (tab === "highlights") return <HighlightsGrid items={data} />;
     return null;
