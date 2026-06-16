@@ -1,8 +1,10 @@
+
 /* eslint-disable @next/next/no-img-element */
 "use client";
 
 /**
  * Shared viewer sub-components used by both InstagramViewer and HomeViewerSection.
+ * Media URLs prefer direct Instagram CDN when unwrapMediaUrl can resolve them.
  */
 
 import { useState, useRef } from "react";
