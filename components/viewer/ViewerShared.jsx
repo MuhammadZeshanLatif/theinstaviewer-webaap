@@ -37,6 +37,28 @@ const fetchProfileData = (username, type, { quick = false, cursor = null } = {})
   return fetch(url);
 };
 
+/** Progressive SSE — shows items as each free source responds. */
+function openStreamFetch(username, type, { onPartial, onDone, onError }) {
+  const url = `${BACKEND_BASE}/fetch/stream?target=${encodeURIComponent(username)}&type=${type}`;
+  const es = new EventSource(url);
+  let closed = false;
+  const close = () => {
+    if (!closed) {
+      closed = true;
+      try { es.close(); } catch { /* ignore */ }
+    }
+  };
+  es.onmessage = (e) => {
+    let data;
+    try { data = JSON.parse(e.data); } catch { return; }
+    if (data.event === "partial") onPartial?.(data);
+    if (data.event === "done") { onDone?.(data); close(); }
+    if (data.event === "error") { onError?.(data); close(); }
+  };
+  es.onerror = () => { onError?.({ event: "error" }); close(); };
+  return close;
+}
+
 function mergePosts(existing, incoming) {
   const seen = new Set();
   const out = [];
@@ -53,8 +75,8 @@ function mergeStories(existing, incoming) {
   const seen = new Set();
   const out = [];
   for (const item of [...(existing || []), ...(incoming || [])]) {
-    const key = item.video_url || item.full_url || item.url;
-    if (!key || seen.has(key)) continue;
+    const key = item.id || item.video_url || item.full_url || item.url || `${item.date}-${out.length}`;
+    if (seen.has(key)) continue;
     seen.add(key);
     out.push(item);
   }
@@ -423,7 +445,7 @@ export function ProfileCard({ data, enriching = false }) {
 
 // ── MediaGrid ─────────────────────────────────────────────────────────────────
 
-export function MediaGrid({ items, onLoadMore, loadingMore = false, hasMore = false }) {
+export function MediaGrid({ items, onLoadMore, loadingMore = false, hasMore = false, streaming = false }) {
   const [lightbox, setLightbox] = useState(null);
 
   if (!items.length) return <p className="text-muted small py-3">No items found.</p>;
@@ -465,6 +487,12 @@ export function MediaGrid({ items, onLoadMore, loadingMore = false, hasMore = fa
           </div>
         ))}
       </div>
+      {streaming && (
+        <p className="text-muted small text-center mt-2 mb-0">
+          <span className="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true" />
+          Loading from more sources…
+        </p>
+      )}
       {hasMore && onLoadMore && (
         <div className="text-center mt-4 mb-2">
           <button
@@ -497,7 +525,7 @@ export function MediaGrid({ items, onLoadMore, loadingMore = false, hasMore = fa
 
 // ── StoriesGrid ───────────────────────────────────────────────────────────────
 
-export function StoriesGrid({ items, cached = false, onLoadMore, loadingMore = false, hasMore = false }) {
+export function StoriesGrid({ items, cached = false, onLoadMore, loadingMore = false, hasMore = false, streaming = false }) {
   const [lightbox, setLightbox] = useState(null);
 
   if (!items.length) return (
@@ -517,7 +545,7 @@ export function StoriesGrid({ items, cached = false, onLoadMore, loadingMore = f
       )}
       <div className="row g-3">
         {items.map((item, i) => (
-          <div key={`${item.url || item.video_url || i}-${i}`} className="col-6 col-sm-4 col-md-3">
+          <div key={item.id || `${item.url || item.video_url || "story"}-${i}`} className="col-6 col-sm-4 col-md-3">
             <div className="position-relative rounded-3 overflow-hidden"
               style={{ aspectRatio: "9/16", background: "#111" }}>
               {item.is_video ? (
@@ -548,6 +576,12 @@ export function StoriesGrid({ items, cached = false, onLoadMore, loadingMore = f
           </div>
         ))}
       </div>
+      {streaming && (
+        <p className="text-muted small text-center mt-2 mb-0">
+          <span className="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true" />
+          Loading from more sources…
+        </p>
+      )}
       {hasMore && onLoadMore && (
         <div className="text-center mt-4 mb-2">
           <button
@@ -900,66 +934,93 @@ export function useViewerState() {
     }
   };
 
-  // STORIES FIRST: on every search we call only the stories API and show it.
-  // If the account has NO stories (empty, errored, or unavailable), we then
-  // auto-switch to the Posts tab and fetch posts. If stories DO exist, posts
-  // stay untouched and are only fetched when the user clicks the Posts tab.
-  const loadStoriesThenFallback = async (u, id) => {
-    setTab("stories", LOAD);
-
-    let hasStories = false;
-    try {
-      const res  = await fetchProfileData(u, "stories");
-      const data = await res.json();
-      if (searchId.current !== id) return;
-
-      const items = data.stories || [];
-      if (!data.error && items.length > 0) {
-        hasStories = true;
-        setTab("stories", {
-          status: "done",
-          data: items,
-          cached: !!data.cached,
-          nextCursor: data.next_cursor || null,
-          hasMore: !!data.has_more,
-          loadingMore: false,
-        });
-      } else {
-        setTab("stories", { status: "done", data: [] });
-      }
-    } catch {
-      if (searchId.current !== id) return;
-      setTab("stories", { status: "done", data: [] });
-    }
-
-    // No stories → auto-open Posts and fetch them via the posts API.
-    if (!hasStories && searchId.current === id) {
-      setActiveTab("posts");
-      fetchTab("posts", u, id);
-    }
+  const applyStreamTab = (tab, data, streaming) => {
+    const items = data[tab] || data.stories || data.posts || [];
+    setTab(tab, {
+      status: items.length ? "done" : "loading",
+      data: items,
+      streaming: !!streaming,
+      cached: !!data.cached,
+      nextCursor: data.next_cursor || null,
+      hasMore: !!data.has_more,
+      loadingMore: false,
+    });
+    return items.length > 0;
   };
 
-  // fetch logic extracted so both clickTab and retryTab can use it
-  const fetchTab = async (tab, u, id) => {
+  const streamTab = (tab, u, id) =>
+    new Promise((resolve) => {
+      let hasItems = false;
+      const close = openStreamFetch(u, tab, {
+        onPartial: (data) => {
+          if (searchId.current !== id) return;
+          if (applyStreamTab(tab, data, true)) hasItems = true;
+        },
+        onDone: (data) => {
+          if (searchId.current !== id) return;
+          if (applyStreamTab(tab, data, false)) hasItems = true;
+          resolve(hasItems);
+        },
+        onError: () => resolve(null),
+      });
+      if (searchId.current !== id) close();
+    });
+
+  const fetchTabClassic = async (tab, u, id) => {
     setTab(tab, LOAD);
     try {
       const res  = await fetchProfileData(u, tab);
       const data = await res.json();
-      if (searchId.current !== id) return;
+      if (searchId.current !== id) return false;
       if (data.error) {
         setTab(tab, { status: "error", data: toUserFacingError(data.error, tab) });
-      } else {
-        setTab(tab, {
-          status: "done",
-          data: data[tab] || data.posts || data.stories || [],
-          nextCursor: data.next_cursor || null,
-          hasMore: !!data.has_more,
-          loadingMore: false,
-        });
+        return false;
       }
+      setTab(tab, {
+        status: "done",
+        data: data[tab] || data.posts || data.stories || [],
+        nextCursor: data.next_cursor || null,
+        hasMore: !!data.has_more,
+        loadingMore: false,
+        streaming: false,
+      });
+      return (data[tab] || data.posts || data.stories || []).length > 0;
     } catch {
-      if (searchId.current !== id) return;
+      if (searchId.current !== id) return false;
       setTab(tab, { status: "error", data: "Failed to load. Please try again." });
+      return false;
+    }
+  };
+
+  const fetchTab = async (tab, u, id) => {
+    if (tab === "stories" || tab === "posts") {
+      setTab(tab, { status: "loading", data: [] });
+      const streamed = await streamTab(tab, u, id);
+      if (searchId.current !== id) return;
+      if (streamed === null) {
+        await fetchTabClassic(tab, u, id);
+      }
+      return;
+    }
+    await fetchTabClassic(tab, u, id);
+  };
+
+  // STORIES FIRST: stream partial results, then fall back to posts if empty.
+  const loadStoriesThenFallback = async (u, id) => {
+    setTab("stories", { status: "loading", data: [] });
+
+    let hasStories = false;
+    const streamed = await streamTab("stories", u, id);
+    if (searchId.current !== id) return;
+    if (streamed === true) {
+      hasStories = true;
+    } else if (streamed === null) {
+      hasStories = await fetchTabClassic("stories", u, id);
+    }
+
+    if (!hasStories && searchId.current === id) {
+      setActiveTab("posts");
+      fetchTab("posts", u, id);
     }
   };
 
@@ -970,25 +1031,33 @@ export function useViewerState() {
     const id = searchId.current;
     if (!cursor || postsTab?.loadingMore || postsTab?.status !== "done") return;
 
+    const keep = postsTab.data || [];
     setTab("posts", { loadingMore: true });
     try {
       const res = await fetchProfileData(u, "posts", { cursor });
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
       if (searchId.current !== id) return;
-      if (data.error && !(data.posts || []).length) {
-        setTab("posts", { loadingMore: false, hasMore: false, nextCursor: null });
+      const incoming = data.posts || [];
+      if (incoming.length) {
+        setTab("posts", {
+          status: "done",
+          data: mergePosts(keep, incoming),
+          nextCursor: data.next_cursor || null,
+          hasMore: !!data.has_more,
+          loadingMore: false,
+        });
         return;
       }
       setTab("posts", {
         status: "done",
-        data: mergePosts(postsTab.data, data.posts || []),
-        nextCursor: data.next_cursor || null,
-        hasMore: !!data.has_more,
+        data: keep,
         loadingMore: false,
+        hasMore: false,
+        nextCursor: null,
       });
     } catch {
       if (searchId.current !== id) return;
-      setTab("posts", { loadingMore: false });
+      setTab("posts", { status: "done", data: keep, loadingMore: false });
     }
   };
 
@@ -999,26 +1068,35 @@ export function useViewerState() {
     const id = searchId.current;
     if (!cursor || storiesTab?.loadingMore || storiesTab?.status !== "done") return;
 
+    const keep = storiesTab.data || [];
     setTab("stories", { loadingMore: true });
     try {
       const res = await fetchProfileData(u, "stories", { cursor });
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
       if (searchId.current !== id) return;
-      if (data.error && !(data.stories || []).length) {
-        setTab("stories", { loadingMore: false, hasMore: false, nextCursor: null });
+      const incoming = data.stories || [];
+      if (incoming.length) {
+        setTab("stories", {
+          status: "done",
+          data: mergeStories(keep, incoming),
+          nextCursor: data.next_cursor || null,
+          hasMore: !!data.has_more,
+          loadingMore: false,
+          cached: storiesTab.cached,
+        });
         return;
       }
       setTab("stories", {
         status: "done",
-        data: mergeStories(storiesTab.data, data.stories || []),
-        nextCursor: data.next_cursor || null,
-        hasMore: !!data.has_more,
+        data: keep,
         loadingMore: false,
+        hasMore: false,
+        nextCursor: null,
         cached: storiesTab.cached,
       });
     } catch {
       if (searchId.current !== id) return;
-      setTab("stories", { loadingMore: false });
+      setTab("stories", { status: "done", data: keep, loadingMore: false, cached: storiesTab.cached });
     }
   };
 
@@ -1077,6 +1155,7 @@ export function useViewerState() {
           cached={storiesTab.cached}
           hasMore={!!storiesTab.hasMore}
           loadingMore={!!storiesTab.loadingMore}
+          streaming={!!storiesTab.streaming}
           onLoadMore={loadMoreStories}
         />
       );
@@ -1088,6 +1167,7 @@ export function useViewerState() {
           items={data}
           hasMore={!!postsTab.hasMore}
           loadingMore={!!postsTab.loadingMore}
+          streaming={!!postsTab.streaming}
           onLoadMore={loadMorePosts}
         />
       );
