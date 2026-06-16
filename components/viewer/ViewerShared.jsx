@@ -22,12 +22,38 @@ const BACKEND_BASE = "https://api.theinstaviewer.com/api/v2";
 const PROXY_BASE = `${BACKEND_BASE}/proxy`;
 const USERNAME_PATTERN = /^[a-zA-Z0-9._]{1,30}$/;
 
+export function unwrapMediaUrl(url) {
+  if (!url) return "";
+  const u = String(url).trim();
+  if (/cdninstagram\.com|fbcdn\.net|fbsbx\.com/i.test(u)) return u;
+  if (u.includes("img.php")) {
+    try {
+      const parsed = new URL(u);
+      const enc = parsed.searchParams.get("url");
+      if (enc) {
+        const decoded = decodeURIComponent(enc);
+        if (decoded.startsWith("http")) return decoded;
+        try {
+          const pad = decoded + "=".repeat((4 - (decoded.length % 4)) % 4);
+          const inner = atob(pad);
+          if (inner.startsWith("http")) return inner;
+        } catch {
+          /* ignore */
+        }
+      }
+    } catch {
+      /* ignore */
+    }
+  }
+  return u;
+}
+
 export const proxy = (url) =>
-  url ? `${PROXY_BASE}?url=${encodeURIComponent(url)}` : "";
+  url ? `${PROXY_BASE}?url=${encodeURIComponent(unwrapMediaUrl(url))}` : "";
 
 export const dlUrl = (url, filename) =>
   url
-    ? `${PROXY_BASE}?url=${encodeURIComponent(url)}&download=1&filename=${encodeURIComponent(filename)}`
+    ? `${PROXY_BASE}?url=${encodeURIComponent(unwrapMediaUrl(url))}&download=1&filename=${encodeURIComponent(filename)}`
     : "";
 
 const fetchProfileData = (username, type, { quick = false, cursor = null, fresh = false } = {}) => {
