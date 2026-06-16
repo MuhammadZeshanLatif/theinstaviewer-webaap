@@ -30,16 +30,18 @@ export const dlUrl = (url, filename) =>
     ? `${PROXY_BASE}?url=${encodeURIComponent(url)}&download=1&filename=${encodeURIComponent(filename)}`
     : "";
 
-const fetchProfileData = (username, type, { quick = false, cursor = null } = {}) => {
+const fetchProfileData = (username, type, { quick = false, cursor = null, fresh = false } = {}) => {
   let url = `${BACKEND_BASE}/fetch?target=${encodeURIComponent(username)}&type=${type}`;
   if (quick) url += "&quick=1";
+  if (fresh) url += "&fresh=1";
   if (cursor) url += `&cursor=${encodeURIComponent(cursor)}`;
   return fetch(url);
 };
 
 /** Progressive SSE — shows items as each free source responds. */
-function openStreamFetch(username, type, { onPartial, onDone, onError }) {
-  const url = `${BACKEND_BASE}/fetch/stream?target=${encodeURIComponent(username)}&type=${type}`;
+function openStreamFetch(username, type, { onPartial, onDone, onError, fresh = true } = {}) {
+  let url = `${BACKEND_BASE}/fetch/stream?target=${encodeURIComponent(username)}&type=${type}`;
+  if (fresh) url += "&fresh=1";
   const es = new EventSource(url);
   let closed = false;
   const close = () => {
@@ -57,6 +59,21 @@ function openStreamFetch(username, type, { onPartial, onDone, onError }) {
   };
   es.onerror = () => { onError?.({ event: "error" }); close(); };
   return close;
+}
+
+/** After stream ends, refresh See more from server cache (full collect may still be running). */
+async function pollCacheMeta(username, type, onUpdate, { maxAttempts = 12, intervalMs = 1500 } = {}) {
+  for (let i = 0; i < maxAttempts; i++) {
+    await new Promise((r) => setTimeout(r, intervalMs));
+    try {
+      const url = `${BACKEND_BASE}/fetch/cache-meta?target=${encodeURIComponent(username)}&type=${type}`;
+      const res = await fetch(url);
+      if (!res.ok) continue;
+      const meta = await res.json();
+      onUpdate?.(meta);
+      if (meta.ready && !meta.enriching) return;
+    } catch { /* retry */ }
+  }
 }
 
 function mergePosts(existing, incoming) {
@@ -936,16 +953,43 @@ export function useViewerState() {
 
   const applyStreamTab = (tab, data, streaming) => {
     const items = data[tab] || data.stories || data.posts || [];
-    setTab(tab, {
-      status: items.length ? "done" : "loading",
-      data: items,
-      streaming: !!streaming,
-      cached: !!data.cached,
-      nextCursor: data.next_cursor || null,
-      hasMore: !!data.has_more,
-      loadingMore: false,
+    setTabData((prev) => {
+      const prevTab = prev[tab] || {};
+      const merged = tab === "stories"
+        ? mergeStories(prevTab.data || [], items)
+        : tab === "posts"
+          ? mergePosts(prevTab.data || [], items)
+          : items;
+      return {
+        ...prev,
+        [tab]: {
+          ...prevTab,
+          status: merged.length ? "done" : "loading",
+          data: merged,
+          streaming: !!streaming,
+          cached: !!data.cached,
+          nextCursor: data.next_cursor || null,
+          hasMore: !!data.has_more,
+          loadingMore: false,
+        },
+      };
     });
     return items.length > 0;
+  };
+
+  const refreshPaginationMeta = (tab, u, id) => {
+    pollCacheMeta(u, tab, (meta) => {
+      if (searchId.current !== id) return;
+      if (!meta.ready) return;
+      setTabData((prev) => ({
+        ...prev,
+        [tab]: {
+          ...prev[tab],
+          nextCursor: meta.next_cursor || prev[tab]?.nextCursor || null,
+          hasMore: !!meta.has_more,
+        },
+      }));
+    });
   };
 
   const streamTab = (tab, u, id) =>
@@ -959,6 +1003,7 @@ export function useViewerState() {
         onDone: (data) => {
           if (searchId.current !== id) return;
           if (applyStreamTab(tab, data, false)) hasItems = true;
+          refreshPaginationMeta(tab, u, id);
           resolve(hasItems);
         },
         onError: () => resolve(null),
@@ -969,7 +1014,7 @@ export function useViewerState() {
   const fetchTabClassic = async (tab, u, id) => {
     setTab(tab, LOAD);
     try {
-      const res  = await fetchProfileData(u, tab);
+      const res  = await fetchProfileData(u, tab, { fresh: tab === "stories" || tab === "posts" });
       const data = await res.json();
       if (searchId.current !== id) return false;
       if (data.error) {
