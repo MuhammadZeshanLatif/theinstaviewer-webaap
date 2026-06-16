@@ -143,6 +143,14 @@ export const mediaUrl = (item, full = false) => {
   return item.url || "";
 };
 
+export const storyThumbUrl = (item) => {
+  if (!item) return "";
+  const thumb = item.thumbnail || item.url || "";
+  if (thumb && !thumb.includes(".mp4")) return thumb;
+  if (!item.is_video) return item.full_url || item.url || "";
+  return item.thumbnail || "";
+};
+
 export const profilePicUrl = (data, full = false) =>
   full
     ? data?.profile_pic_full_url || data?.profile_pic_url || ""
@@ -540,6 +548,100 @@ export function MediaGrid({ items, onLoadMore, loadingMore = false, hasMore = fa
   );
 }
 
+// ── StoryCard ─────────────────────────────────────────────────────────────────
+
+function StoryCard({ item, index, onView }) {
+  const [thumbReady, setThumbReady] = useState(false);
+  const [mediaReady, setMediaReady] = useState(false);
+  const thumb = storyThumbUrl(item);
+  const showLoader = !item.is_video ? !thumbReady : !mediaReady;
+
+  return (
+    <div className="position-relative rounded-3 overflow-hidden"
+      style={{ aspectRatio: "9/16", background: "#111" }}>
+      {thumb && (
+        <img
+          src={proxy(thumb)}
+          alt=""
+          loading="lazy"
+          className="position-absolute top-0 start-0 w-100 h-100"
+          style={{ objectFit: "cover", zIndex: 1 }}
+          onLoad={() => setThumbReady(true)}
+          onError={() => setThumbReady(true)}
+        />
+      )}
+      {item.is_video ? (
+        <video
+          src={proxy(item.video_url || mediaUrl(item))}
+          poster={thumb ? proxy(thumb) : undefined}
+          className="position-absolute top-0 start-0 w-100 h-100"
+          style={{
+            objectFit: "cover",
+            zIndex: 2,
+            opacity: mediaReady ? 1 : 0,
+            transition: "opacity 0.25s ease",
+          }}
+          muted
+          loop
+          playsInline
+          preload="metadata"
+          onLoadedData={() => setMediaReady(true)}
+          onCanPlay={() => setMediaReady(true)}
+          onError={() => setMediaReady(true)}
+          onMouseEnter={(e) => { if (mediaReady) e.target.play(); }}
+          onMouseLeave={(e) => { e.target.pause(); e.target.currentTime = 0; }}
+        />
+      ) : (
+        !thumb && item.url && (
+          <img
+            src={proxy(item.url)}
+            alt=""
+            loading="lazy"
+            className="position-absolute top-0 start-0 w-100 h-100"
+            style={{ objectFit: "cover", zIndex: 1 }}
+            onLoad={() => setThumbReady(true)}
+            onError={() => setThumbReady(true)}
+          />
+        )
+      )}
+      {showLoader && (
+        <div
+          className="position-absolute top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center"
+          style={{ zIndex: 3, background: thumb ? "rgba(0,0,0,0.35)" : "rgba(0,0,0,0.55)" }}
+        >
+          <span className="spinner-border text-light" role="status" aria-hidden="true" />
+        </div>
+      )}
+      <div
+        className="position-absolute bottom-0 start-0 end-0 p-2 d-flex gap-2"
+        style={{ background: "linear-gradient(transparent,rgba(0,0,0,.7))", zIndex: 4 }}
+      >
+        <button
+          type="button"
+          className="btn btn-sm btn-light flex-grow-1"
+          style={{ fontSize: "11px" }}
+          onClick={onView}
+        >
+          <i className="fas fa-expand me-1" />View
+        </button>
+        <DownloadBtn
+          url={mediaUrl(item, true) || mediaUrl(item)}
+          filename={`story-${index + 1}.${item.is_video ? "mp4" : "jpg"}`}
+          small
+        />
+      </div>
+      {item.is_video && (
+        <span
+          className="position-absolute top-0 end-0 m-1 badge bg-dark"
+          style={{ fontSize: "10px", zIndex: 4 }}
+        >
+          <i className="fas fa-video me-1" />Video
+        </span>
+      )}
+    </div>
+  );
+}
+
 // ── StoriesGrid ───────────────────────────────────────────────────────────────
 
 export function StoriesGrid({ items, cached = false, onLoadMore, loadingMore = false, hasMore = false, streaming = false }) {
@@ -563,33 +665,7 @@ export function StoriesGrid({ items, cached = false, onLoadMore, loadingMore = f
       <div className="row g-3">
         {items.map((item, i) => (
           <div key={item.id || `${item.url || item.video_url || "story"}-${i}`} className="col-6 col-sm-4 col-md-3">
-            <div className="position-relative rounded-3 overflow-hidden"
-              style={{ aspectRatio: "9/16", background: "#111" }}>
-              {item.is_video ? (
-                <video src={proxy(mediaUrl(item))}
-                  style={{ width: "100%", height: "100%", objectFit: "cover" }}
-                  muted loop playsInline
-                  onMouseEnter={(e) => e.target.play()}
-                  onMouseLeave={(e) => { e.target.pause(); e.target.currentTime = 0; }} />
-              ) : (
-                <img src={proxy(item.url)} alt="Story" loading="lazy"
-                  style={{ width: "100%", height: "100%", objectFit: "cover" }} />
-              )}
-              <div className="position-absolute bottom-0 start-0 end-0 p-2 d-flex gap-2"
-                style={{ background: "linear-gradient(transparent,rgba(0,0,0,.7))" }}>
-                <button className="btn btn-sm btn-light flex-grow-1" style={{ fontSize: "11px" }}
-                  onClick={() => setLightbox(i)}>
-                  <i className="fas fa-expand me-1" />View
-                </button>
-                <DownloadBtn url={mediaUrl(item)}
-                  filename={`story-${i + 1}.${item.is_video ? "mp4" : "jpg"}`} small />
-              </div>
-              {item.is_video && (
-                <span className="position-absolute top-0 end-0 m-1 badge bg-dark" style={{ fontSize: "10px" }}>
-                  <i className="fas fa-video me-1" />Video
-                </span>
-              )}
-            </div>
+            <StoryCard item={item} index={i} onView={() => setLightbox(i)} />
           </div>
         ))}
       </div>
