@@ -59,10 +59,7 @@ export const proxy = (url) =>
 
 export const directCdn = (url) => unwrapMediaUrl(url);
 
-export const dlUrl = (url, filename) =>
-  url
-    ? `${PROXY_BASE}?url=${encodeURIComponent(unwrapMediaUrl(url))}&download=1&filename=${encodeURIComponent(filename)}`
-    : "";
+export const dlUrl = (url) => unwrapMediaUrl(url);
 
 const fetchProfileData = (username, type, { quick = false, cursor = null, fresh = false } = {}) => {
   let url = `${BACKEND_BASE}/fetch?target=${encodeURIComponent(username)}&type=${type}`;
@@ -323,7 +320,7 @@ export function DownloadBtn({ url, filename, small = false }) {
     if (busy || !url) return;
     setBusy(true);
     try {
-      const res = await fetch(dlUrl(url, filename));
+      const res = await fetch(dlUrl(url));
       if (!res.ok) throw new Error();
       const blob = await res.blob();
       const a = document.createElement("a");
