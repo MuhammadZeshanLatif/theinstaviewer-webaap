@@ -9,7 +9,9 @@ import s from "./DownloaderTool.module.css";
 const BACKEND_BASE = "https://api.theinstaviewer.com/api/v2";
 const PROXY_BASE = `${BACKEND_BASE}/proxy`;
 
-const proxy = (url) => url || "";
+const proxy = (url) =>
+  url ? `${PROXY_BASE}?url=${encodeURIComponent(url)}` : "";
+const directCdn = (url) => url || "";
 const dlUrl  = (url, filename) =>
   url ? `${PROXY_BASE}?url=${encodeURIComponent(url)}&download=1&filename=${encodeURIComponent(filename)}` : "";
 
@@ -169,7 +171,7 @@ function ResultPanel({ result }) {
   const { media } = result;
   if (!media) return null;
 
-  const videoSrc = proxy(media.video_url || media.url);
+  const videoSrc = directCdn(media.video_url || media.url);
   const thumbSrc = proxy(media.url);
   const ext      = media.is_video ? "mp4" : "jpg";
   const filename = `instagram-${media.shortcode || "media"}.${ext}`;

@@ -54,7 +54,10 @@ export function unwrapMediaUrl(url) {
   return u;
 }
 
-export const proxy = (url) => unwrapMediaUrl(url);
+export const proxy = (url) =>
+  url ? `${PROXY_BASE}?url=${encodeURIComponent(unwrapMediaUrl(url))}` : "";
+
+export const directCdn = (url) => unwrapMediaUrl(url);
 
 export const dlUrl = (url, filename) =>
   url
@@ -357,7 +360,7 @@ function LightboxMedia({ item }) {
   const thumb = postThumbUrl(item) || storyThumbUrl(item) || item.thumbnail || "";
   const thumbSrc = thumb ? proxy(thumb) : "";
   const fullImageSrc = proxy(mediaUrl(item, true) || item.full_url || item.url || thumb);
-  const videoSrc = proxy(item.video_url || mediaUrl(item));
+  const videoSrc = directCdn(item.video_url || mediaUrl(item));
 
   const [fullImageReady, setFullImageReady] = useState(false);
   const [videoVisible, setVideoVisible] = useState(false);
@@ -718,7 +721,7 @@ function PostCard({ item, index, onView, onReady }) {
         )}
         {item.is_video && (
           <video
-            src={proxy(item.video_url || mediaUrl(item))}
+            src={directCdn(item.video_url || mediaUrl(item))}
             poster={thumb ? proxy(thumb) : undefined}
             className="position-absolute top-0 start-0 w-100 h-100"
             style={{
@@ -898,7 +901,7 @@ function StoryCard({ item, index, onView }) {
       )}
       {item.is_video ? (
         <video
-          src={proxy(item.video_url || mediaUrl(item))}
+          src={directCdn(item.video_url || mediaUrl(item))}
           poster={thumb ? proxy(thumb) : undefined}
           className="position-absolute top-0 start-0 w-100 h-100"
           style={{
@@ -1086,7 +1089,7 @@ export function HighlightsGrid({ items }) {
                 <div className="position-relative rounded-3 overflow-hidden"
                   style={{ aspectRatio: "9/16", background: "#111" }}>
                   {item.is_video ? (
-                    <video src={proxy(item.url)}
+                    <video src={directCdn(item.url)}
                       style={{ width: "100%", height: "100%", objectFit: "cover" }}
                       muted playsInline preload="metadata" />
                   ) : (
