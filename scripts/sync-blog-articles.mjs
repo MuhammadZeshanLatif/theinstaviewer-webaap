@@ -54,6 +54,11 @@ const BLOG_POST_META_OVERRIDES = {
     description:
       "Learn practical tips to fix Instagram login issues, account access problems, app errors, and common sign-in troubles.",
   },
+  "guides/how-to-change-fonts-on-instagram.html": {
+    title: "Instagram Fonts: How to Change Fonts on Instagram Bio",
+    description:
+      "Learn how Instagram fonts use Unicode copy-paste, not real fonts. Change bio, captions and comments with free generators, plus clean styles and safety tips.",
+  },
   "advice/how-location-tags-boost-insta-story-2025.html": {
     title: "How Location Tags Boost Instagram Stories",
     description:
