@@ -24,8 +24,7 @@ const BACKEND_BASE = "https://api.theinstaviewer.com/api/v2";
 const PROXY_BASE = `${BACKEND_BASE}/proxy`;
 const USERNAME_PATTERN = /^[a-zA-Z0-9._]{1,30}$/;
 const POSTS_INITIAL = 12;
-const POSTS_LOAD_MORE = 24;
-const MAX_POSTS = POSTS_INITIAL + POSTS_LOAD_MORE;
+const POSTS_LOAD_MORE = 12;
 const STORIES_GIVE_UP_MS = 30000;
 
 export function unwrapMediaUrl(url) {
@@ -311,7 +310,7 @@ export function ProfileSkeleton() {
 
 // ── DownloadBtn ───────────────────────────────────────────────────────────────
 
-export function DownloadBtn({ url, filename, small = false }) {
+export function DownloadBtn({ url, filename, small = false, useProxy = false }) {
   const [busy, setBusy] = useState(false);
 
   const handleClick = async (e) => {
@@ -320,7 +319,8 @@ export function DownloadBtn({ url, filename, small = false }) {
     if (busy || !url) return;
     setBusy(true);
     try {
-      const res = await fetch(dlUrl(url));
+      const fetchTarget = useProxy ? proxy(url) : dlUrl(url);
+      const res = await fetch(fetchTarget);
       if (!res.ok) throw new Error();
       const blob = await res.blob();
       const a = document.createElement("a");
@@ -571,7 +571,11 @@ export function Lightbox({ items, startIndex, onClose }) {
             {idx + 1} / {items.length}
             {item.caption ? ` — ${item.caption.slice(0, 80)}` : ""}
           </span>
-          <DownloadBtn url={mediaUrl(item, true) || mediaUrl(item)} filename={mediaFilename(item, idx)} />
+          <DownloadBtn
+            url={mediaUrl(item, true) || mediaUrl(item)}
+            filename={mediaFilename(item, idx)}
+            useProxy={!item.is_video}
+          />
         </div>
       </div>
 
@@ -785,6 +789,7 @@ function PostCard({ item, index, onView, onReady }) {
               url={mediaUrl(item, true) || mediaUrl(item)}
               filename={mediaFilename(item, index)}
               small
+              useProxy={!item.is_video}
             />
           </div>
         </div>
@@ -1230,6 +1235,7 @@ export function useViewerState() {
   const tabHasItemsRef = useRef({ stories: false, posts: false });
   const postsPoolRef = useRef([]);
   const postsReadyRef = useRef(new Set());
+  const postsBatchStartRef = useRef(0);
   const storiesResolvedRef = useRef(false);
 
   const resetFetchGuards = (id) => {
@@ -1237,15 +1243,23 @@ export function useViewerState() {
     tabHasItemsRef.current = { stories: false, posts: false };
     postsPoolRef.current = [];
     postsReadyRef.current = new Set();
+    postsBatchStartRef.current = 0;
     storiesResolvedRef.current = false;
   };
 
   const handlePostReady = useCallback((index) => {
+    const batchStart = postsBatchStartRef.current;
+    if (index < batchStart) return;
     postsReadyRef.current.add(index);
-    const n = postsReadyRef.current.size;
     setTabData((prev) => {
       const len = (prev.posts?.data || []).length;
-      if (len > 0 && n >= len) {
+      const batchSize = len - batchStart;
+      if (batchSize <= 0) return prev;
+      let readyInBatch = 0;
+      for (let i = batchStart; i < len; i++) {
+        if (postsReadyRef.current.has(i)) readyInBatch += 1;
+      }
+      if (readyInBatch >= batchSize) {
         return { ...prev, posts: { ...prev.posts, batchReady: true } };
       }
       return prev;
@@ -1439,9 +1453,10 @@ export function useViewerState() {
         tabHasItemsRef.current.posts = false;
         return false;
       }
-      const pool = (data.posts || []).slice(0, MAX_POSTS);
+      const pool = data.posts || [];
       postsPoolRef.current = pool;
       postsReadyRef.current = new Set();
+      postsBatchStartRef.current = 0;
       const initial = pool.slice(0, POSTS_INITIAL);
       const hasItems = initial.length > 0;
       setTab("posts", {
@@ -1475,7 +1490,7 @@ export function useViewerState() {
         return false;
       }
       const items = tab === "posts"
-        ? (data.posts || []).slice(0, MAX_POSTS)
+        ? (data.posts || [])
         : (data[tab] || data.posts || data.stories || []);
       setTab(tab, {
         status: "done",
@@ -1540,6 +1555,7 @@ export function useViewerState() {
       return;
     }
 
+    postsBatchStartRef.current = current.length;
     postsReadyRef.current = new Set();
     const merged = [...current, ...next];
     setTab("posts", {
