@@ -26,7 +26,7 @@ const USERNAME_PATTERN = /^[a-zA-Z0-9._]{1,30}$/;
 const POSTS_INITIAL = 12;
 const POSTS_LOAD_MORE = 24;
 const MAX_POSTS = POSTS_INITIAL + POSTS_LOAD_MORE;
-const STORIES_FAST_MS = 5000;
+const STORIES_GIVE_UP_MS = 30000;
 
 export function unwrapMediaUrl(url) {
   if (!url) return "";
@@ -69,10 +69,6 @@ const fetchProfileData = (username, type, { quick = false, cursor = null, fresh 
   if (cursor) url += `&cursor=${encodeURIComponent(cursor)}`;
   return fetch(url);
 };
-
-function delay(ms) {
-  return new Promise((r) => setTimeout(r, ms));
-}
 
 function postMediaKey(item) {
   if (!item) return "";
@@ -358,21 +354,192 @@ export function DownloadBtn({ url, filename, small = false }) {
 
 // ── Lightbox ──────────────────────────────────────────────────────────────────
 
-export function Lightbox({ items, startIndex, onClose }) {
-  const [idx, setIdx] = useState(startIndex);
-  const [mediaReady, setMediaReady] = useState(false);
-  const item = items[idx];
-  const thumb = postThumbUrl(item) || storyThumbUrl(item) || item.thumbnail || item.url || "";
+function LightboxMedia({ item }) {
+  const thumb = postThumbUrl(item) || storyThumbUrl(item) || item.thumbnail || "";
+  const thumbSrc = thumb ? proxy(thumb) : "";
+  const fullImageSrc = proxy(mediaUrl(item, true) || item.full_url || item.url || thumb);
+  const videoSrc = proxy(item.video_url || mediaUrl(item));
+
+  const [fullImageReady, setFullImageReady] = useState(false);
+  const [videoVisible, setVideoVisible] = useState(false);
+  const [videoBuffering, setVideoBuffering] = useState(true);
+  const videoRef = useRef(null);
+
+  const tryPlayVideo = useCallback(() => {
+    const v = videoRef.current;
+    if (!v) return;
+    const buffered = v.buffered.length > 0 ? v.buffered.end(0) : 0;
+    const hasData = v.readyState >= 2 || buffered > 0;
+    if (!hasData) return;
+
+    setVideoVisible(true);
+    v.play().then(() => {
+      setVideoBuffering(false);
+    }).catch(async () => {
+      try {
+        v.muted = true;
+        await v.play();
+        v.muted = false;
+        setVideoBuffering(false);
+      } catch {
+        /* partial buffer — user can tap play on controls */
+      }
+    });
+  }, []);
 
   useEffect(() => {
-    setMediaReady(false);
-  }, [idx, item?.video_url, item?.url]);
+    setFullImageReady(false);
+    setVideoVisible(false);
+    setVideoBuffering(true);
+  }, [item, fullImageSrc, videoSrc]);
+
+  useEffect(() => {
+    if (!item.is_video) return undefined;
+    tryPlayVideo();
+    const id = setInterval(() => tryPlayVideo(), 250);
+    const stop = setTimeout(() => clearInterval(id), 12000);
+    return () => { clearInterval(id); clearTimeout(stop); };
+  }, [item.is_video, videoSrc, tryPlayVideo]);
+
+  useEffect(() => {
+    if (!item.is_video && thumbSrc && fullImageSrc === thumbSrc) {
+      setFullImageReady(true);
+    }
+  }, [item.is_video, thumbSrc, fullImageSrc]);
+
+  if (item.is_video) {
+    return (
+      <div
+        className="position-relative d-inline-block"
+        style={{ maxWidth: "90vw", maxHeight: "80vh", minWidth: thumbSrc ? 200 : undefined, minHeight: thumbSrc ? 200 : undefined }}
+        onClick={(e) => { e.stopPropagation(); tryPlayVideo(); }}
+      >
+        {thumbSrc && (
+          <img
+            src={thumbSrc}
+            alt=""
+            style={{
+              display: "block",
+              maxWidth: "90vw",
+              maxHeight: "80vh",
+              borderRadius: "8px",
+              objectFit: "contain",
+              opacity: videoVisible && !videoBuffering ? 0 : 1,
+              transition: "opacity 0.25s ease",
+            }}
+          />
+        )}
+        <video
+          ref={videoRef}
+          key={videoSrc}
+          src={videoSrc}
+          poster={thumbSrc || undefined}
+          controls
+          playsInline
+          preload="auto"
+          className={thumbSrc ? "position-absolute top-0 start-0 w-100 h-100" : ""}
+          style={{
+            maxWidth: "90vw",
+            maxHeight: "80vh",
+            borderRadius: "8px",
+            objectFit: "contain",
+            display: "block",
+            background: "transparent",
+            zIndex: 2,
+            opacity: videoVisible ? 1 : 0,
+            pointerEvents: videoVisible ? "auto" : "none",
+            transition: "opacity 0.2s ease",
+          }}
+          onLoadedMetadata={tryPlayVideo}
+          onLoadedData={tryPlayVideo}
+          onCanPlay={tryPlayVideo}
+          onProgress={tryPlayVideo}
+          onPlaying={() => { setVideoVisible(true); setVideoBuffering(false); }}
+          onWaiting={() => setVideoBuffering(true)}
+          onTimeUpdate={() => {
+            const v = videoRef.current;
+            if (v && !v.paused && v.currentTime > 0) {
+              setVideoVisible(true);
+              setVideoBuffering(false);
+            }
+          }}
+        />
+        {(!videoVisible || videoBuffering) && (
+          <div
+            className="position-absolute top-50 start-50 translate-middle d-flex flex-column align-items-center gap-2"
+            style={{ zIndex: 3, pointerEvents: "none" }}
+          >
+            <span className="spinner-border text-light" role="status" aria-hidden="true" />
+            {videoVisible && videoBuffering && (
+              <small className="text-white-50">Buffering…</small>
+            )}
+          </div>
+        )}
+      </div>
+    );
+  }
+
+  return (
+    <div
+      className="position-relative d-inline-block"
+      style={{ maxWidth: "90vw", maxHeight: "80vh", minWidth: thumbSrc ? 120 : undefined, minHeight: thumbSrc ? 120 : undefined }}
+    >
+      {thumbSrc && (
+        <img
+          src={thumbSrc}
+          alt={item.caption?.slice(0, 60) || ""}
+          style={{
+            display: "block",
+            maxWidth: "90vw",
+            maxHeight: "80vh",
+            borderRadius: "8px",
+            objectFit: "contain",
+            opacity: fullImageReady ? 0 : 1,
+            transition: "opacity 0.3s ease",
+          }}
+        />
+      )}
+      <img
+        src={fullImageSrc}
+        alt={item.caption || ""}
+        className={thumbSrc ? "position-absolute top-0 start-0 w-100 h-100" : ""}
+        style={{
+          maxWidth: "90vw",
+          maxHeight: "80vh",
+          borderRadius: "8px",
+          objectFit: "contain",
+          display: "block",
+          zIndex: fullImageReady ? 2 : 1,
+          opacity: fullImageReady ? 1 : 0,
+          transition: "opacity 0.3s ease",
+        }}
+        onLoad={() => setFullImageReady(true)}
+        onError={() => setFullImageReady(true)}
+      />
+      {!fullImageReady && (
+        <div
+          className="position-absolute top-50 start-50 translate-middle"
+          style={{ zIndex: 3, pointerEvents: "none" }}
+        >
+          <span className="spinner-border text-light" role="status" aria-hidden="true" />
+        </div>
+      )}
+    </div>
+  );
+}
+
+export function Lightbox({ items, startIndex, onClose }) {
+  const [idx, setIdx] = useState(startIndex);
+  const item = items[idx];
+
+  useEffect(() => {
+    setIdx(startIndex);
+  }, [startIndex]);
 
   if (!item) return null;
 
   const prev = () => setIdx((i) => (i - 1 + items.length) % items.length);
   const next = () => setIdx((i) => (i + 1) % items.length);
-  const videoSrc = proxy(item.video_url || mediaUrl(item));
 
   return (
     <div
@@ -399,58 +566,7 @@ export function Lightbox({ items, startIndex, onClose }) {
         style={{ maxWidth: "90vw", maxHeight: "90vh" }}
         onClick={(e) => e.stopPropagation()}
       >
-        {item.is_video ? (
-          <div className="position-relative" style={{ maxWidth: "90vw", maxHeight: "80vh" }}>
-            {thumb && (
-              <img
-                src={proxy(thumb)}
-                alt=""
-                className="position-absolute top-0 start-0 w-100 h-100"
-                style={{
-                  objectFit: "contain",
-                  borderRadius: "8px",
-                  opacity: mediaReady ? 0 : 1,
-                  transition: "opacity 0.2s ease",
-                  maxWidth: "90vw",
-                  maxHeight: "80vh",
-                }}
-              />
-            )}
-            <video
-              key={videoSrc}
-              src={videoSrc}
-              poster={thumb ? proxy(thumb) : undefined}
-              controls
-              autoPlay
-              playsInline
-              preload="auto"
-              onLoadedData={() => setMediaReady(true)}
-              onCanPlay={() => setMediaReady(true)}
-              onProgress={() => setMediaReady(true)}
-              style={{
-                maxWidth: "90vw",
-                maxHeight: "80vh",
-                borderRadius: "8px",
-                display: "block",
-                background: "#111",
-              }}
-            />
-            {!mediaReady && (
-              <div
-                className="position-absolute top-50 start-50 translate-middle"
-                style={{ zIndex: 2, pointerEvents: "none" }}
-              >
-                <span className="spinner-border text-light" role="status" aria-hidden="true" />
-              </div>
-            )}
-          </div>
-        ) : (
-          <img
-            src={proxy(mediaUrl(item, true) || thumb)}
-            alt={item.caption || ""}
-            style={{ maxWidth: "90vw", maxHeight: "80vh", borderRadius: "8px", objectFit: "contain" }}
-          />
-        )}
+        <LightboxMedia key={`${idx}-${postMediaKey(item)}`} item={item} />
         <div className="d-flex align-items-center justify-content-between gap-3 mt-2 w-100 px-1">
           <span style={{ fontSize: "13px", color: "#fff", opacity: 0.75 }}>
             {idx + 1} / {items.length}
@@ -1115,12 +1231,14 @@ export function useViewerState() {
   const tabHasItemsRef = useRef({ stories: false, posts: false });
   const postsPoolRef = useRef([]);
   const postsReadyRef = useRef(new Set());
+  const storiesResolvedRef = useRef(false);
 
   const resetFetchGuards = (id) => {
     tabsFetchedRef.current = { id, stories: false, posts: false };
     tabHasItemsRef.current = { stories: false, posts: false };
     postsPoolRef.current = [];
     postsReadyRef.current = new Set();
+    storiesResolvedRef.current = false;
   };
 
   const handlePostReady = useCallback((index) => {
@@ -1158,7 +1276,7 @@ export function useViewerState() {
         highlights: { status: "private", data: PRIVATE_MSG.highlights },
       });
     } else {
-      loadStoriesThenFallback(u, id);
+      loadStoriesFirst(u, id);
     }
   };
 
@@ -1268,7 +1386,10 @@ export function useViewerState() {
   };
 
   const fetchStoriesOnce = async (u, id) => {
-    if (isTabFetched(id, "stories")) return tabHasItemsRef.current.stories;
+    if (isTabFetched(id, "stories")) {
+      storiesResolvedRef.current = true;
+      return tabHasItemsRef.current.stories;
+    }
     tabsFetchedRef.current.stories = true;
 
     setTab("stories", { status: "loading", data: [] });
@@ -1300,6 +1421,8 @@ export function useViewerState() {
       setTab("stories", { status: "error", data: "Failed to load stories. Please try again." });
       tabHasItemsRef.current.stories = false;
       return false;
+    } finally {
+      storiesResolvedRef.current = true;
     }
   };
 
@@ -1377,30 +1500,33 @@ export function useViewerState() {
     await fetchTabClassic(tab, u, id);
   };
 
-  // One stories + one posts call per search; fast-fail stories → show posts.
-  const loadStoriesThenFallback = async (u, id) => {
+  const ensurePostsFetched = async (u, id) => {
+    if (isTabFetched(id, "posts")) return;
+    await fetchPostsOnce(u, id);
+  };
+
+  // Search: stories API only. Posts on tab click or after 30s / empty stories.
+  const loadStoriesFirst = async (u, id) => {
     setTab("stories", { status: "loading", data: [] });
-    setTab("posts", { status: "loading", data: [] });
 
-    const postsPromise = fetchPostsOnce(u, id);
-    const storiesPromise = fetchStoriesOnce(u, id);
-
-    const raced = await Promise.race([
-      storiesPromise.then((has) => ({ kind: "done", has })),
-      delay(STORIES_FAST_MS).then(() => ({ kind: "timeout" })),
-    ]);
-
-    if (searchId.current !== id) return;
-
-    if (raced.kind === "timeout" && !tabHasItemsRef.current.stories) {
+    let timeoutId;
+    const onGiveUp = () => {
+      if (searchId.current !== id || storiesResolvedRef.current) return;
       setActiveTab("posts");
+      ensurePostsFetched(u, id);
+    };
+    timeoutId = setTimeout(onGiveUp, STORIES_GIVE_UP_MS);
+
+    try {
+      const hasStories = await fetchStoriesOnce(u, id);
+      if (searchId.current !== id) return;
+      if (!hasStories) {
+        setActiveTab("posts");
+        await ensurePostsFetched(u, id);
+      }
+    } finally {
+      clearTimeout(timeoutId);
     }
-
-    const hasStories = await storiesPromise;
-    await postsPromise;
-
-    if (searchId.current !== id) return;
-    if (!hasStories) setActiveTab("posts");
   };
 
   const loadMorePosts = () => {
@@ -1428,11 +1554,23 @@ export function useViewerState() {
 
   const clickTab = (tab) => {
     setActiveTab(tab);
+    const id = searchId.current;
     const current = tabData[tab];
-    // Already fetched this search — tab switch only, no API.
-    if (isTabFetched(searchId.current, tab)) return;
+
+    // Already fetched this search — switch tab only, no API.
+    if (isTabFetched(id, tab)) return;
     if (current.status === "done" || current.status === "loading" || current.status === "private") return;
-    fetchTab(tab, currentUser.current, searchId.current);
+
+    // Posts: first click only (one API call per search).
+    if (tab === "posts" && current.status === "idle") {
+      fetchPostsOnce(currentUser.current, id);
+      return;
+    }
+
+    // Stories load on search only — never on tab click.
+    if (tab === "stories") return;
+
+    fetchTabClassic(tab, currentUser.current, id);
   };
 
   const retryTab = (tab) => {
