@@ -1292,14 +1292,29 @@ function StatPill({ label, value, tone = "default" }) {
 function chipLabel(chip) {
   const t = chip.type || "?";
   const n = chip.count;
-  if (n != null && n !== undefined) {
+  const isEmpty = chip.empty || (chip.success && n === 0);
+  if (isEmpty) {
+    if (t === "stories") return "No stories";
+    if (t === "posts") return "No posts";
+    if (t === "reels") return "No reels";
+    if (t === "highlights") return "No highlights";
+  }
+  if (n != null && n !== undefined && n > 0) {
     const name = t === "posts" ? "posts" : t === "stories" ? "stories" : t === "reels" ? "reels" : t;
-    if (t === "profile") return n === 1 ? "Profile" : "Profile";
-    if (t === "url") return n === 1 ? "Media" : "Media";
+    if (t === "profile") return "Profile";
+    if (t === "url") return "Media";
     return `${n} ${name}`;
   }
   const labels = { profile: "Profile", posts: "Posts", stories: "Stories", reels: "Reels", highlights: "Highlights", url: "Media" };
   return labels[t] || t;
+}
+
+function chipStatus(chip) {
+  if (!chip.success && !chip.empty) return { cls: s.badgeRed, label: "Fail" };
+  if (chip.empty || (chip.success && (chip.count === 0 || chip.count == null))) {
+    return { cls: s.badgeAmber, label: "No data" };
+  }
+  return { cls: s.badgeGreen, label: "OK" };
 }
 
 function countryLabel(row) {
@@ -1377,7 +1392,7 @@ function RequestDetailsModal({ session, onClose }) {
                 <div key={`${chip.type}-${i}`} style={{ border: "1px solid #e2e8f0", borderRadius: 10, padding: "10px 12px", background: chip.success ? "#f8fafc" : "#fff5f5" }}>
                   <div style={{ display: "flex", justifyContent: "space-between", gap: 8, flexWrap: "wrap" }}>
                     <span style={{ fontWeight: 700, fontSize: "0.85rem" }}>{chipLabel(chip)}</span>
-                    <span className={`${s.badge} ${chip.success ? s.badgeGreen : s.badgeRed}`}>{chip.success ? "OK" : "Fail"}</span>
+                    <span className={`${s.badge} ${chipStatus(chip).cls}`}>{chipStatus(chip).label}</span>
                   </div>
                   <div style={{ marginTop: 8, fontSize: "0.78rem", color: "#475569", display: "grid", gridTemplateColumns: "90px 1fr", gap: "4px 10px" }}>
                     <span>Source</span><span style={{ wordBreak: "break-all" }}>{chip.source || "—"}</span>
@@ -1530,8 +1545,8 @@ function RequestsTab({
                             className={s.sourceTypeChip}
                             title={chip.error || chip.source || ""}
                             style={{
-                              background: chip.success ? "#ede9fe" : "#fee2e2",
-                              color: chip.success ? "#6d28d9" : "#b91c1c",
+                              background: !chip.success && !chip.empty ? "#fee2e2" : chip.empty || (chip.success && !chip.count) ? "#fef3c7" : "#ede9fe",
+                              color: !chip.success && !chip.empty ? "#b91c1c" : chip.empty || (chip.success && !chip.count) ? "#d97706" : "#6d28d9",
                               border: chip.cached ? "1px dashed #a78bfa" : undefined,
                             }}
                           >
