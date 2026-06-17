@@ -54,8 +54,7 @@ export function unwrapMediaUrl(url) {
   return u;
 }
 
-export const proxy = (url) =>
-  url ? `${PROXY_BASE}?url=${encodeURIComponent(unwrapMediaUrl(url))}` : "";
+export const proxy = (url) => unwrapMediaUrl(url);
 
 export const dlUrl = (url, filename) =>
   url

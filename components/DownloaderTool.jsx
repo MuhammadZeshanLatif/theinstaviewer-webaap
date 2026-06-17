@@ -9,7 +9,7 @@ import s from "./DownloaderTool.module.css";
 const BACKEND_BASE = "https://api.theinstaviewer.com/api/v2";
 const PROXY_BASE = `${BACKEND_BASE}/proxy`;
 
-const proxy = (url) => url ? `${PROXY_BASE}?url=${encodeURIComponent(url)}` : "";
+const proxy = (url) => url || "";
 const dlUrl  = (url, filename) =>
   url ? `${PROXY_BASE}?url=${encodeURIComponent(url)}&download=1&filename=${encodeURIComponent(filename)}` : "";
 
