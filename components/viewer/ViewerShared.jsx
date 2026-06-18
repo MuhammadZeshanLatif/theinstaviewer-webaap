@@ -210,12 +210,23 @@ export const profilePicUrl = (data, full = false) =>
     : data?.profile_pic_url || "";
 
 export const mediaFilename = (item, i) =>
-  `instagram-${item.shortcode || i}.${item.is_video ? "mp4" : "jpg"}`;
+  `instagram-${item.shortcode || i}.${isVideoDownload(item) ? "mp4" : "jpg"}`;
 
-/** Image posts: CDN blocks direct browser fetch; download via proxy (view logic unchanged). */
-export function postImageDownloadSources(item) {
-  if (!item || item.is_video) return [];
-  return [...new Set([item.full_url, item.url, item.thumbnail, postThumbUrl(item)].filter(Boolean))];
+/** Image stories/photos: download via proxy (view unchanged). Videos keep direct CDN fetch. */
+export function mediaImageDownloadSources(item) {
+  if (!item || (item.is_video && item.video_url)) return [];
+  return [...new Set([
+    item.download_url,
+    item.full_url,
+    item.url,
+    item.thumbnail,
+    storyThumbUrl(item),
+    postThumbUrl(item),
+  ].filter(Boolean))];
+}
+
+export function isVideoDownload(item) {
+  return !!(item?.is_video && item?.video_url);
 }
 
 function postsApiCursor(data) {
@@ -609,11 +620,18 @@ export function Lightbox({ items, startIndex, onClose }) {
             {idx + 1} / {items.length}
             {item.caption ? ` — ${item.caption.slice(0, 80)}` : ""}
           </span>
-          <DownloadBtn
-            url={mediaUrl(item, true) || mediaUrl(item)}
-            filename={mediaFilename(item, idx)}
-            proxySources={item.is_video ? null : postImageDownloadSources(item)}
-          />
+          {isVideoDownload(item) ? (
+            <DownloadBtn
+              url={mediaUrl(item, true) || mediaUrl(item)}
+              filename={mediaFilename(item, idx)}
+            />
+          ) : (
+            <DownloadBtn
+              proxySources={mediaImageDownloadSources(item)}
+              url={item.url || item.full_url || storyThumbUrl(item)}
+              filename={mediaFilename(item, idx)}
+            />
+          )}
         </div>
       </div>
 
@@ -823,7 +841,7 @@ function PostCard({ item, index, onView, onReady }) {
             <span className="text-white" style={{ fontSize: "11px" }}>
               {item.likes > 0 && `❤ ${formatNumber(item.likes)}`}
             </span>
-            {item.is_video ? (
+            {isVideoDownload(item) ? (
               <DownloadBtn
                 url={mediaUrl(item, true) || mediaUrl(item)}
                 filename={mediaFilename(item, index)}
@@ -831,7 +849,7 @@ function PostCard({ item, index, onView, onReady }) {
               />
             ) : (
               <DownloadBtn
-                proxySources={postImageDownloadSources(item)}
+                proxySources={mediaImageDownloadSources(item)}
                 url={item.full_url || item.url}
                 filename={mediaFilename(item, index)}
                 small
@@ -1001,11 +1019,20 @@ function StoryCard({ item, index, onView }) {
         >
           <i className="fas fa-expand me-1" />View
         </button>
-        <DownloadBtn
-          url={item.download_url || mediaUrl(item, true) || mediaUrl(item)}
-          filename={`story-${index + 1}.${item.is_video ? "mp4" : "jpg"}`}
-          small
-        />
+        {isVideoDownload(item) ? (
+          <DownloadBtn
+            url={item.download_url || mediaUrl(item, true) || mediaUrl(item)}
+            filename={`story-${index + 1}.mp4`}
+            small
+          />
+        ) : (
+          <DownloadBtn
+            proxySources={mediaImageDownloadSources(item)}
+            url={item.url || item.full_url || storyThumbUrl(item)}
+            filename={`story-${index + 1}.jpg`}
+            small
+          />
+        )}
       </div>
       {item.is_video && (
         <span
