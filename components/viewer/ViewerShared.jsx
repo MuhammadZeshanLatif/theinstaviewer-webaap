@@ -212,6 +212,26 @@ export const profilePicUrl = (data, full = false) =>
 export const mediaFilename = (item, i) =>
   `instagram-${item.shortcode || i}.${item.is_video ? "mp4" : "jpg"}`;
 
+/** Image post download — same imginn/thumb URL used for on-screen view (CDN full_url 403s via proxy). */
+export function postImageDownloadUrl(item) {
+  if (!item || item.is_video) return "";
+  const thumb = postThumbUrl(item);
+  if (thumb && !thumb.includes(".mp4")) return thumb;
+  return item.url || "";
+}
+
+function postsApiCursor(data) {
+  const c = data?.next_cursor ?? data?.nextCursor ?? null;
+  return c && String(c).trim() ? String(c).trim() : null;
+}
+
+function postsHasMoreAvailable(poolLen, shownLen, cursor, hasMoreFlag) {
+  if (shownLen < poolLen) return true;
+  if (hasMoreFlag === false) return false;
+  if (hasMoreFlag === true || cursor) return true;
+  return false;
+}
+
 // ── Skeleton ──────────────────────────────────────────────────────────────────
 
 export const shimmerStyle = {
@@ -319,10 +339,25 @@ export function DownloadBtn({ url, filename, small = false, useProxy = false }) 
     if (busy || !url) return;
     setBusy(true);
     try {
-      const fetchTarget = useProxy ? proxy(url) : dlUrl(url);
-      const res = await fetch(fetchTarget);
-      if (!res.ok) throw new Error();
-      const blob = await res.blob();
+      let blob = null;
+      const targets = useProxy
+        ? [proxy(url), dlUrl(url)]
+        : [dlUrl(url)];
+      for (const fetchTarget of targets) {
+        if (!fetchTarget) continue;
+        try {
+          const res = await fetch(fetchTarget);
+          if (!res.ok) continue;
+          const candidate = await res.blob();
+          if (candidate.size > 0) {
+            blob = candidate;
+            break;
+          }
+        } catch {
+          /* try next source */
+        }
+      }
+      if (!blob) throw new Error();
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
       a.download = filename;
@@ -572,7 +607,7 @@ export function Lightbox({ items, startIndex, onClose }) {
             {item.caption ? ` — ${item.caption.slice(0, 80)}` : ""}
           </span>
           <DownloadBtn
-            url={mediaUrl(item, true) || mediaUrl(item)}
+            url={item.is_video ? (mediaUrl(item, true) || mediaUrl(item)) : postImageDownloadUrl(item)}
             filename={mediaFilename(item, idx)}
             useProxy={!item.is_video}
           />
@@ -786,7 +821,7 @@ function PostCard({ item, index, onView, onReady }) {
               {item.likes > 0 && `❤ ${formatNumber(item.likes)}`}
             </span>
             <DownloadBtn
-              url={mediaUrl(item, true) || mediaUrl(item)}
+              url={item.is_video ? (mediaUrl(item, true) || mediaUrl(item)) : postImageDownloadUrl(item)}
               filename={mediaFilename(item, index)}
               small
               useProxy={!item.is_video}
@@ -1236,6 +1271,9 @@ export function useViewerState() {
   const postsPoolRef = useRef([]);
   const postsReadyRef = useRef(new Set());
   const postsBatchStartRef = useRef(0);
+  const postsNextCursorRef = useRef(null);
+  const tabDataRef = useRef(tabData);
+  tabDataRef.current = tabData;
   const storiesResolvedRef = useRef(false);
 
   const resetFetchGuards = (id) => {
@@ -1244,6 +1282,7 @@ export function useViewerState() {
     postsPoolRef.current = [];
     postsReadyRef.current = new Set();
     postsBatchStartRef.current = 0;
+    postsNextCursorRef.current = null;
     storiesResolvedRef.current = false;
   };
 
@@ -1454,7 +1493,9 @@ export function useViewerState() {
         return false;
       }
       const pool = data.posts || [];
+      const nextCursor = postsApiCursor(data);
       postsPoolRef.current = pool;
+      postsNextCursorRef.current = nextCursor;
       postsReadyRef.current = new Set();
       postsBatchStartRef.current = 0;
       const initial = pool.slice(0, POSTS_INITIAL);
@@ -1462,8 +1503,8 @@ export function useViewerState() {
       setTab("posts", {
         status: "done",
         data: initial,
-        nextCursor: null,
-        hasMore: pool.length > POSTS_INITIAL,
+        nextCursor,
+        hasMore: postsHasMoreAvailable(pool.length, initial.length, nextCursor, data.has_more),
         batchReady: initial.length === 0,
         loadingMore: false,
         streaming: false,
@@ -1543,15 +1584,48 @@ export function useViewerState() {
     }
   };
 
-  const loadMorePosts = () => {
-    const postsTab = tabData.posts;
+  const loadMorePosts = async () => {
+    const id = searchId.current;
+    const postsTab = tabDataRef.current.posts;
     if (!postsTab?.hasMore || postsTab?.loadingMore || !postsTab?.batchReady) return;
 
-    const pool = postsPoolRef.current;
-    const current = postsTab.data || [];
+    let pool = postsPoolRef.current;
+    let current = postsTab.data || [];
+    let nextCursor = postsTab.nextCursor ?? postsNextCursorRef.current;
+
+    if (current.length >= pool.length && nextCursor) {
+      setTab("posts", { loadingMore: true, batchReady: false });
+      try {
+        const res = await fetchProfileData(currentUser.current, "posts", { cursor: nextCursor });
+        const data = await res.json().catch(() => ({}));
+        if (searchId.current !== id) return;
+        if (data.error) {
+          setTab("posts", { loadingMore: false, batchReady: true });
+          return;
+        }
+        const incoming = data.posts || [];
+        pool = mergePosts(pool, incoming);
+        postsPoolRef.current = pool;
+        nextCursor = postsApiCursor(data);
+        postsNextCursorRef.current = nextCursor;
+        current = tabDataRef.current.posts?.data || current;
+        if (!incoming.length && !nextCursor) {
+          setTab("posts", { hasMore: false, loadingMore: false, batchReady: true });
+          return;
+        }
+      } catch {
+        if (searchId.current !== id) return;
+        setTab("posts", { loadingMore: false, batchReady: true });
+        return;
+      }
+    }
+
     const next = pool.slice(current.length, current.length + POSTS_LOAD_MORE);
     if (!next.length) {
-      setTab("posts", { hasMore: false });
+      setTab("posts", {
+        hasMore: postsHasMoreAvailable(pool.length, current.length, postsNextCursorRef.current, null),
+        loadingMore: false,
+      });
       return;
     }
 
@@ -1561,7 +1635,8 @@ export function useViewerState() {
     setTab("posts", {
       status: "done",
       data: merged,
-      hasMore: merged.length < pool.length,
+      nextCursor: postsNextCursorRef.current,
+      hasMore: postsHasMoreAvailable(pool.length, merged.length, postsNextCursorRef.current, null),
       batchReady: false,
       loadingMore: false,
     });
