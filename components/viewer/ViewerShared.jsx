@@ -56,6 +56,12 @@ export function unwrapMediaUrl(url) {
 export const proxy = (url) =>
   url ? `${PROXY_BASE}?url=${encodeURIComponent(unwrapMediaUrl(url))}` : "";
 
+/** Proxy stream with Content-Disposition attachment (image downloads only). */
+export const proxyDownload = (url, filename = "instagram-media.jpg") =>
+  url
+    ? `${PROXY_BASE}?url=${encodeURIComponent(unwrapMediaUrl(url))}&download=1&filename=${encodeURIComponent(filename)}`
+    : "";
+
 export const directCdn = (url) => unwrapMediaUrl(url);
 
 export const dlUrl = (url) => unwrapMediaUrl(url);
@@ -239,7 +245,27 @@ function computePostsHasMore(shownLen, poolLen, cursor, hasMoreApi, postsCount) 
   if (shownLen < poolLen) return true;
   if (cursor) return true;
   if (hasMoreApi === true) return true;
+  if (postsCount > 0 && poolLen < postsCount) return true;
   return false;
+}
+
+function postsSyntheticCursor(poolLen, postsCount) {
+  if (postsCount > 0 && poolLen < postsCount) return `offset:${poolLen}`;
+  return null;
+}
+
+function triggerProxyFileDownload(rawUrl, filename) {
+  const href = proxyDownload(rawUrl, filename);
+  if (!href) return false;
+  const a = document.createElement("a");
+  a.href = href;
+  a.download = filename;
+  a.rel = "noopener";
+  a.style.display = "none";
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  return true;
 }
 
 // ── Skeleton ──────────────────────────────────────────────────────────────────
@@ -353,17 +379,22 @@ export function DownloadBtn({ url, filename, small = false, proxySources = null 
     if (!rawSources.length) return;
     setBusy(true);
     try {
+      if (proxySources?.length) {
+        for (const raw of rawSources) {
+          if (triggerProxyFileDownload(raw, filename)) {
+            return;
+          }
+        }
+        throw new Error("no proxy source");
+      }
       let blob = null;
-      const fetchTargets = proxySources?.length
-        ? rawSources.map((raw) => proxy(raw))
-        : rawSources.map((raw) => dlUrl(raw));
-      for (const fetchTarget of fetchTargets) {
+      for (const raw of rawSources) {
+        const fetchTarget = dlUrl(raw);
         if (!fetchTarget) continue;
         try {
           const res = await fetch(fetchTarget);
-          if (!res.ok) continue;
-          const candidate = await res.blob();
-          if (candidate.size > 0) {
+          const candidate = res.ok ? await res.blob() : null;
+          if (candidate && candidate.size > 0) {
             blob = candidate;
             break;
           }
@@ -1177,8 +1208,14 @@ export function HighlightsGrid({ items }) {
                       onClick={() => setLightbox(j)}>
                       <i className="fas fa-expand me-1" />View
                     </button>
-                    <DownloadBtn url={item.url}
-                      filename={`hl-${items[expanded].title}-${j + 1}.${item.is_video ? "mp4" : "jpg"}`} small />
+                    {isVideoDownload(item) ? (
+                      <DownloadBtn url={item.video_url || item.url}
+                        filename={`hl-${items[expanded].title}-${j + 1}.mp4`} small />
+                    ) : (
+                      <DownloadBtn proxySources={mediaImageDownloadSources(item)}
+                        url={item.url || item.full_url}
+                        filename={`hl-${items[expanded].title}-${j + 1}.jpg`} small />
+                    )}
                   </div>
                 </div>
               </div>
@@ -1552,11 +1589,12 @@ export function useViewerState() {
       postsBatchStartRef.current = 0;
       const initial = pool.slice(0, POSTS_INITIAL);
       const hasItems = initial.length > 0;
+      const hasMoreVal = resolvePostsHasMore(initial.length, pool.length, nextCursor);
       setTab("posts", {
         status: "done",
         data: initial,
         nextCursor,
-        hasMore: resolvePostsHasMore(initial.length, pool.length, nextCursor),
+        hasMore: hasMoreVal,
         batchReady: initial.length === 0,
         loadingMore: false,
         streaming: false,
@@ -1644,6 +1682,12 @@ export function useViewerState() {
     let pool = postsPoolRef.current;
     let current = postsTab.data || [];
     let nextCursor = postsTab.nextCursor ?? postsNextCursorRef.current;
+    const postsCount = profileRef.current?.posts_count || 0;
+
+    if (current.length >= pool.length && !nextCursor) {
+      nextCursor = postsSyntheticCursor(pool.length, postsCount);
+      if (nextCursor) postsNextCursorRef.current = nextCursor;
+    }
 
     while (current.length >= pool.length && nextCursor) {
       setTab("posts", { loadingMore: true, batchReady: false });
@@ -1659,10 +1703,17 @@ export function useViewerState() {
         pool = mergePosts(pool, incoming);
         postsPoolRef.current = pool;
         nextCursor = postsApiCursor(data);
+        if (!nextCursor && incoming.length) {
+          nextCursor = postsSyntheticCursor(pool.length, postsCount);
+        }
         postsNextCursorRef.current = nextCursor;
-        postsHasMoreApiRef.current = data.has_more !== false;
+        postsHasMoreApiRef.current = data.has_more !== false || !!nextCursor;
         current = tabDataRef.current.posts?.data || current;
-        if (!incoming.length) break;
+        if (!incoming.length) {
+          postsNextCursorRef.current = null;
+          postsHasMoreApiRef.current = false;
+          break;
+        }
       } catch {
         if (searchId.current !== id) return;
         setTab("posts", { loadingMore: false, batchReady: true });
@@ -1672,8 +1723,9 @@ export function useViewerState() {
 
     const next = pool.slice(current.length, current.length + POSTS_LOAD_MORE);
     if (!next.length) {
+      const hasMoreFinal = resolvePostsHasMore(current.length, pool.length);
       setTab("posts", {
-        hasMore: resolvePostsHasMore(current.length, pool.length),
+        hasMore: hasMoreFinal,
         loadingMore: false,
         batchReady: true,
       });
@@ -1683,11 +1735,12 @@ export function useViewerState() {
     postsBatchStartRef.current = current.length;
     postsReadyRef.current = new Set();
     const merged = [...current, ...next];
+    const hasMoreAfter = resolvePostsHasMore(merged.length, pool.length);
     setTab("posts", {
       status: "done",
       data: merged,
       nextCursor: postsNextCursorRef.current,
-      hasMore: resolvePostsHasMore(merged.length, pool.length),
+      hasMore: hasMoreAfter,
       batchReady: false,
       loadingMore: false,
     });
