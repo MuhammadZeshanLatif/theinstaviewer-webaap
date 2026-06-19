@@ -10,7 +10,11 @@ export const metadata = {
 };
 
 export default function BlogLayout({ children }) {
-  const messages = getMessages("en");
+  const { locales } = require("@/lib/i18n/config");
+  const allMessages = Object.fromEntries(
+    locales.map((code) => [code, getMessages(code)]),
+  );
+  const messages = allMessages["en"];
 
   return (
     <html lang="en" dir="ltr" suppressHydrationWarning>
@@ -41,7 +45,7 @@ export default function BlogLayout({ children }) {
         <link rel="stylesheet" href="/assets/css/blog.css" />
       </head>
       <body suppressHydrationWarning>
-        <BlogShell messages={messages}>{children}</BlogShell>
+        <BlogShell messages={messages} allMessages={allMessages}>{children}</BlogShell>
         <Script src="https://www.googletagmanager.com/gtag/js?id=G-EL175TZEBS" strategy="afterInteractive" />
         <Script id="ga-blog-1" strategy="afterInteractive">
           {`
