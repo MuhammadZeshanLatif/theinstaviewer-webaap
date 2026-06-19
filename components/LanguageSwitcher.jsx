@@ -8,13 +8,13 @@ import { localePath, stripLocaleFromPathname } from "@/lib/i18n/routing";
 export default function LanguageSwitcher({ locale }) {
   const pathname = usePathname();
 
+  const isBlogPage = pathname === "/blog" || pathname === "/blog/" || pathname.startsWith("/blog/");
+  if (isBlogPage) return null;
+
   const pathHasLocale = locales.some(
     (l) => pathname === `/${l}` || pathname === `/${l}/` || pathname.startsWith(`/${l}/`),
   );
-
-  if (!pathHasLocale) return null;
-
-  const pathWithoutLocale = stripLocaleFromPathname(pathname, locale);
+  const pathWithoutLocale = pathHasLocale ? stripLocaleFromPathname(pathname, locale) : "/";
 
   function switchHref(code) {
     if (pathWithoutLocale === "/") return localePath(code);
