@@ -17,6 +17,14 @@ const dlUrl = (url) => url || "";
 const fetchMediaByUrl = (mediaUrl) =>
   fetch(`${BACKEND_BASE}/fetch?target=${encodeURIComponent(mediaUrl)}&type=url`);
 
+const TAB_ICONS = {
+  video: "fa-video",
+  photo: "fa-image",
+  reels: "fa-film",
+  story: "fa-book-open",
+  album: "fa-images",
+};
+
 // ── DownloadBtn ───────────────────────────────────────────────────────────────
 function DownloadBtn({ url, filename, label = "Download" }) {
   const [busy, setBusy] = useState(false);
@@ -39,10 +47,10 @@ function DownloadBtn({ url, filename, label = "Download" }) {
     }
   };
   return (
-    <button className="btn btn-primary d-flex align-items-center gap-2" onClick={handle} disabled={busy}>
+    <button type="button" className="btn btn-primary d-flex align-items-center gap-2" onClick={handle} disabled={busy}>
       {busy
         ? <span className="spinner-border spinner-border-sm" role="status" />
-        : <i className="fas fa-download" />}
+        : <i className="fas fa-download" aria-hidden="true" />}
       {label}
     </button>
   );
@@ -51,19 +59,11 @@ function DownloadBtn({ url, filename, label = "Download" }) {
 // ── ResultSkeleton — LinkedIn-style ──────────────────────────────────────────
 function ResultSkeleton() {
   return (
-    <div className={s.resultCard} style={{ padding: 0, overflow: "hidden" }}>
-
-      {/* Video placeholder — 16:9 shimmer block */}
+    <div className={s.resultCard} style={{ padding: 0, overflow: "hidden" }} aria-hidden="true">
       <div className={s.skeletonVideo} />
-
-      {/* Content area */}
       <div style={{ padding: "20px 22px 22px" }}>
-
-        {/* Caption lines */}
         <div className={s.skeletonLine} style={{ width: "78%", marginBottom: 10 }} />
         <div className={s.skeletonLine} style={{ width: "52%", marginBottom: 22 }} />
-
-        {/* Button placeholders */}
         <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
           <div className={s.skeletonBtn} />
           <div className={s.skeletonBtn} style={{ width: 195 }} />
@@ -80,13 +80,11 @@ function VideoPlayer({ src, poster }) {
 
   const handlePlay = () => {
     setPlaying(true);
-    // small delay to let the video element mount
     setTimeout(() => videoRef.current?.play(), 60);
   };
 
   return (
     <div style={{ position: "relative", background: "#000", borderRadius: "14px", overflow: "hidden", lineHeight: 0 }}>
-      {/* ── Thumbnail + play button (before playing) ── */}
       {!playing && (
         <>
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -95,15 +93,12 @@ function VideoPlayer({ src, poster }) {
             alt="Video thumbnail"
             style={{ width: "100%", maxHeight: 420, objectFit: "cover", display: "block" }}
           />
-
-          {/* Dark scrim */}
           <div style={{
             position: "absolute", inset: 0,
             background: "linear-gradient(to bottom, rgba(0,0,0,.15) 0%, rgba(0,0,0,.05) 40%, rgba(0,0,0,.45) 100%)",
-          }} />
-
-          {/* Play button */}
+          }} aria-hidden="true" />
           <button
+            type="button"
             onClick={handlePlay}
             aria-label="Play video"
             style={{
@@ -125,32 +120,18 @@ function VideoPlayer({ src, poster }) {
               e.currentTarget.style.boxShadow = "0 8px 32px rgba(0,0,0,.35)";
             }}
           >
-            {/* Play SVG — gradient triangle */}
-            <svg width="28" height="32" viewBox="0 0 28 32" fill="none" style={{ marginLeft: 4 }}>
-              <path d="M3 2.5L25.5 16L3 29.5V2.5Z" fill="url(#playGrad)" />
-              <defs>
-                <linearGradient id="playGrad" x1="0" y1="0" x2="28" y2="32" gradientUnits="userSpaceOnUse">
-                  <stop stopColor="#833ab4" />
-                  <stop offset="0.5" stopColor="#fd1d1d" />
-                  <stop offset="1" stopColor="#fcb045" />
-                </linearGradient>
-              </defs>
-            </svg>
+            <i className="fas fa-play" aria-hidden="true" style={{ marginLeft: 4, fontSize: 28, color: "#833ab4" }} />
           </button>
-
-          {/* Duration badge (bottom-right) */}
           <div style={{
             position: "absolute", bottom: 10, right: 12,
             background: "rgba(0,0,0,.65)", color: "#fff",
             fontSize: 12, fontWeight: 700,
             padding: "3px 8px", borderRadius: 6, letterSpacing: ".5px",
-          }}>
+          }} aria-hidden="true">
             VIDEO
           </div>
         </>
       )}
-
-      {/* ── Actual video (after click) ── */}
       {playing && (
         <video
           ref={videoRef}
@@ -176,7 +157,7 @@ function ResultPanel({ result }) {
   const filename = `instagram-${media.shortcode || "media"}.${ext}`;
 
   return (
-    <div className={s.resultCard}>
+    <article className={s.resultCard} aria-label="Download result">
       <div className={s.resultMedia}>
         {media.is_video ? (
           <VideoPlayer src={videoSrc} poster={thumbSrc} />
@@ -204,27 +185,65 @@ function ResultPanel({ result }) {
           />
         )}
       </div>
-    </div>
+    </article>
   );
 }
 
 // ── Main component ─────────────────────────────────────────────────────────────
 const TABS = ["video", "photo", "reels", "story", "album"];
 
-const FAQ_LEFT = [
+const STEPS = [
+  { n: 1, cls: s.countBlue, circleCls: s.purpleBg, title: "Copy the Instagram URL", desc: "Open Instagram and copy the link of the content you want to download." },
+  { n: 2, cls: s.countBlue, circleCls: s.purpleBg, title: "Paste the Link", desc: "Paste the copied Instagram link into the input box above." },
+  { n: 3, cls: s.countPink, circleCls: s.pinkBg, title: "Click Download and Save", desc: "Click the download button and save the file to your device instantly." },
+];
+
+const FEATURES = [
+  { title: "Instagram Video Downloader", desc: "Download Instagram videos in MP4 format in high quality." },
+  { title: "Instagram Photo Downloader", desc: "Save Instagram photos in original quality." },
+  { title: "Instagram Reels Downloader", desc: "Download Instagram Reels videos quickly and easily." },
+  { title: "Instagram Story Downloader", desc: "Download Instagram Stories anonymously." },
+  { title: "IGTV Downloader", desc: "Save IGTV videos in high quality MP4 format." },
+  { title: "Carousel / Album Downloader", desc: "Download all images from Instagram carousel posts." },
+  { title: "Profile Downloader", desc: "Download profile picture and bio information." },
+  { title: "Highlights Downloader", desc: "Download and save Instagram Highlights." },
+];
+
+const BENEFITS = [
+  { title: "Fast Download", desc: "Download content in seconds with our super-fast servers." },
+  { title: "Works on All Devices", desc: "Works perfectly on mobile, tablet and desktop." },
+  { title: "High Quality Downloads", desc: "Get HD quality videos and photos with original clarity." },
+  { title: "No Login Required", desc: "No account or login needed. 100% hassle-free." },
+  { title: "Privacy and Security", desc: "We respect your privacy. Your data is safe and secure." },
+  { title: "No Watermark", desc: "Download clean content without any watermark or logo." },
+];
+
+const CONTENT_TYPES = [
+  "Videos", "Photos", "Reels", "Stories", "IGTV", "Carousel Posts", "Profile", "Highlights",
+];
+
+const PLATFORMS = ["iPhone", "Android", "Windows", "Mac"];
+
+const TRIPLE_INFO = [
+  { title: "Download Without Login", desc: "No login, no signup, no app installation. Just paste the link and download instantly." },
+  { title: "Download in High Quality", desc: "We provide the best available quality for all downloads. Enjoy HD videos every time." },
+  { title: "Is It Legal to Download Instagram Content?", desc: "This tool is for content you own or have permission to use. Please respect copyright laws." },
+];
+
+const FAQ_ITEMS = [
   { q: "What is an Instagram Downloader?", a: "A free online tool to download Instagram videos, photos, reels, stories, IGTV and more in high quality." },
-  { q: "Is Instagram Downloader free?",    a: "Yes, completely free with no hidden charges." },
+  { q: "Is Instagram Downloader free?", a: "Yes, completely free with no hidden charges." },
   { q: "How do I download Instagram videos?", a: "Copy the video link from Instagram, paste it into the box above and click Download." },
-  { q: "Can I download Instagram Reels?",  a: "Yes, you can download Instagram Reels in HD quality easily." },
+  { q: "Can I download Instagram Reels?", a: "Yes, you can download Instagram Reels in HD quality easily." },
   { q: "Can I download Instagram Stories?", a: "Yes, you can download Instagram Stories anonymously." },
-];
-const FAQ_RIGHT = [
-  { q: "Can I download Instagram photos?",      a: "Yes, in original quality." },
-  { q: "Do I need to log in?",                  a: "No login or account needed." },
+  { q: "Can I download Instagram photos?", a: "Yes, in original quality." },
+  { q: "Do I need to log in?", a: "No login or account needed." },
   { q: "Can I download private Instagram content?", a: "No, this tool only works with public Instagram content." },
-  { q: "Where are downloaded files saved?",     a: "Files go to your device's default Downloads folder." },
-  { q: "Does the tool store my links?",         a: "No, we do not store any of your links or files. Your privacy is safe." },
+  { q: "Where are downloaded files saved?", a: "Files go to your device's default Downloads folder." },
+  { q: "Does the tool store my links?", a: "No, we do not store any of your links or files. Your privacy is safe." },
 ];
+
+const HERO_BADGES = ["Fast & Free", "No Login", "High Quality"];
 
 export default function DownloaderTool() {
   const [activeTab, setActiveTab]   = useState("video");
@@ -235,7 +254,6 @@ export default function DownloaderTool() {
   const [error, setError]           = useState(null);
   const resultRef = useRef(null);
 
-  // Scroll to result area as soon as loading starts (shows skeleton immediately)
   useEffect(() => {
     if (!loading || !resultRef.current) return;
     setTimeout(() => {
@@ -244,7 +262,6 @@ export default function DownloaderTool() {
     }, 60);
   }, [loading]);
 
-  // Also scroll when result replaces skeleton (ensures full card is visible)
   useEffect(() => {
     if (!result || !resultRef.current) return;
     setTimeout(() => {
@@ -253,9 +270,8 @@ export default function DownloaderTool() {
     }, 120);
   }, [result]);
 
-  const toggleFaq = (side, idx) => {
-    const key = `${side}-${idx}`;
-    setOpenFaqs((prev) => ({ ...prev, [key]: !prev[key] }));
+  const toggleFaq = (idx) => {
+    setOpenFaqs((prev) => ({ ...prev, [idx]: !prev[idx] }));
   };
 
   const handleDownload = async () => {
@@ -283,164 +299,151 @@ export default function DownloaderTool() {
     }
   };
 
-  const iconPath = (name) => `/assets/downloader/icons/${name}`;
-  const imgPath  = (name) => `/assets/downloader/images/${name}`;
+  const faqMid = Math.ceil(FAQ_ITEMS.length / 2);
+  const faqColumns = [FAQ_ITEMS.slice(0, faqMid), FAQ_ITEMS.slice(faqMid)];
 
   return (
-    <div className={s.wrap}>
+    <main className={s.wrap} id="main-content">
 
-      {/* ── Hero ── */}
-      <section className={s.hero}>
+      {/* Hero + primary tool */}
+      <section className={s.hero} aria-labelledby="downloader-title">
         <div>
-          <h1>Instagram Downloader</h1>
+          <h1 id="downloader-title">Instagram Downloader</h1>
           <p className={s.heroCopy}>
             Download Instagram videos, photos, reels, stories and IGTV quickly, securely and in high quality. No login required.
           </p>
-          <div className={s.searchBox}>
+          <form
+            className={s.searchBox}
+            role="search"
+            aria-label="Instagram media download"
+            onSubmit={(e) => {
+              e.preventDefault();
+              handleDownload();
+            }}
+          >
             <div className={s.inputBox}>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={iconPath("link-purple.svg")} alt="" width={24} height={24} />
+              <label htmlFor="instagram-url" className="visually-hidden">Instagram URL</label>
+              <i className="fas fa-link" aria-hidden="true" style={{ width: 24, fontSize: 18, color: "#8f67ff", textAlign: "center" }} />
               <input
-                type="text"
+                id="instagram-url"
+                name="instagram-url"
+                type="url"
+                inputMode="url"
+                autoComplete="off"
                 placeholder="Paste Instagram URL here (e.g. https://www.instagram.com/p/...)"
                 value={url}
                 onChange={(e) => setUrl(e.target.value)}
-                onKeyDown={(e) => e.key === "Enter" && handleDownload()}
                 disabled={loading}
               />
             </div>
             <button
-              type="button"
+              type="submit"
               className={s.downloadBtn}
-              onClick={handleDownload}
               disabled={loading || !url.trim()}
             >
               {loading
-                ? <span className="spinner-border spinner-border-sm" role="status" />
+                ? <span className="spinner-border spinner-border-sm" role="status" aria-label="Loading" />
                 : (
                   <>
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={iconPath("download-pink.svg")} alt="" width={22} height={22} />
+                    <i className="fas fa-download" aria-hidden="true" style={{ fontSize: 18 }} />
                     <span>Download</span>
                   </>
                 )}
             </button>
-          </div>
+          </form>
 
-          {/* error — stays in hero for quick feedback */}
           {error && (
-            <div className={s.errorBox}>
-              <i className="fas fa-exclamation-circle" />
-              <span>{error}</span>
+            <div className={s.errorBox} role="alert">
+              <i className="fas fa-exclamation-circle" aria-hidden="true" />
+              <p style={{ margin: 0 }}>{error}</p>
             </div>
           )}
 
-          <div className={s.heroBadges}>
-            {[
-              { icon: "lightning-pink.svg",  label: "Fast & Free"    },
-              { icon: "lock-green.svg",       label: "No Login"       },
-              { icon: "hd-blue.svg",          label: "High Quality"   },
-            ].map(({ icon, label }) => (
-              <div key={label} className={s.badge}>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={iconPath(icon)} alt="" width={20} height={20} />
-                <span>{label}</span>
-              </div>
+          <ul className={`${s.heroBadges} ${s.listReset}`} aria-label="Key highlights">
+            {HERO_BADGES.map((label) => (
+              <li key={label} className={s.badge}>{label}</li>
             ))}
-          </div>
+          </ul>
         </div>
 
-        <div className={`${s.heroRight} ${s.card}`}>
-          <div className={s.previewTabs}>
+        <aside className={`${s.heroRight} ${s.card}`} aria-label="Supported content types preview">
+          <nav className={s.previewTabs} aria-label="Content type tabs">
             {TABS.map((t) => (
               <button
                 key={t}
+                type="button"
                 className={`${s.tab}${activeTab === t ? ` ${s.tabActive}` : ""}`}
+                aria-pressed={activeTab === t}
                 onClick={() => setActiveTab(t)}
               >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={iconPath(`${t === "video" ? "video-dark" : t === "photo" ? "photo-green" : t === "reels" ? "reels-purple" : t === "story" ? "story-orange" : "album-violet"}.svg`)} alt={t} width={36} height={36} />
+                <i className={`fas ${TAB_ICONS[t]}`} aria-hidden="true" style={{ width: 36, height: 36, fontSize: 22, display: "grid", placeItems: "center" }} />
                 <span style={{ textTransform: "capitalize" }}>{t}</span>
               </button>
             ))}
-          </div>
-          <div className={s.thumbStrip}>
+          </nav>
+          <div className={s.thumbStrip} role="group" aria-label="Content preview thumbnails">
             {TABS.map((t) => (
               <button
                 key={t}
+                type="button"
                 className={`${s.thumb}${activeTab === t ? ` ${s.thumbActive}` : ""}`}
+                aria-pressed={activeTab === t}
+                aria-label={`Preview ${t}`}
                 onClick={() => setActiveTab(t)}
               >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={imgPath(`card-${t === "photo" ? "photo" : t === "reels" ? "reels" : t === "story" ? "story" : t === "album" ? "album" : "video"}.png`)} alt={t} />
+                <span className={s.thumbPlaceholder} aria-hidden="true" />
               </button>
             ))}
           </div>
-        </div>
+        </aside>
       </section>
 
-      {/* ── Result — skeleton while loading, real card when done ── */}
       {(loading || result) && (
-        <div
+        <section
           ref={resultRef}
+          aria-live="polite"
+          aria-busy={loading}
+          aria-label="Download result"
           style={{ scrollMarginTop: 90, padding: "32px 0 8px" }}
         >
           <div style={{ maxWidth: 620, margin: "0 auto" }}>
             {loading ? <ResultSkeleton /> : <ResultPanel result={result} />}
           </div>
-        </div>
+        </section>
       )}
 
-      {/* ── Mid-page ad ── */}
       <AdUnit />
 
-      {/* ── Intro ── */}
-      <section className={`${s.section} ${s.introBlock} ${s.textCenter}`}>
-        <h2>Download Instagram Videos, Photos, Reels, Stories and IGTV</h2>
+      {/* Introduction */}
+      <section className={`${s.section} ${s.introBlock} ${s.textCenter}`} aria-labelledby="intro-heading">
+        <h2 id="intro-heading">Download Instagram Videos, Photos, Reels, Stories and IGTV</h2>
         <p>Our tool supports all major Instagram content types. Just paste the link and download in high quality with one click.</p>
       </section>
 
-      {/* ── Steps ── */}
-      <section className={s.section}>
-        <h2 className={s.textCenter}>How to Download from Instagram?</h2>
-        <div className={s.stepsGrid}>
-          {[
-            { n: 1, cls: s.countBlue, circleCls: s.purpleBg, icon: "link-purple.svg",           title: "Copy the Instagram URL",     desc: "Open Instagram and copy the link of the content you want to download." },
-            { n: 2, cls: s.countBlue, circleCls: s.purpleBg, icon: "paste-clipboard-purple.svg", title: "Paste the Link",             desc: "Paste the copied Instagram link into the input box above." },
-            { n: 3, cls: s.countPink, circleCls: s.pinkBg,   icon: "download-pink.svg",          title: "Click Download and Save",    desc: "Click the download button and save the file to your device instantly." },
-          ].map(({ n, cls, circleCls, icon, title, desc }) => (
-            <article key={n} className={`${s.infoCard} ${s.card}`}>
-              <span className={`${s.count} ${cls}`}>{n}</span>
-              <div className={`${s.iconCircle} ${circleCls}`}>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={iconPath(icon)} alt={title} width={38} height={38} />
-              </div>
-              <h3>{title}</h3>
-              <p>{desc}</p>
-            </article>
+      {/* How It Works */}
+      <section className={s.section} aria-labelledby="how-it-works-heading">
+        <h2 id="how-it-works-heading" className={s.textCenter}>How to Download from Instagram?</h2>
+        <ol className={`${s.stepsGrid} ${s.listReset}`}>
+          {STEPS.map(({ n, cls, circleCls, title, desc }) => (
+            <li key={n}>
+              <article className={`${s.infoCard} ${s.card}`}>
+                <span className={`${s.count} ${cls}`} aria-hidden="true">{n}</span>
+                <div className={`${s.iconCircle} ${circleCls}`} aria-hidden="true" />
+                <h3>{title}</h3>
+                <p>{desc}</p>
+              </article>
+            </li>
           ))}
-        </div>
+        </ol>
       </section>
 
-      {/* ── Features ── */}
-      <section className={s.section}>
-        <h2 className={s.textCenter}>Instagram Downloader Features</h2>
+      {/* Key Features */}
+      <section className={s.section} aria-labelledby="features-heading">
+        <h2 id="features-heading" className={s.textCenter}>Instagram Downloader Features</h2>
         <div className={s.featureGrid}>
-          {[
-            { icon: "feature-video-pink.svg",       title: "Instagram Video Downloader",    desc: "Download Instagram videos in MP4 format in high quality." },
-            { icon: "feature-photo-blue.svg",       title: "Instagram Photo Downloader",    desc: "Save Instagram photos in original quality." },
-            { icon: "feature-reels-orange.svg",     title: "Instagram Reels Downloader",    desc: "Download Instagram Reels videos quickly and easily." },
-            { icon: "feature-story-purple.svg",     title: "Instagram Story Downloader",    desc: "Download Instagram Stories anonymously." },
-            { icon: "feature-igtv-orange.svg",      title: "IGTV Downloader",               desc: "Save IGTV videos in high quality MP4 format." },
-            { icon: "feature-carousel-green.svg",   title: "Carousel / Album Downloader",   desc: "Download all images from Instagram carousel posts." },
-            { icon: "feature-profile-blue.svg",     title: "Profile Downloader",            desc: "Download profile picture and bio information." },
-            { icon: "feature-highlights-magenta.svg",title: "Highlights Downloader",        desc: "Download and save Instagram Highlights." },
-          ].map(({ icon, title, desc }) => (
+          {FEATURES.map(({ title, desc }) => (
             <article key={title} className={`${s.featureCard} ${s.card}`}>
-              <div className={s.smallIcon}>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={iconPath(icon)} alt={title} />
-              </div>
+              <div className={s.smallIcon} aria-hidden="true" />
               <h3>{title}</h3>
               <p>{desc}</p>
             </article>
@@ -448,23 +451,13 @@ export default function DownloaderTool() {
         </div>
       </section>
 
-      {/* ── Benefits ── */}
-      <section className={s.section}>
-        <h2 className={s.textCenter}>Why Use Our Instagram Downloader?</h2>
+      {/* Benefits */}
+      <section className={s.section} aria-labelledby="benefits-heading">
+        <h2 id="benefits-heading" className={s.textCenter}>Why Use Our Instagram Downloader?</h2>
         <div className={s.benefitGrid}>
-          {[
-            { icon: "lightning-pink.svg", title: "Fast Download",          desc: "Download content in seconds with our super-fast servers." },
-            { icon: "device-purple.svg",  title: "Works on All Devices",   desc: "Works perfectly on mobile, tablet and desktop." },
-            { icon: "hd-blue.svg",        title: "High Quality Downloads", desc: "Get HD quality videos and photos with original clarity." },
-            { icon: "lock-green.svg",     title: "No Login Required",      desc: "No account or login needed. 100% hassle-free." },
-            { icon: "shield-teal.svg",    title: "Privacy and Security",   desc: "We respect your privacy. Your data is safe and secure." },
-            { icon: "no-watermark-red.svg",title: "No Watermark",          desc: "Download clean content without any watermark or logo." },
-          ].map(({ icon, title, desc }) => (
+          {BENEFITS.map(({ title, desc }) => (
             <article key={title} className={`${s.benefit} ${s.card}`}>
-              <div className={s.tinyIcon}>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={iconPath(icon)} alt={title} />
-              </div>
+              <div className={s.tinyIcon} aria-hidden="true" />
               <h3>{title}</h3>
               <p>{desc}</p>
             </article>
@@ -472,79 +465,80 @@ export default function DownloaderTool() {
         </div>
       </section>
 
-      {/* ── Supported types ── */}
-      <section className={s.section}>
-        <h2 className={s.textCenter}>Supported Instagram Content Types</h2>
-        <div className={s.pillRow}>
-          {[
-            { icon: "videos-pill-pink.svg",    label: "Videos"          },
-            { icon: "photos-pill-green.svg",   label: "Photos"          },
-            { icon: "reels-pill-purple.svg",   label: "Reels"           },
-            { icon: "stories-pill-orange.svg", label: "Stories"         },
-            { icon: "igtv-pill-orange.svg",    label: "IGTV"            },
-            { icon: "carousel-pill-blue.svg",  label: "Carousel Posts"  },
-            { icon: "profile-pill-blue.svg",   label: "Profile"         },
-            { icon: "highlights-pill-pink.svg",label: "Highlights"      },
-          ].map(({ icon, label }) => (
-            <div key={label} className={s.pill}>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={iconPath(icon)} alt={label} width={24} height={24} />
-              {label}
-            </div>
+      {/* Supported content types */}
+      <section className={s.section} aria-labelledby="content-types-heading">
+        <h2 id="content-types-heading" className={s.textCenter}>Supported Instagram Content Types</h2>
+        <ul className={`${s.pillRow} ${s.listReset}`}>
+          {CONTENT_TYPES.map((label) => (
+            <li key={label} className={s.pill}>{label}</li>
           ))}
-        </div>
+        </ul>
       </section>
 
-      {/* ── Device section ── */}
-      <section className={`${s.section} ${s.deviceSection}`}>
-        <div className={`${s.deviceImage} ${s.card}`}>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={imgPath("devices.png")} alt="Instagram Downloader for mobile and desktop" />
+      {/* Device compatibility */}
+      <section className={`${s.section} ${s.deviceSection}`} aria-labelledby="devices-heading">
+        <div className={`${s.deviceImage} ${s.card}`} aria-hidden="true">
+          <span className={s.devicePlaceholder} />
         </div>
         <div>
-          <h2>Instagram Downloader for Mobile, Desktop, iPhone and Android</h2>
+          <h2 id="devices-heading">Instagram Downloader for Mobile, Desktop, iPhone and Android</h2>
           <p className={s["deviceCopy p"]}>
             Our tool works seamlessly on all devices and browsers. Whether you&apos;re using an iPhone, Android phone, tablet or computer, you can download Instagram content anytime, anywhere.
           </p>
-          <div className={s.platformList}>
-            {["iPhone","Android","Windows","Mac"].map((p) => <span key={p}>{p}</span>)}
-          </div>
+          <ul className={`${s.platformList} ${s.listReset}`} aria-label="Supported platforms">
+            {PLATFORMS.map((p) => <li key={p}>{p}</li>)}
+          </ul>
         </div>
       </section>
 
-      {/* ── Triple info ── */}
-      <section className={s.section}>
+      {/* Why Choose Us */}
+      <section className={s.section} aria-labelledby="why-choose-heading">
+        <h2 id="why-choose-heading" className={s.textCenter}>Why Choose Us</h2>
         <div className={s.tripleGrid}>
-          {[
-            { icon: "lock-info-purple.svg",  title: "Download Without Login",                     desc: "No login, no signup, no app installation. Just paste the link and download instantly." },
-            { icon: "hd-info-blue.svg",      title: "Download in High Quality",                   desc: "We provide the best available quality for all downloads. Enjoy HD videos every time." },
-            { icon: "shield-info-green.svg", title: "Is It Legal to Download Instagram Content?", desc: "This tool is for content you own or have permission to use. Please respect copyright laws." },
-          ].map(({ icon, title, desc }) => (
+          {TRIPLE_INFO.map(({ title, desc }) => (
             <article key={title} className={`${s.tripleCard} ${s.card}`}>
-              <div className={s.tripleHead}>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={iconPath(icon)} alt={title} width={54} height={54} />
+              <header className={s.tripleHead}>
+                <div aria-hidden="true" style={{ width: 54, height: 54, flexShrink: 0 }} />
                 <h3>{title}</h3>
-              </div>
+              </header>
               <p>{desc}</p>
             </article>
           ))}
         </div>
       </section>
 
-      {/* ── FAQ ── */}
-      <section className={s.section}>
-        <h2 className={s.textCenter}>Frequently Asked Questions</h2>
+      {/* FAQs */}
+      <section className={s.section} aria-labelledby="faq-heading">
+        <h2 id="faq-heading" className={s.textCenter}>Frequently Asked Questions</h2>
         <div className={s.faqGrid}>
-          {[FAQ_LEFT, FAQ_RIGHT].map((list, side) => (
-            <div key={side} className={s.faqCol}>
+          {faqColumns.map((list, side) => (
+            <div key={side} className={s.faqCol} role="list">
               {list.map(({ q, a }, idx) => {
-                const open = !!openFaqs[`${side}-${idx}`];
+                const globalIdx = side === 0 ? idx : idx + faqMid;
+                const open = !!openFaqs[globalIdx];
+                const panelId = `faq-panel-${globalIdx}`;
+                const headingId = `faq-heading-${globalIdx}`;
                 return (
-                  <div key={idx} className={`${s.faqItem}${open ? ` ${s.faqOpen}` : ""}`}>
-                    <button className={s.faqQ} onClick={() => toggleFaq(side, idx)}>{q}</button>
-                    <div className={s.faqA}><p>{a}</p></div>
-                  </div>
+                  <article
+                    key={globalIdx}
+                    className={`${s.faqItem}${open ? ` ${s.faqOpen}` : ""}`}
+                    role="listitem"
+                  >
+                    <h3 id={headingId} className={s.faqHeading}>
+                      <button
+                        type="button"
+                        className={s.faqQ}
+                        aria-expanded={open}
+                        aria-controls={panelId}
+                        onClick={() => toggleFaq(globalIdx)}
+                      >
+                        {q}
+                      </button>
+                    </h3>
+                    <div id={panelId} className={s.faqA} role="region" aria-labelledby={headingId}>
+                      <p>{a}</p>
+                    </div>
+                  </article>
                 );
               })}
             </div>
@@ -552,6 +546,6 @@ export default function DownloaderTool() {
         </div>
       </section>
 
-    </div>
+    </main>
   );
 }
