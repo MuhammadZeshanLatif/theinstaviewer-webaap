@@ -1,12 +1,34 @@
+import fs from "node:fs";
+import path from "node:path";
 import { listBlogPostSlugs } from "@/lib/blogContent";
 import { blogPostCanonicalUrl } from "@/lib/blogMetaOverrides";
 import { locales, localeBlogLocales } from "@/lib/i18n/config";
 import { localePath } from "@/lib/i18n/routing";
+import { STATIC_HTML_ROOT } from "@/lib/staticRoot";
 
 export const dynamic = "force-static";
 
 const BASE = "https://theinstaviewer.com";
 const NOW = new Date().toISOString();
+
+function fileMtime(relativePath) {
+  try {
+    const full = path.join(STATIC_HTML_ROOT, relativePath);
+    return fs.statSync(full).mtime.toISOString();
+  } catch {
+    return NOW;
+  }
+}
+
+function blogFileMtime(slugParts) {
+  try {
+    const rel = slugParts.join("/");
+    const full = path.join(STATIC_HTML_ROOT, "blog", rel.endsWith(".html") ? rel : `${rel}.html`);
+    return fs.statSync(full).mtime.toISOString();
+  } catch {
+    return NOW;
+  }
+}
 
 const STATIC_PAGES = [
   { path: "", priority: "1.00", changefreq: "daily" },
@@ -27,20 +49,30 @@ export default function sitemap() {
 
   urls.push({
     url: siteUrl("/"),
-    lastModified: NOW,
+    lastModified: fileMtime("index.html"),
     changeFrequency: "daily",
     priority: 1.0,
   });
 
+  const LEGACY_FILES = {
+    "": (locale) => locale === "en" ? "index.html" : `${locale}/index.html`,
+    about: () => "about.html",
+    contact: () => "contact.html",
+    viewer: (locale) => locale === "en" ? "index.html" : `${locale}/index.html`,
+    "instagram-downloader": (locale) => locale === "en" ? "index.html" : `${locale}/index.html`,
+    "privacy-policy": () => "privacy.html",
+    terms: () => "terms.html",
+  };
+
   for (const locale of locales) {
     for (const page of STATIC_PAGES) {
-      // English home is already listed as / — skip duplicate /en/.
       if (locale === "en" && !page.path) continue;
 
-      const path = page.path ? localePath(locale, page.path) : localePath(locale);
+      const urlPath = page.path ? localePath(locale, page.path) : localePath(locale);
+      const legacyFile = LEGACY_FILES[page.path]?.(locale);
       urls.push({
-        url: siteUrl(path),
-        lastModified: NOW,
+        url: siteUrl(urlPath),
+        lastModified: legacyFile ? fileMtime(legacyFile) : NOW,
         changeFrequency: page.changefreq,
         priority: parseFloat(page.priority),
       });
@@ -58,7 +90,7 @@ export default function sitemap() {
 
   urls.push({
     url: siteUrl("/blog/"),
-    lastModified: NOW,
+    lastModified: fileMtime("blog/index.html"),
     changeFrequency: "daily",
     priority: 0.9,
   });
@@ -67,7 +99,7 @@ export default function sitemap() {
     const relativePath = slug.join("/");
     urls.push({
       url: blogPostCanonicalUrl(relativePath),
-      lastModified: NOW,
+      lastModified: blogFileMtime(slug),
       changeFrequency: "weekly",
       priority: 0.8,
     });

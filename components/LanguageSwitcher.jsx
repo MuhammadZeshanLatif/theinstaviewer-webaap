@@ -11,10 +11,12 @@ export default function LanguageSwitcher({ locale }) {
   const pathHasLocale = locales.some(
     (l) => pathname === `/${l}` || pathname === `/${l}/` || pathname.startsWith(`/${l}/`),
   );
-  const pathWithoutLocale = pathHasLocale ? stripLocaleFromPathname(pathname, locale) : null;
+
+  if (!pathHasLocale) return null;
+
+  const pathWithoutLocale = stripLocaleFromPathname(pathname, locale);
 
   function switchHref(code) {
-    if (pathWithoutLocale === null) return pathname;
     if (pathWithoutLocale === "/") return localePath(code);
     const sub = pathWithoutLocale.replace(/^\/+|\/+$/g, "");
     return localePath(code, sub);

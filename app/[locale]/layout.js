@@ -64,15 +64,6 @@ export default async function LocaleLayout({ children, params }) {
             gtag('config', 'G-EL175TZEBS');
           `}
         </Script>
-        <Script src="https://www.googletagmanager.com/gtag/js?id=G-QQDTSM7DM0" strategy="afterInteractive" />
-        <Script id="ga-2" strategy="afterInteractive">
-          {`
-            window.dataLayer = window.dataLayer || [];
-            function gtag(){dataLayer.push(arguments);}
-            gtag('js', new Date());
-            gtag('config', 'G-QQDTSM7DM0');
-          `}
-        </Script>
       </body>
     </html>
   );

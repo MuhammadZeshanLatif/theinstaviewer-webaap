@@ -48,6 +48,11 @@ RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_URI} ^/blog/.+/$
 RewriteRule ^blog/(.+)/$ /blog/$1.html [R=301,L]
 
+# ---- Blog category renames (old slugs → canonical slugs) ----
+RewriteRule ^blog/Digital%20life/(.*)$ /blog/digital-life/$1 [R=301,L]
+RewriteRule ^blog/Digital\slife/(.*)$ /blog/digital-life/$1 [R=301,L]
+RewriteRule ^blog/advise/(.*)$ /blog/advice/$1 [R=301,L]
+
 # ---- Legacy .html URLs → clean locale-prefixed routes ----
 RewriteRule ^about\.html$ /en/about/ [R=301,L]
 RewriteRule ^contact\.html$ /en/contact/ [R=301,L]

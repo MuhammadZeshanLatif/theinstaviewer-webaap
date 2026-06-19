@@ -69,17 +69,17 @@ const BLOG_POST_META_OVERRIDES = {
     description:
       "Discover the latest Instagram carousel trends for 2026 and learn how to create scroll-stopping posts that improve reach and engagement.",
   },
-  "advise/how-android-security-features-protect-social-media-accounts.html": {
+  "advice/how-android-security-features-protect-social-media-accounts.html": {
     title: "Android Security for Social Media Accounts",
     description:
       "Learn how Android security features help protect social media accounts, privacy, logins, and personal data from common risks.",
   },
-  "advise/how-to-optimize-your-pc-for-faster-instagram-video-rendering.html": {
+  "advice/how-to-optimize-your-pc-for-faster-instagram-video-rendering.html": {
     title: "Optimize Your PC for Instagram Video Rendering",
     description:
       "Learn how to optimize your PC for faster Instagram video rendering, smoother editing, better speed, and improved performance.",
   },
-  "advise/how-to-skyrocket-your-instagram-story-views.html": {
+  "advice/how-to-skyrocket-your-instagram-story-views.html": {
     title: "How to Skyrocket Instagram Story Views",
     description:
       "Learn practical ways to increase Instagram story views with better content timing, engagement tactics, hashtags, and audience insights.",
@@ -99,7 +99,7 @@ const BLOG_POST_META_OVERRIDES = {
     description:
       "Discover useful ManyChat features that help build stronger Instagram connections, automate replies, and improve audience engagement.",
   },
-  "Digital life/how-people-manage-time-privacy-and-digital-access-in-everyday-online-life.html": {
+  "digital-life/how-people-manage-time-privacy-and-digital-access-in-everyday-online-life.html": {
     title: "Managing Time, Privacy and Digital Access",
     description:
       "Learn how people manage time, privacy, digital access, and everyday online habits across apps, platforms, and connected devices.",
@@ -195,6 +195,53 @@ function applyOverrides(relativePath, rawHtml) {
   return html;
 }
 
+function extractMeta(html, tag) {
+  const m = html.match(new RegExp(`<meta\\s+(?:name|property)="${tag}"\\s+content="([^"]*)"`, "i"));
+  return m?.[1]?.trim() ?? "";
+}
+function extractTitle(html) {
+  const m = html.match(/<title>([\s\S]*?)<\/title>/i);
+  return m?.[1]?.trim().replace(/\s+/g, " ") ?? "";
+}
+function extractOgImage(html) {
+  return extractMeta(html, "og:image") || "";
+}
+
+function injectBlogPostingSchema(html, relativePath) {
+  const title = extractTitle(html);
+  const description = extractMeta(html, "description");
+  const author = extractMeta(html, "author") || "TheInstaViewer";
+  const ogImage = extractOgImage(html);
+  const canonical = blogPostCanonicalUrl(relativePath);
+  const filePath = path.join(LEGACY_BLOG, relativePath);
+  const stat = fs.statSync(filePath);
+  const dateModified = stat.mtime.toISOString().split("T")[0];
+
+  const schema = {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    headline: title,
+    description,
+    url: canonical,
+    mainEntityOfPage: { "@type": "WebPage", "@id": canonical },
+    author: { "@type": "Person", name: author },
+    publisher: {
+      "@type": "Organization",
+      name: "TheInstaViewer",
+      logo: {
+        "@type": "ImageObject",
+        url: `${SITE}/assets/images/TheInstaViewer-logo.webp`,
+      },
+    },
+    dateModified,
+  };
+  if (ogImage) schema.image = ogImage.startsWith("http") ? ogImage : `${SITE}${ogImage.startsWith("/") ? ogImage : `/${ogImage}`}`;
+
+  const tag = `<script type="application/ld+json">${JSON.stringify(schema)}</script>`;
+  if (html.includes("application/ld+json")) return html;
+  return html.replace(/<\/head>/i, `${tag}\n</head>`);
+}
+
 function walkArticles(relativeDir, files = []) {
   const dirPath = path.join(LEGACY_BLOG, relativeDir);
   for (const entry of fs.readdirSync(dirPath, { withFileTypes: true })) {
@@ -224,6 +271,7 @@ for (const relativePath of articles) {
   const raw = fs.readFileSync(path.join(LEGACY_BLOG, relativePath), "utf-8");
   let html = normalizeBlogArticlePage(raw);
   html = applyOverrides(relativePath, html);
+  html = injectBlogPostingSchema(html, relativePath);
 
   const dest = path.join(PUBLIC_BLOG, relativePath);
   fs.mkdirSync(path.dirname(dest), { recursive: true });
@@ -232,3 +280,21 @@ for (const relativePath of articles) {
 }
 
 console.log(`Synced ${count} blog articles to public/blog/`);
+
+const now = new Date();
+const futureWarnings = [];
+for (const relativePath of articles) {
+  const raw = fs.readFileSync(path.join(LEGACY_BLOG, relativePath), "utf-8");
+  const dateMatch = raw.match(/"datePublished"\s*:\s*"([^"]+)"/);
+  if (dateMatch) {
+    const pubDate = new Date(dateMatch[1]);
+    if (pubDate > now) {
+      futureWarnings.push(`  ${relativePath}: datePublished=${dateMatch[1]}`);
+    }
+  }
+}
+if (futureWarnings.length > 0) {
+  console.warn(`\n⚠ WARNING: ${futureWarnings.length} blog post(s) have future datePublished values:`);
+  futureWarnings.forEach((w) => console.warn(w));
+  console.warn("These dates may appear suspicious to search engines.\n");
+}

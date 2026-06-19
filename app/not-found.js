@@ -7,7 +7,12 @@ export const metadata = {
 
 export default function NotFound() {
   return (
-    <>
+    <html lang="en" dir="ltr">
+      <head>
+        <meta charSet="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+      </head>
+      <body style={{ margin: 0 }}>
       <style>{`
         .nf-body {
           font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
@@ -98,6 +103,7 @@ export default function NotFound() {
           <Link href="/en/" className="nf-btn">Return to Homepage</Link>
         </div>
       </div>
-    </>
+      </body>
+    </html>
   );
 }

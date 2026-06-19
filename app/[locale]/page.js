@@ -11,7 +11,7 @@ const OG_IMAGE = `${SITE_ORIGIN}/assets/images/TheInstaViewer-logo.webp`;
 const EN_HOME_META = {
   title: "Instagram Story Viewer & Downloader | TheInstaViewer",
   description:
-    "Free Watch Instagram stories as an unknown, download stories and posts for free, and browse without sign up. A fast story viewer just like anonyIG.",
+    "Watch and download Instagram stories anonymously — free, no login, no sign-up. Fast, private story viewer with downloads for photos, reels & posts.",
   ogDescription: "Watch and download Instagram stories anonymously, for free. No login required.",
 };
 

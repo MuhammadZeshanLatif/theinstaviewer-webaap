@@ -3,14 +3,16 @@
   "@graph": [
     {
       "@type": "Organization",
+      "@id": "https://theinstaviewer.com/#organization",
       "name": "TheInstaViewer",
       "url": "https://theinstaviewer.com",
       "logo": "https://theinstaviewer.com/assets/images/TheInstaViewer-logo.webp",
       "description": "Anonymous Instagram story viewer and downloader",
       "sameAs": [
-        "https://facebook.com/TheInstaViewer",
-        "https://twitter.com/TheInstaViewer",
-        "https://instagram.com/TheInstaViewer"
+        "https://x.com/TheInstaViewer",
+        "https://www.facebook.com/profile.php?id=61582126665919",
+        "https://www.instagram.com/theinstaviewers7/",
+        "https://www.pinterest.com/theinstaviewer/"
       ],
       "contactPoint": {
         "@type": "ContactPoint",
@@ -20,6 +22,7 @@
     },
     {
       "@type": "WebSite",
+      "@id": "https://theinstaviewer.com/#website",
       "url": "https://theinstaviewer.com",
       "name": "TheInstaViewer",
       "potentialAction": {
@@ -110,7 +113,7 @@
     "name": "Instagram Story Viewer Anonymous Login Free",
     "description": "Watch Instagram stories anonymously without login using TheInstaViewer.",
     "url": "https://theinstaviewer.com/assets/images/pics/instagram-story-viewer-anonymous-login-free.webp",
-    "uploadDate": "2026-10-02T00:00:00+05:00",
+    "uploadDate": "2025-06-01T00:00:00+05:00",
     "inLanguage": "en",
     "keywords": "Instagram story viewer, anonymous Instagram viewer, TheInstaViewer, story viewer free",
     "publisher": {
@@ -127,7 +130,7 @@
     "name": "Instant Access Private Instagram Story Viewer",
     "description": "Access Instagram stories instantly and privately with TheInstaViewer.",
     "url": "https://theinstaviewer.com/assets/images/pics/instant-access-private-instagram-story-viewer.webp",
-    "uploadDate": "2026-10-02T00:00:00+05:00",
+    "uploadDate": "2025-06-01T00:00:00+05:00",
     "inLanguage": "en",
     "keywords": "private Instagram story viewer, TheInstaViewer, instant story access, anonymous viewing",
     "publisher": {
@@ -144,7 +147,7 @@
     "name": "Fast Secure Limitless Instagram Story Viewer",
     "description": "Experience fast, secure, and limitless Instagram story viewing at TheInstaViewer.",
     "url": "https://theinstaviewer.com/assets/images/pics/fast-secure-limitless-instagram-story-viewer.webp",
-    "uploadDate": "2026-10-02T00:00:00+05:00",
+    "uploadDate": "2025-06-01T00:00:00+05:00",
     "inLanguage": "en",
     "keywords": "fast Instagram viewer, secure story viewer, limitless story watching, TheInstaViewer",
     "publisher": {
@@ -161,7 +164,7 @@
     "name": "Join Millions Instagram Story Viewer",
     "description": "Millions trust TheInstaViewer for anonymous Instagram story viewing.",
     "url": "https://theinstaviewer.com/assets/images/pics/join-millions-instagram-story-viewer.webp",
-    "uploadDate": "2026-10-02T00:00:00+05:00",
+    "uploadDate": "2025-06-01T00:00:00+05:00",
     "inLanguage": "en",
     "keywords": "millions users, TheInstaViewer trusted, anonymous story viewer, Instagram viewer tool",
     "publisher": {
@@ -178,7 +181,7 @@
     "name": "TheInstaViewer Anonymous Story Viewer",
     "description": "TheInstaViewer is the #1 platform to view Instagram stories anonymously.",
     "url": "https://theinstaviewer.com/assets/images/pics/theinstaviewer-com-anonymous-story-viewer.webp",
-    "uploadDate": "2026-10-02T00:00:00+05:00",
+    "uploadDate": "2025-06-01T00:00:00+05:00",
     "inLanguage": "en",
     "keywords": "TheInstaViewer, anonymous story viewer, Instagram story viewer, private story viewing",
     "publisher": {
@@ -195,7 +198,7 @@
     "name": "Watch Smarter Freely Instagram Story Viewer",
     "description": "Watch Instagram stories smarter and freely with TheInstaViewer.",
     "url": "https://theinstaviewer.com/assets/images/pics/watch-smarter-freely-instagram-story-viewer.webp",
-    "uploadDate": "2026-10-02T00:00:00+05:00",
+    "uploadDate": "2025-06-01T00:00:00+05:00",
     "inLanguage": "en",
     "keywords": "watch Instagram stories free, TheInstaViewer, smart story viewer, free story access",
     "publisher": {
