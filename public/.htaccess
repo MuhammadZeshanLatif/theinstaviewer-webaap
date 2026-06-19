@@ -35,8 +35,11 @@ RewriteCond %{REQUEST_URI} !\.html$
 RewriteCond %{REQUEST_URI} ^/(en|es|fr|de|it|ar|tr|vi|pt-BR|ko)/[^.?]*[^/]$
 RewriteRule ^ %{REQUEST_URI}/ [R=301,L]
 
-# ---- Blog index trailing slash ----
-RewriteRule ^blog$ /blog/ [R=301,L]
+# ---- Blog index → locale-prefixed ----
+RewriteRule ^blog/?$ /en/blog/ [R=301,L]
+
+# ---- Legacy /blogs/ → /blog/ (old route name) ----
+RewriteRule ^(en|es|fr|de|it|ar|tr|vi|pt-BR|ko)/blogs/?$ /$1/blog/ [R=301,L]
 
 # ---- Blog subfolders only (never add slash to .html articles) ----
 RewriteCond %{REQUEST_URI} !\.html$
@@ -58,7 +61,7 @@ RewriteRule ^about\.html$ /en/about/ [R=301,L]
 RewriteRule ^contact\.html$ /en/contact/ [R=301,L]
 RewriteRule ^privacy\.html$ /en/privacy-policy/ [R=301,L]
 RewriteRule ^terms\.html$ /en/terms/ [R=301,L]
-RewriteRule ^blog/index\.html$ /blog/ [R=301,L]
+RewriteRule ^blog/index\.html$ /en/blog/ [R=301,L]
 
 # ---- Redirect /instagram-downloader/{locale} → /{locale}/instagram-downloader/ ----
 RewriteRule ^instagram-downloader/(en|es|fr|de|it|ar|tr|vi|pt-BR|ko)/?$ /$1/instagram-downloader/ [R=301,L]

@@ -1,11 +1,8 @@
 import { notFound } from "next/navigation";
 import PageHtml from "@/components/PageHtml";
+import BlogIndexBoot from "@/components/BlogIndexBoot";
 import { getBlogIndexContent } from "@/lib/blogContent";
 import { getBlogIndexMetadata, toNextMetadata } from "@/lib/blogMetadata";
-
-export function generateStaticParams() {
-  return [{ slug: [] }];
-}
 
 export async function generateMetadata() {
   return toNextMetadata(getBlogIndexMetadata());
@@ -28,6 +25,7 @@ export default async function BlogPage() {
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: meta.schema }} />
       ) : null}
       <PageHtml html={html} />
+      <BlogIndexBoot />
     </>
   );
 }

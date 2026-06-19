@@ -35,7 +35,7 @@ export default function Header({ locale, messages, activePage }) {
                 </Link>
               </li>
               <li className="nav-item">
-                <Link className={`nav-link${activePage === "blog" ? " active" : ""}`} href="/blog/" prefetch>
+                <Link className={`nav-link${activePage === "blog" ? " active" : ""}`} href={localePath(locale, "blog")} prefetch>
                   {messages.nav.blog}
                 </Link>
               </li>

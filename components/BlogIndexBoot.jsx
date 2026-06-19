@@ -31,7 +31,7 @@ function loadScript(src) {
 }
 
 function isBlogIndexPath(pathname) {
-  return pathname === "/blog" || pathname === "/blog/";
+  return pathname === "/blog" || pathname === "/blog/" || /^\/[a-z]{2}(-[A-Z]{2})?\/blog\/?$/.test(pathname);
 }
 
 export default function BlogIndexBoot() {

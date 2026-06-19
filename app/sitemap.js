@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { listBlogPostSlugs } from "@/lib/blogContent";
 import { blogPostCanonicalUrl } from "@/lib/blogMetaOverrides";
-import { locales, localeBlogLocales } from "@/lib/i18n/config";
+import { locales } from "@/lib/i18n/config";
 import { localePath } from "@/lib/i18n/routing";
 import { STATIC_HTML_ROOT } from "@/lib/staticRoot";
 
@@ -34,6 +34,7 @@ const STATIC_PAGES = [
   { path: "", priority: "1.00", changefreq: "daily" },
   { path: "viewer", priority: "0.90", changefreq: "daily" },
   { path: "instagram-downloader", priority: "0.90", changefreq: "daily" },
+  { path: "blog", priority: "0.90", changefreq: "daily" },
   { path: "about", priority: "0.70", changefreq: "monthly" },
   { path: "contact", priority: "0.50", changefreq: "yearly" },
   { path: "privacy-policy", priority: "0.60", changefreq: "monthly" },
@@ -60,6 +61,7 @@ export default function sitemap() {
     contact: () => "contact.html",
     viewer: (locale) => locale === "en" ? "index.html" : `${locale}/index.html`,
     "instagram-downloader": (locale) => locale === "en" ? "index.html" : `${locale}/index.html`,
+    blog: () => "blog/index.html",
     "privacy-policy": () => "privacy.html",
     terms: () => "terms.html",
   };
@@ -79,21 +81,7 @@ export default function sitemap() {
     }
   }
 
-  for (const locale of localeBlogLocales) {
-    urls.push({
-      url: siteUrl(localePath(locale, "blogs")),
-      lastModified: NOW,
-      changeFrequency: "daily",
-      priority: 0.85,
-    });
-  }
 
-  urls.push({
-    url: siteUrl("/blog/"),
-    lastModified: fileMtime("blog/index.html"),
-    changeFrequency: "daily",
-    priority: 0.9,
-  });
 
   for (const slug of listBlogPostSlugs()) {
     const relativePath = slug.join("/");

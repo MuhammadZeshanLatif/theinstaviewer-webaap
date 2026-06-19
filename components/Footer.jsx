@@ -40,7 +40,7 @@ export default function Footer({ locale, messages }) {
                 </Link>
               </li>
               <li>
-                <Link href="/blog/" className="text-white-50">
+                <Link href={localePath(locale, "blog")} className="text-white-50">
                   {messages.footer.blog}
                 </Link>
               </li>

@@ -50,6 +50,7 @@ export default async function LocaleLayout({ children, params }) {
         <link rel="stylesheet" href="/assets/css/results.css" />
         <link rel="stylesheet" href="/assets/css/dark-theme.css" />
         <link rel="stylesheet" href="/assets/css/hero-influencer-carousel.css" />
+        <link rel="stylesheet" href="/assets/css/blog.css" />
       </head>
       <body suppressHydrationWarning>
         <LocaleShell locale={locale} messages={messages}>
