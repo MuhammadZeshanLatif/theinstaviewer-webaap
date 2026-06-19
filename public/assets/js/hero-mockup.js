@@ -34,7 +34,7 @@ class HeroMockup {
                         <div class="phone-header">
                             <div>
                                 <div class="phone-time" id="phoneTime">06:37:37 PM</div>
-                                <div class="phone-date" id="phoneDate">18 July 2025</div>
+                                <div class="phone-date" id="phoneDate">18 July 2026</div>
                             </div>
                             <div class="phone-battery">
                                 <div class="phone-battery-fill"></div>

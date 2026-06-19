@@ -935,7 +935,7 @@ function autoSortBlogPosts() {
         const dateElement = post.querySelector('.blog-meta span');
         if (dateElement) {
             const dateText = dateElement.textContent;
-            // Extract date string (e.g., "January 25, 2025")
+            // Extract date string (e.g., "January 25, 2026")
             const dateMatch = dateText.match(/(\w+)\s+(\d+),\s+(\d+)/);
             if (dateMatch) {
                 const [, month, day, year] = dateMatch;
