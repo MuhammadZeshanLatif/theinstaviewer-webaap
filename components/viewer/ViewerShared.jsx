@@ -254,19 +254,11 @@ function postsSyntheticCursor(poolLen, postsCount) {
   return null;
 }
 
-function triggerProxyFileDownload(rawUrl, filename) {
-  const href = proxyDownload(rawUrl, filename);
-  if (!href) return false;
-  const a = document.createElement("a");
-  a.href = href;
-  a.download = filename;
-  a.rel = "noopener";
-  a.style.display = "none";
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  return true;
-}
+const downloadBtnClass = (small) =>
+  `btn btn-sm ${small ? "btn-light" : "btn-primary"} d-flex align-items-center gap-1`;
+
+const downloadBtnStyle = (small) =>
+  small ? { fontSize: "11px", padding: "2px 8px", textDecoration: "none" } : { textDecoration: "none" };
 
 // ── Skeleton ──────────────────────────────────────────────────────────────────
 
@@ -369,24 +361,38 @@ export function ProfileSkeleton() {
 export function DownloadBtn({ url, filename, small = false, proxySources = null }) {
   const [busy, setBusy] = useState(false);
 
+  const imageSources = proxySources?.length
+    ? [...new Set(proxySources.filter(Boolean))]
+    : [];
+
+  if (imageSources.length) {
+    const href = proxyDownload(imageSources[0], filename);
+    if (!href) return null;
+    return (
+      <a
+        href={href}
+        download={filename}
+        className={downloadBtnClass(small)}
+        style={downloadBtnStyle(small)}
+        title="Download"
+        rel="noopener"
+        target="_blank"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <i className="fas fa-download" style={{ fontSize: small ? "10px" : "13px" }} aria-hidden="true" />
+        {!small && <span>Download</span>}
+      </a>
+    );
+  }
+
   const handleClick = async (e) => {
     e.preventDefault();
     e.stopPropagation();
     if (busy) return;
-    const rawSources = proxySources?.length
-      ? [...new Set(proxySources.filter(Boolean))]
-      : [url].filter(Boolean);
+    const rawSources = [url].filter(Boolean);
     if (!rawSources.length) return;
     setBusy(true);
     try {
-      if (proxySources?.length) {
-        for (const raw of rawSources) {
-          if (triggerProxyFileDownload(raw, filename)) {
-            return;
-          }
-        }
-        throw new Error("no proxy source");
-      }
       let blob = null;
       for (const raw of rawSources) {
         const fetchTarget = dlUrl(raw);
@@ -417,15 +423,16 @@ export function DownloadBtn({ url, filename, small = false, proxySources = null 
 
   return (
     <button
-      className={`btn btn-sm ${small ? "btn-light" : "btn-primary"} d-flex align-items-center gap-1`}
+      type="button"
+      className={downloadBtnClass(small)}
       onClick={handleClick}
       disabled={busy}
       title="Download"
-      style={small ? { fontSize: "11px", padding: "2px 8px" } : {}}
+      style={small ? { fontSize: "11px", padding: "2px 8px" } : undefined}
     >
       {busy
         ? <span className="spinner-border spinner-border-sm" role="status" />
-        : <i className="fas fa-download" style={{ fontSize: small ? "10px" : "13px" }} />}
+        : <i className="fas fa-download" style={{ fontSize: small ? "10px" : "13px" }} aria-hidden="true" />}
       {!small && <span>Download</span>}
     </button>
   );
@@ -790,11 +797,18 @@ function PostCard({ item, index, onView, onReady }) {
 
   return (
     <div className="position-relative" style={{ aspectRatio: "1/1" }}>
-      <button
-        type="button"
+      <div
+        role="button"
+        tabIndex={0}
         className="border-0 p-0 d-block w-100 h-100 position-relative"
         style={{ borderRadius: "8px", overflow: "hidden", background: "#111", cursor: "pointer" }}
         onClick={onView}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            onView();
+          }
+        }}
       >
         {thumb && (
           <img
@@ -888,7 +902,7 @@ function PostCard({ item, index, onView, onReady }) {
             )}
           </div>
         </div>
-      </button>
+      </div>
     </div>
   );
 }

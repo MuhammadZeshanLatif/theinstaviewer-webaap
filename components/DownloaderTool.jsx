@@ -308,10 +308,12 @@ export default function DownloaderTool() {
       {/* Hero + primary tool */}
       <section className={s.hero} aria-labelledby="downloader-title">
         <div>
-          <h1 id="downloader-title">Instagram Downloader</h1>
-          <p className={s.heroCopy}>
-            Download Instagram videos, photos, reels, stories and IGTV quickly, securely and in high quality. No login required.
-          </p>
+          <header>
+            <h1 id="downloader-title">Instagram Downloader</h1>
+            <p className={s.heroCopy}>
+              Download Instagram videos, photos, reels, stories and IGTV quickly, securely and in high quality. No login required.
+            </p>
+          </header>
           <form
             className={s.searchBox}
             role="search"
@@ -403,16 +405,19 @@ export default function DownloaderTool() {
           ref={resultRef}
           aria-live="polite"
           aria-busy={loading}
-          aria-label="Download result"
+          aria-labelledby="result-heading"
           style={{ scrollMarginTop: 90, padding: "32px 0 8px" }}
         >
+          <h2 id="result-heading" className="visually-hidden">Download Result</h2>
           <div style={{ maxWidth: 620, margin: "0 auto" }}>
             {loading ? <ResultSkeleton /> : <ResultPanel result={result} />}
           </div>
         </section>
       )}
 
-      <AdUnit />
+      <aside aria-label="Advertisement">
+        <AdUnit />
+      </aside>
 
       {/* Introduction */}
       <section className={`${s.section} ${s.introBlock} ${s.textCenter}`} aria-labelledby="intro-heading">
@@ -440,29 +445,33 @@ export default function DownloaderTool() {
       {/* Key Features */}
       <section className={s.section} aria-labelledby="features-heading">
         <h2 id="features-heading" className={s.textCenter}>Instagram Downloader Features</h2>
-        <div className={s.featureGrid}>
+        <ul className={`${s.featureGrid} ${s.listReset}`}>
           {FEATURES.map(({ title, desc }) => (
-            <article key={title} className={`${s.featureCard} ${s.card}`}>
-              <div className={s.smallIcon} aria-hidden="true" />
-              <h3>{title}</h3>
-              <p>{desc}</p>
-            </article>
+            <li key={title}>
+              <article className={`${s.featureCard} ${s.card}`}>
+                <div className={s.smallIcon} aria-hidden="true" />
+                <h3>{title}</h3>
+                <p>{desc}</p>
+              </article>
+            </li>
           ))}
-        </div>
+        </ul>
       </section>
 
       {/* Benefits */}
       <section className={s.section} aria-labelledby="benefits-heading">
         <h2 id="benefits-heading" className={s.textCenter}>Why Use Our Instagram Downloader?</h2>
-        <div className={s.benefitGrid}>
+        <ul className={`${s.benefitGrid} ${s.listReset}`}>
           {BENEFITS.map(({ title, desc }) => (
-            <article key={title} className={`${s.benefit} ${s.card}`}>
-              <div className={s.tinyIcon} aria-hidden="true" />
-              <h3>{title}</h3>
-              <p>{desc}</p>
-            </article>
+            <li key={title}>
+              <article className={`${s.benefit} ${s.card}`}>
+                <div className={s.tinyIcon} aria-hidden="true" />
+                <h3>{title}</h3>
+                <p>{desc}</p>
+              </article>
+            </li>
           ))}
-        </div>
+        </ul>
       </section>
 
       {/* Supported content types */}
@@ -477,14 +486,16 @@ export default function DownloaderTool() {
 
       {/* Device compatibility */}
       <section className={`${s.section} ${s.deviceSection}`} aria-labelledby="devices-heading">
-        <div className={`${s.deviceImage} ${s.card}`} aria-hidden="true">
+        <figure className={`${s.deviceImage} ${s.card}`} aria-hidden="true">
           <span className={s.devicePlaceholder} />
-        </div>
+        </figure>
         <div>
           <h2 id="devices-heading">Instagram Downloader for Mobile, Desktop, iPhone and Android</h2>
-          <p className={s["deviceCopy p"]}>
-            Our tool works seamlessly on all devices and browsers. Whether you&apos;re using an iPhone, Android phone, tablet or computer, you can download Instagram content anytime, anywhere.
-          </p>
+          <div className={s.deviceCopy}>
+            <p>
+              Our tool works seamlessly on all devices and browsers. Whether you&apos;re using an iPhone, Android phone, tablet or computer, you can download Instagram content anytime, anywhere.
+            </p>
+          </div>
           <ul className={`${s.platformList} ${s.listReset}`} aria-label="Supported platforms">
             {PLATFORMS.map((p) => <li key={p}>{p}</li>)}
           </ul>
@@ -494,17 +505,19 @@ export default function DownloaderTool() {
       {/* Why Choose Us */}
       <section className={s.section} aria-labelledby="why-choose-heading">
         <h2 id="why-choose-heading" className={s.textCenter}>Why Choose Us</h2>
-        <div className={s.tripleGrid}>
+        <ul className={`${s.tripleGrid} ${s.listReset}`}>
           {TRIPLE_INFO.map(({ title, desc }) => (
-            <article key={title} className={`${s.tripleCard} ${s.card}`}>
-              <header className={s.tripleHead}>
-                <div aria-hidden="true" style={{ width: 54, height: 54, flexShrink: 0 }} />
-                <h3>{title}</h3>
-              </header>
-              <p>{desc}</p>
-            </article>
+            <li key={title}>
+              <article className={`${s.tripleCard} ${s.card}`}>
+                <header className={s.tripleHead}>
+                  <span className={s.tripleIconSlot} aria-hidden="true" />
+                  <h3>{title}</h3>
+                </header>
+                <p>{desc}</p>
+              </article>
+            </li>
           ))}
-        </div>
+        </ul>
       </section>
 
       {/* FAQs */}
@@ -512,36 +525,34 @@ export default function DownloaderTool() {
         <h2 id="faq-heading" className={s.textCenter}>Frequently Asked Questions</h2>
         <div className={s.faqGrid}>
           {faqColumns.map((list, side) => (
-            <div key={side} className={s.faqCol} role="list">
+            <ul key={side} className={`${s.faqCol} ${s.listReset}`}>
               {list.map(({ q, a }, idx) => {
                 const globalIdx = side === 0 ? idx : idx + faqMid;
                 const open = !!openFaqs[globalIdx];
                 const panelId = `faq-panel-${globalIdx}`;
                 const headingId = `faq-heading-${globalIdx}`;
                 return (
-                  <article
-                    key={globalIdx}
-                    className={`${s.faqItem}${open ? ` ${s.faqOpen}` : ""}`}
-                    role="listitem"
-                  >
-                    <h3 id={headingId} className={s.faqHeading}>
-                      <button
-                        type="button"
-                        className={s.faqQ}
-                        aria-expanded={open}
-                        aria-controls={panelId}
-                        onClick={() => toggleFaq(globalIdx)}
-                      >
-                        {q}
-                      </button>
-                    </h3>
-                    <div id={panelId} className={s.faqA} role="region" aria-labelledby={headingId}>
-                      <p>{a}</p>
-                    </div>
-                  </article>
+                  <li key={globalIdx}>
+                    <article className={`${s.faqItem}${open ? ` ${s.faqOpen}` : ""}`}>
+                      <h3 id={headingId} className={s.faqHeading}>
+                        <button
+                          type="button"
+                          className={s.faqQ}
+                          aria-expanded={open}
+                          aria-controls={panelId}
+                          onClick={() => toggleFaq(globalIdx)}
+                        >
+                          {q}
+                        </button>
+                      </h3>
+                      <div id={panelId} className={s.faqA} role="region" aria-labelledby={headingId}>
+                        <p>{a}</p>
+                      </div>
+                    </article>
+                  </li>
                 );
               })}
-            </div>
+            </ul>
           ))}
         </div>
       </section>
