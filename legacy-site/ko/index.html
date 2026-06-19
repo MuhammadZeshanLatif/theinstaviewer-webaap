@@ -316,8 +316,7 @@
             <div class="row align-items-center">
                 <div class="col-lg-6">
                     <h1 class="hero-title">
-                        인스타 스토리 보기 <span class="text-primary">❤️익명으로 인스타 </span>
-                        스토리 보기<span class="text-primary">I& 다운로드 🕵️</span>
+                        인스타 스토리 뷰어 — <span class="text-primary">익명으로 보기</span>
                     </h1>
                     <!-- Instagram Username Input -->
                     <div class="search-container mt-4">
@@ -761,8 +760,9 @@
 
 
     <!-- Results Section -->
-    <section class="results-section py-5" id="resultsSection" style="display: none;">
+    <section class="results-section py-5" id="resultsSection" style="display: none;" aria-labelledby="results-heading">
         <div class="container">
+            <h2 id="results-heading" class="visually-hidden">Search Results</h2>
             <div class="row">
                 <div class="col-lg-9">
                     <!-- Profile Info -->
@@ -844,7 +844,7 @@
 
                         <!-- Recent Searches -->
                         <div class="recent-searches">
-                            <h5>Recent Searches</h5>
+                            <p class="h5 mb-0">Recent Searches</p>
                             <div class="recent-list" id="recentSearches">
                                 <!-- Recent searches will be loaded here -->
                             </div>
