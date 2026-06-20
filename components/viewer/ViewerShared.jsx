@@ -1246,7 +1246,7 @@ export function HighlightsGrid({ items }) {
 
 // ── TabNav — shared tab bar ───────────────────────────────────────────────────
 
-export function TabNav({ tabData, activeTab, onTabClick }) {
+export function TabNav({ tabData, activeTab, onTabClick, labels = null }) {
   return (
     <ul className="nav nav-tabs mb-4" style={{ borderBottom: "2px solid #dee2e6" }}>
       {TABS.map((tab) => {
@@ -1259,8 +1259,8 @@ export function TabNav({ tabData, activeTab, onTabClick }) {
               style={activeTab === tab.key ? { borderBottom: "2px solid #e1306c", color: "#e1306c" } : {}}
             >
               <i className={tab.icon} style={{ fontSize: "13px" }} />
-              <span className="d-none d-sm-inline">{tab.label}</span>
-              <span className="d-sm-none">{tab.label.slice(0, 1)}</span>
+              <span className="d-none d-sm-inline">{labels?.[tab.key] || tab.label}</span>
+              <span className="d-sm-none">{(labels?.[tab.key] || tab.label).slice(0, 1)}</span>
 
               {tStatus === "loading" && (
                 <span className="spinner-border spinner-border-sm ms-1" style={{ width: "12px", height: "12px" }} />
