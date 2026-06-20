@@ -40,11 +40,6 @@ export default function Header({ locale, messages, activePage }) {
                 </Link>
               </li>
               <li className="nav-item">
-                <Link className={`nav-link${activePage === "viewer" ? " active" : ""}`} href={localePath(locale, "viewer")} prefetch>
-                  {messages.nav.viewer}
-                </Link>
-              </li>
-              <li className="nav-item">
                 <Link className={`nav-link${activePage === "downloader" ? " active" : ""}`} href={localePath(locale, "instagram-downloader")} prefetch>
                   {messages.nav.downloader}
                 </Link>

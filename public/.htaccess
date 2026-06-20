@@ -22,6 +22,11 @@ RewriteRule ^pt/(.*)$ /pt-BR/$1 [R=301,L]
 # ---- English home duplicate: /en/ → / ----
 RewriteRule ^en/?$ / [R=301,L]
 
+# ---- Removed profile viewer pages → matching locale homepage ----
+RewriteRule ^viewer/?$ / [R=301,L]
+RewriteRule ^en/viewer/?$ / [R=301,L]
+RewriteRule ^(en|es|fr|de|it|ar|tr|vi|pt-BR|ko)/viewer/?$ /$1/ [R=301,L]
+
 # ---- Legacy root marketing pages → canonical /en/ routes ----
 RewriteRule ^about/?$ /en/about/ [R=301,L]
 RewriteRule ^contact/?$ /en/contact/ [R=301,L]

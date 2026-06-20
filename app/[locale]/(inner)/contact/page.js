@@ -1,27 +1,34 @@
-import ContactFormHandler from "@/components/ContactFormHandler";
-import PageHtml from "@/components/PageHtml";
-import { getContactModalHtml, getInnerPageHtml } from "@/lib/htmlExtract";
-import { getMessages, resolveLocale } from "@/lib/i18n/getMessages";
-import { localePageMetadata } from "@/lib/seo";
+import TrustPage from "@/components/TrustPage";
+import { resolveLocale } from "@/lib/i18n/getMessages";
+import {
+  localePageMetadata,
+  pageCanonicalUrl,
+} from "@/lib/seo";
+import {
+  buildTrustPageSchema,
+  getTrustPageContent,
+} from "@/lib/trustPagesContent";
 
 export async function generateMetadata({ params }) {
   const locale = resolveLocale((await params).locale);
-  const messages = getMessages(locale);
+  const content = getTrustPageContent(locale, "contact");
+
   return localePageMetadata(locale, "contact", {
-    title: messages.pages.contact.title,
-    description: messages.pages.contact.description,
+    title: content.metaTitle,
+    description: content.metaDescription,
   });
 }
 
 export default async function ContactPage({ params }) {
   const locale = resolveLocale((await params).locale);
-  const html = getInnerPageHtml(locale, "contact");
-  const modalHtml = getContactModalHtml(locale);
+  const content = getTrustPageContent(locale, "contact");
+  const canonical = pageCanonicalUrl(locale, "contact");
 
   return (
-    <>
-      <PageHtml html={`${html}\n${modalHtml}`} />
-      <ContactFormHandler />
-    </>
+    <TrustPage
+      contact
+      content={content}
+      schema={buildTrustPageSchema(locale, canonical, content, "ContactPage")}
+    />
   );
 }

@@ -57,4 +57,11 @@ if (fs.existsSync(legacyPt)) {
   console.log("postbuild: removed stale out/pt/");
 }
 
+for (const locale of ["en", "es", "fr", "de", "it", "ar", "tr", "vi", "pt-BR", "ko"]) {
+  const staleViewer = path.join(OUT, locale, "viewer");
+  if (fs.existsSync(staleViewer)) {
+    rmDir(staleViewer);
+  }
+}
+
 console.log("postbuild: done");

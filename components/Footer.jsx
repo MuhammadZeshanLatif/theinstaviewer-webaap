@@ -45,11 +45,6 @@ export default function Footer({ locale, messages }) {
                 </Link>
               </li>
               <li>
-                <Link href={localePath(locale, "viewer")} className="text-white-50">
-                  {messages.footer.viewer}
-                </Link>
-              </li>
-              <li>
                 <Link href={localePath(locale, "instagram-downloader")} className="text-white-50">
                   {messages.footer.downloader}
                 </Link>

@@ -6,7 +6,6 @@
 ## Core Tool Pages
 
 - [Instagram Story Viewer](https://theinstaviewer.com/en/): View any public Instagram profile's stories, posts, reels, and highlights anonymously. No login required.
-- [Instagram Profile Viewer](https://theinstaviewer.com/en/viewer): Full profile viewer — browse posts, reels, stories, and highlights with download support.
 - [Instagram Downloader](https://theinstaviewer.com/en/instagram-downloader): Download Instagram videos, photos, reels, stories, and IGTV in high quality. Fast, free, no login needed.
 
 ## Multilingual Support

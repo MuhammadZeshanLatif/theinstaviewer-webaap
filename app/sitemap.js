@@ -32,7 +32,6 @@ function blogFileMtime(slugParts) {
 
 const STATIC_PAGES = [
   { path: "", priority: "1.00", changefreq: "daily" },
-  { path: "viewer", priority: "0.90", changefreq: "daily" },
   { path: "instagram-downloader", priority: "0.90", changefreq: "daily" },
   { path: "blog", priority: "0.90", changefreq: "daily" },
   { path: "about", priority: "0.70", changefreq: "monthly" },
@@ -59,7 +58,6 @@ export default function sitemap() {
     "": (locale) => locale === "en" ? "index.html" : `${locale}/index.html`,
     about: () => "about.html",
     contact: () => "contact.html",
-    viewer: (locale) => locale === "en" ? "index.html" : `${locale}/index.html`,
     "instagram-downloader": (locale) => locale === "en" ? "index.html" : `${locale}/index.html`,
     blog: () => "blog/index.html",
     "privacy-policy": () => "privacy.html",

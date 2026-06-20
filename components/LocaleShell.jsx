@@ -12,7 +12,6 @@ function resolveActivePage(pathname) {
   if (pathname.includes("/about")) return "about";
   if (pathname.includes("/contact")) return "contact";
   if (pathname.includes("/blog")) return "blog";
-  if (pathname.includes("/viewer")) return "viewer";
   if (pathname.includes("/instagram-downloader")) return "downloader";
   return "home";
 }

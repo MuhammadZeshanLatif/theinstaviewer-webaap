@@ -1,20 +1,33 @@
-import PageHtml from "@/components/PageHtml";
-import { getInnerPageHtml } from "@/lib/htmlExtract";
-import { getMessages, resolveLocale } from "@/lib/i18n/getMessages";
-import { localePageMetadata } from "@/lib/seo";
+import TrustPage from "@/components/TrustPage";
+import { resolveLocale } from "@/lib/i18n/getMessages";
+import {
+  localePageMetadata,
+  pageCanonicalUrl,
+} from "@/lib/seo";
+import {
+  buildTrustPageSchema,
+  getTrustPageContent,
+} from "@/lib/trustPagesContent";
 
 export async function generateMetadata({ params }) {
   const locale = resolveLocale((await params).locale);
-  const messages = getMessages(locale);
+  const content = getTrustPageContent(locale, "privacy");
+
   return localePageMetadata(locale, "privacy-policy", {
-    title: messages.pages.privacyPolicy.title,
-    description: messages.pages.privacyPolicy.description,
+    title: content.metaTitle,
+    description: content.metaDescription,
   });
 }
 
 export default async function PrivacyPolicyPage({ params }) {
   const locale = resolveLocale((await params).locale);
-  const html = getInnerPageHtml(locale, "privacy-policy");
+  const content = getTrustPageContent(locale, "privacy");
+  const canonical = pageCanonicalUrl(locale, "privacy-policy");
 
-  return <PageHtml html={html} />;
+  return (
+    <TrustPage
+      content={content}
+      schema={buildTrustPageSchema(locale, canonical, content)}
+    />
+  );
 }
