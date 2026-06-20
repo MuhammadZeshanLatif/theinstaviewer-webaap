@@ -836,7 +836,11 @@ document.addEventListener('keydown', function (e) {
     }
 
     // Enter key on search input
-    if (e.key === 'Enter' && e.target.id === 'usernameInput') {
+    if (
+        e.key === 'Enter' &&
+        e.target.id === 'usernameInput' &&
+        e.target.dataset.reactViewer !== 'true'
+    ) {
         e.preventDefault();
         handleSearch();
     }
