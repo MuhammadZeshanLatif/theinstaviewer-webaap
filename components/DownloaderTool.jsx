@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useState, useRef, useEffect } from "react";
 import AdUnit from "@/components/AdUnit";
 import s from "./DownloaderTool.module.css";
@@ -24,6 +25,19 @@ const TAB_ICONS = {
   story: "fa-book-open",
   album: "fa-images",
 };
+
+const TAB_IMAGES = {
+  video: "/assets/images/pics/instagram-service-video-thumbnail.webp",
+  photo: "/assets/images/pics/10.webp",
+  reels: "/assets/images/pics/17.webp",
+  story: "/assets/images/pics/instagram-stories-viewer-highlights.webp",
+  album: "/assets/images/blog/carosal-trends-images/carosal-trends.webp",
+};
+
+const STEP_ICONS = ["fa-link", "fa-paste", "fa-cloud-arrow-down"];
+const FEATURE_ICONS = ["fa-video", "fa-image", "fa-film", "fa-clock-rotate-left", "fa-images", "fa-circle-play"];
+const BENEFIT_ICONS = ["fa-bolt", "fa-mobile-screen-button", "fa-wand-magic-sparkles", "fa-user-shield", "fa-lock", "fa-gift"];
+const INFO_ICONS = ["fa-arrow-pointer", "fa-globe", "fa-scale-balanced"];
 
 // ── DownloadBtn ───────────────────────────────────────────────────────────────
 function DownloadBtn({ url, filename, label = "Download", errorMessage }) {
@@ -312,7 +326,10 @@ export default function DownloaderTool({ content }) {
 
           <ul className={`${s.heroBadges} ${s.listReset}`} aria-label={content.hero.formLabel}>
             {content.hero.badges.map((label) => (
-              <li key={label} className={s.badge}>{label}</li>
+              <li key={label} className={s.badge}>
+                <i className="fas fa-circle-check" aria-hidden="true" />
+                {label}
+              </li>
             ))}
           </ul>
         </div>
@@ -342,7 +359,16 @@ export default function DownloaderTool({ content }) {
                 aria-label={content.hero.tabs[t]}
                 onClick={() => setActiveTab(t)}
               >
-                <span className={s.thumbPlaceholder} aria-hidden="true" />
+                <Image
+                  src={TAB_IMAGES[t]}
+                  width={320}
+                  height={440}
+                  sizes="(max-width: 640px) 45vw, (max-width: 1180px) 28vw, 120px"
+                  alt=""
+                  aria-hidden="true"
+                />
+                <span className={s.thumbShade} aria-hidden="true" />
+                <span className={s.thumbLabel}>{content.hero.tabs[t]}</span>
               </button>
             ))}
           </div>
@@ -386,7 +412,9 @@ export default function DownloaderTool({ content }) {
             <li key={n}>
               <article className={`${s.infoCard} ${s.card}`}>
                 <span className={`${s.count} ${cls}`} aria-hidden="true">{n}</span>
-                <div className={`${s.iconCircle} ${circleCls}`} aria-hidden="true" />
+                <div className={`${s.iconCircle} ${circleCls}`} aria-hidden="true">
+                  <i className={`fas ${STEP_ICONS[index]}`} />
+                </div>
                 <h3>{title}</h3>
                 <p>{desc}</p>
               </article>
@@ -400,10 +428,12 @@ export default function DownloaderTool({ content }) {
       <section className={s.section} aria-labelledby="features-heading">
         <h2 id="features-heading" className={s.textCenter}>{content.featuresHeading}</h2>
         <ul className={`${s.featureGrid} ${s.listReset}`}>
-          {content.features.map(({ title, desc }) => (
+          {content.features.map(({ title, desc }, index) => (
             <li key={title}>
               <article className={`${s.featureCard} ${s.card}`}>
-                <div className={s.smallIcon} aria-hidden="true" />
+                <div className={s.smallIcon} aria-hidden="true">
+                  <i className={`fas ${FEATURE_ICONS[index % FEATURE_ICONS.length]}`} />
+                </div>
                 <h3>{title}</h3>
                 <p>{desc}</p>
               </article>
@@ -416,10 +446,12 @@ export default function DownloaderTool({ content }) {
       <section className={s.section} aria-labelledby="benefits-heading">
         <h2 id="benefits-heading" className={s.textCenter}>{content.benefitsHeading}</h2>
         <ul className={`${s.benefitGrid} ${s.listReset}`}>
-          {content.benefits.map(({ title, desc }) => (
+          {content.benefits.map(({ title, desc }, index) => (
             <li key={title}>
               <article className={`${s.benefit} ${s.card}`}>
-                <div className={s.tinyIcon} aria-hidden="true" />
+                <div className={s.tinyIcon} aria-hidden="true">
+                  <i className={`fas ${BENEFIT_ICONS[index % BENEFIT_ICONS.length]}`} />
+                </div>
                 <h3>{title}</h3>
                 <p>{desc}</p>
               </article>
@@ -432,16 +464,26 @@ export default function DownloaderTool({ content }) {
       <section className={s.section} aria-labelledby="content-types-heading">
         <h2 id="content-types-heading" className={s.textCenter}>{content.contentTypesHeading}</h2>
         <ul className={`${s.pillRow} ${s.listReset}`}>
-          {content.contentTypes.map((label) => (
-            <li key={label} className={s.pill}>{label}</li>
+          {content.contentTypes.map((label, index) => (
+            <li key={label} className={s.pill}>
+              <i className={`fas ${FEATURE_ICONS[index % FEATURE_ICONS.length]}`} aria-hidden="true" />
+              {label}
+            </li>
           ))}
         </ul>
       </section>
 
       {/* Device compatibility */}
       <section className={`${s.section} ${s.deviceSection}`} aria-labelledby="devices-heading">
-        <figure className={`${s.deviceImage} ${s.card}`} aria-hidden="true">
-          <span className={s.devicePlaceholder} />
+        <figure className={`${s.deviceImage} ${s.card}`}>
+          <Image
+            src="/assets/images/about-images/instagram-story-viewer.webp"
+            width={1536}
+            height={1024}
+            sizes="(max-width: 1180px) 90vw, 46vw"
+            alt=""
+            aria-hidden="true"
+          />
         </figure>
         <div>
           <h2 id="devices-heading">{content.devices.heading}</h2>
@@ -458,11 +500,13 @@ export default function DownloaderTool({ content }) {
       <section className={s.section} aria-labelledby="why-choose-heading">
         <h2 id="why-choose-heading" className={s.textCenter}>{content.whyHeading}</h2>
         <ul className={`${s.tripleGrid} ${s.listReset}`}>
-          {content.info.map(({ title, desc }) => (
+          {content.info.map(({ title, desc }, index) => (
             <li key={title}>
               <article className={`${s.tripleCard} ${s.card}`}>
                 <header className={s.tripleHead}>
-                  <span className={s.tripleIconSlot} aria-hidden="true" />
+                  <span className={s.tripleIconSlot} aria-hidden="true">
+                    <i className={`fas ${INFO_ICONS[index % INFO_ICONS.length]}`} />
+                  </span>
                   <h3>{title}</h3>
                 </header>
                 <p>{desc}</p>
