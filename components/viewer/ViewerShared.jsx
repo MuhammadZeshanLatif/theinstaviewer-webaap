@@ -1287,10 +1287,9 @@ export function TabNav({ tabData, activeTab, onTabClick, labels = null }) {
 // ── Tabs config ───────────────────────────────────────────────────────────────
 
 export const TABS = [
-  { key: "stories",    label: "Stories",    icon: "far fa-circle", skeleton: () => <StorySkeleton count={4} /> },
-  { key: "posts",      label: "Posts",      icon: "fas fa-th",     skeleton: () => <MediaSkeleton count={8} /> },
-  { key: "reels",      label: "Reels",      icon: "fas fa-film",   skeleton: () => <MediaSkeleton count={6} /> },
-  { key: "highlights", label: "Highlights", icon: "fas fa-star",   skeleton: () => <StorySkeleton count={4} /> },
+  { key: "stories", label: "Stories", icon: "far fa-circle", skeleton: () => <StorySkeleton count={4} /> },
+  { key: "posts",   label: "Posts",   icon: "fas fa-th",     skeleton: () => <MediaSkeleton count={8} /> },
+  { key: "reels",   label: "Reels",   icon: "fas fa-film",   skeleton: () => <MediaSkeleton count={6} /> },
 ];
 
 export const IDLE = { status: "idle",    data: null };
