@@ -1,7 +1,6 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
 import { localePath } from "@/lib/i18n/routing";
 
@@ -12,7 +11,7 @@ export default function Header({ locale, messages, activePage }) {
     <header className="header sticky-top">
       <nav className="navbar navbar-expand-lg navbar-light shadow-sm">
         <div className="container">
-          <Link className="navbar-brand" href={home}>
+          <a className="navbar-brand" href={home}>
             <Image
               src="/assets/images/logo.webp"
               alt="TheInstaViewer Logo"
@@ -21,7 +20,7 @@ export default function Header({ locale, messages, activePage }) {
               className="d-inline-block align-text-top"
             />
             <span className="brand-text">TheInstaViewer</span>
-          </Link>
+          </a>
 
           <button className="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
             <span className="navbar-toggler-icon"></span>
@@ -30,29 +29,29 @@ export default function Header({ locale, messages, activePage }) {
           <div className="collapse navbar-collapse" id="navbarNav">
             <ul className="navbar-nav ms-auto">
               <li className="nav-item">
-                <Link className={`nav-link${activePage === "home" ? " active" : ""}`} href={home} prefetch>
+                <a className={`nav-link${activePage === "home" ? " active" : ""}`} href={home}>
                   {messages.nav.viewsStories}
-                </Link>
+                </a>
               </li>
               <li className="nav-item">
-                <Link className={`nav-link${activePage === "blog" ? " active" : ""}`} href={localePath(locale, "blog")} prefetch>
+                <a className={`nav-link${activePage === "blog" ? " active" : ""}`} href={localePath(locale, "blog")}>
                   {messages.nav.blog}
-                </Link>
+                </a>
               </li>
               <li className="nav-item">
-                <Link className={`nav-link${activePage === "downloader" ? " active" : ""}`} href={localePath(locale, "instagram-downloader")} prefetch>
+                <a className={`nav-link${activePage === "downloader" ? " active" : ""}`} href={localePath(locale, "instagram-downloader")}>
                   {messages.nav.downloader}
-                </Link>
+                </a>
               </li>
               <li className="nav-item">
-                <Link className={`nav-link${activePage === "about" ? " active" : ""}`} href={localePath(locale, "about")} prefetch>
+                <a className={`nav-link${activePage === "about" ? " active" : ""}`} href={localePath(locale, "about")}>
                   {messages.nav.about}
-                </Link>
+                </a>
               </li>
               <li className="nav-item">
-                <Link className={`nav-link${activePage === "contact" ? " active" : ""}`} href={localePath(locale, "contact")} prefetch>
+                <a className={`nav-link${activePage === "contact" ? " active" : ""}`} href={localePath(locale, "contact")}>
                   {messages.nav.contact}
-                </Link>
+                </a>
               </li>
               <LanguageSwitcher locale={locale} />
               <li className="nav-item">

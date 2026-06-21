@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { languageLabels, locales } from "@/lib/i18n/config";
 import { localePath, stripLocaleFromPathname } from "@/lib/i18n/routing";
@@ -35,14 +34,13 @@ export default function LanguageSwitcher({ locale }) {
       <ul className="dropdown-menu dropdown-menu-end" aria-labelledby="languageDropdown">
         {locales.map((code) => (
           <li key={code}>
-            <Link
+            <a
               className={`dropdown-item${code === locale ? " active" : ""}`}
               href={switchHref(code)}
               data-lang={code}
-              scroll={false}
             >
               {languageLabels[code]}
-            </Link>
+            </a>
           </li>
         ))}
       </ul>

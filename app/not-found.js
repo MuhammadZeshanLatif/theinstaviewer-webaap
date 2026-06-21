@@ -1,5 +1,4 @@
-import Link from "next/link";
-
+/* eslint-disable @next/next/no-html-link-for-pages */
 export const metadata = {
   title: "Page Not Found — TheInstaViewer",
   robots: "noindex, follow",
@@ -100,7 +99,7 @@ export default function NotFound() {
             Sorry, the page you are looking for seems to be lost.<br />
             Return to the homepage to continue viewing stories anonymously!
           </p>
-          <Link href="/en/" className="nf-btn">Return to Homepage</Link>
+          <a href="/en/" className="nf-btn">Return to Homepage</a>
         </div>
       </div>
       </body>

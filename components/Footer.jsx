@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { localePath } from "@/lib/i18n/routing";
 
 export default function Footer({ locale, messages }) {
@@ -35,29 +34,29 @@ export default function Footer({ locale, messages }) {
             <h3 className="h6">{messages.footer.quickLinks}</h3>
             <ul className="list-unstyled">
               <li>
-                <Link href={home} className="text-white-50">
+                <a href={home} className="text-white-50">
                   {messages.footer.viewsStories}
-                </Link>
+                </a>
               </li>
               <li>
-                <Link href={localePath(locale, "blog")} className="text-white-50">
+                <a href={localePath(locale, "blog")} className="text-white-50">
                   {messages.footer.blog}
-                </Link>
+                </a>
               </li>
               <li>
-                <Link href={localePath(locale, "instagram-downloader")} className="text-white-50">
+                <a href={localePath(locale, "instagram-downloader")} className="text-white-50">
                   {messages.footer.downloader}
-                </Link>
+                </a>
               </li>
               <li>
-                <Link href={localePath(locale, "about")} className="text-white-50">
+                <a href={localePath(locale, "about")} className="text-white-50">
                   {messages.footer.about}
-                </Link>
+                </a>
               </li>
               <li>
-                <Link href={localePath(locale, "contact")} className="text-white-50">
+                <a href={localePath(locale, "contact")} className="text-white-50">
                   {messages.footer.contact}
-                </Link>
+                </a>
               </li>
             </ul>
           </div>
@@ -66,14 +65,14 @@ export default function Footer({ locale, messages }) {
             <h3 className="h6">{messages.footer.legal}</h3>
             <ul className="list-unstyled">
               <li>
-                <Link href={localePath(locale, "privacy-policy")} className="text-white-50">
+                <a href={localePath(locale, "privacy-policy")} className="text-white-50">
                   {messages.footer.privacyPolicy}
-                </Link>
+                </a>
               </li>
               <li>
-                <Link href={localePath(locale, "terms")} className="text-white-50">
+                <a href={localePath(locale, "terms")} className="text-white-50">
                   {messages.footer.termsOfService}
-                </Link>
+                </a>
               </li>
               <li>
                 <a href="#" className="text-white-50">
