@@ -83,7 +83,7 @@ export async function generateMetadata({ params }) {
       title: socialTitle,
       description: socialDescription,
       url: canonical,
-      siteName: legacy?.metadata?.siteName || "TheInstaViewer",
+      siteName: legacy?.metadata?.siteName || (locale === "tr" ? "AnonyIG" : "TheInstaViewer"),
       images: [
         {
           url: socialImage,
