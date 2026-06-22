@@ -24,7 +24,9 @@ function isLocaleHomePath(pathname) {
   return segments.length === 1 && locales.includes(segments[0]);
 }
 
-export default function HomeClientBoot() {
+const MOCKUP_LOCALES = new Set(["es", "fr", "it", "ar", "tr", "vi"]);
+
+export default function HomeClientBoot({ locale }) {
   const pathname = usePathname();
   const homeScriptsReady = useRef(false);
 
@@ -38,7 +40,7 @@ export default function HomeClientBoot() {
         if (!homeScriptsReady.current) {
           await loadScript("https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js");
           await loadScript("/assets/js/api.js?v=1.3");
-          if (document.querySelector(".hero-image")) {
+          if (MOCKUP_LOCALES.has(locale) && document.querySelector(".hero-image")) {
             await loadScript("/assets/js/hero-mockup.js");
           }
           await loadScript("/assets/js/hero-influencer-carousel.js");
@@ -59,6 +61,40 @@ export default function HomeClientBoot() {
     };
 
     boot();
+  }, [locale, pathname]);
+
+  useEffect(() => {
+    if (!isLocaleHomePath(pathname)) {
+      return;
+    }
+
+    const onChipClick = (event) => {
+      if (!(event.target instanceof Element)) {
+        return;
+      }
+
+      const button = event.target.closest(".chip-btn");
+      const container = button?.closest(".chips-container");
+      if (!button || !container || container.dataset.initialized === "true") {
+        return;
+      }
+
+      const username = button.dataset.username;
+      const input = document.getElementById("usernameInput");
+      const searchButton = document.getElementById("searchBtn");
+      if (!username || !input || !searchButton) {
+        return;
+      }
+
+      input.value = username;
+      container.querySelectorAll(".chip-btn").forEach((chip) => {
+        chip.classList.toggle("active", chip === button);
+      });
+      searchButton.click();
+    };
+
+    document.addEventListener("click", onChipClick);
+    return () => document.removeEventListener("click", onChipClick);
   }, [pathname]);
 
   return null;

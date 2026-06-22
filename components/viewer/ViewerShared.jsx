@@ -729,9 +729,14 @@ export function ProfileCard({ data, enriching = false }) {
           <div className="flex-grow-1">
             <div className="d-flex align-items-center flex-wrap gap-2 mb-1">
               <h5 className="mb-0 fw-bold">{data.full_name || data.username}</h5>
-              {data.anonymous_view && (
+              {data.anonymous_view && !enriching && (
                 <span className="text-muted" style={{ fontSize: "0.92rem", fontWeight: 400 }}>
                   (Anonymous profile view)
+                </span>
+              )}
+              {data.anonymous_view && enriching && (
+                <span className="text-muted" style={{ fontSize: "0.92rem", fontWeight: 400 }}>
+                  (Loading profile…)
                 </span>
               )}
               {data.is_verified && (
@@ -1306,17 +1311,21 @@ const PRIVATE_MSG = {
 
 function isGhostProfile(data) {
   if (!data) return true;
+  if (data.is_verified) return false;
+  const followers = data.followers || 0;
+  const following = data.following || 0;
+  const postsCount = data.posts_count || 0;
+  if (followers >= 1000 || following >= 100 || postsCount >= 1) return false;
   const name = (data.full_name || "").toLowerCase();
   if (name.includes("watch instagram stories") || name.includes("anonymous profile view")) return true;
   const pic = (data.profile_pic_url || data.profile_pic_full_url || "").toLowerCase();
   if (pic.includes("logo") || pic.includes("dumpor")) return true;
-  const hasStats = (data.followers || 0) > 0 || (data.following || 0) > 0 || (data.posts_count || 0) > 0;
   const hasPosts = (data.posts || []).length > 0;
   const goodPic = pic && (
     pic.includes("cdninstagram") || pic.includes("imginn") || pic.includes("fbcdn")
     || pic.includes("insta-stories-viewer")
   );
-  return !hasStats && !hasPosts && !goodPic;
+  return !hasPosts && !goodPic && followers === 0 && following === 0 && postsCount === 0;
 }
 
 function isNotFoundError(data) {
@@ -1436,15 +1445,18 @@ export function useViewerState() {
   const enrichProfileFull = async (u, id) => {
     setProfileEnriching(true);
     try {
-      const res  = await fetchProfileData(u, "profile");
-      const data = await res.json();
-      if (searchId.current !== id) return;
-      if (!res.ok || data.error || isGhostProfile(data)) return;
-      setProfile((prev) => {
-        const merged = { ...(prev || {}), ...data };
-        delete merged.anonymous_view;
-        return merged;
-      });
+      for (const fresh of [false, true]) {
+        const res  = await fetchProfileData(u, "profile", { fresh });
+        const data = await res.json();
+        if (searchId.current !== id) return;
+        if (!res.ok || data.error || isGhostProfile(data)) continue;
+        setProfile((prev) => {
+          const merged = { ...(prev || {}), ...data };
+          delete merged.anonymous_view;
+          return merged;
+        });
+        return;
+      }
     } catch {
       /* preview already shown — ignore background enrich failures */
     } finally {
@@ -1499,33 +1511,38 @@ export function useViewerState() {
       }
 
       // Phase 2 — full profile (may take 1–2 min on hard accounts)
-      const res  = await fetchProfileData(u, "profile");
-      const data = await res.json();
-      if (searchId.current !== id) return;
+      for (const fresh of [false, true]) {
+        const res  = await fetchProfileData(u, "profile", { fresh });
+        const data = await res.json();
+        if (searchId.current !== id) return;
 
-      if (!res.ok || data.error) {
-        if (!previewShown && isNotFoundError(data)) {
-          applyAnonymousProfile(u, id);
-          enrichProfileFull(u, id);
+        if (!res.ok || data.error) {
+          if (!previewShown && isNotFoundError(data)) {
+            applyAnonymousProfile(u, id);
+            enrichProfileFull(u, id);
+            return;
+          }
+          if (!previewShown && !fresh) continue;
+          if (!previewShown) {
+            setError(toUserFacingError(data.error || "Failed to fetch profile.", "profile"));
+            setProfile(null);
+            setTabData({ stories: IDLE, posts: IDLE, reels: IDLE, highlights: IDLE });
+          }
           return;
         }
-        if (!previewShown) {
-          setError(toUserFacingError(data.error || "Failed to fetch profile.", "profile"));
-          setProfile(null);
-          setTabData({ stories: IDLE, posts: IDLE, reels: IDLE, highlights: IDLE });
+
+        if (isGhostProfile(data)) {
+          if (!fresh) continue;
+          if (!previewShown) {
+            applyAnonymousProfile(u, id);
+            enrichProfileFull(u, id);
+          }
+          return;
         }
+
+        applyProfileAndTabs(data, u, id);
         return;
       }
-
-      if (isGhostProfile(data)) {
-        if (!previewShown) {
-          applyAnonymousProfile(u, id);
-          enrichProfileFull(u, id);
-        }
-        return;
-      }
-
-      applyProfileAndTabs(data, u, id);
 
     } catch {
       if (searchId.current !== id) return;
@@ -1547,8 +1564,20 @@ export function useViewerState() {
 
     setTab("stories", { status: "loading", data: [] });
     try {
-      const res = await fetchProfileData(u, "stories");
-      const data = await res.json().catch(() => ({}));
+      let res = await fetchProfileData(u, "stories");
+      let data = await res.json().catch(() => ({}));
+      if (
+        res.ok && !data.error && data.cached
+        && (data.stories || []).length <= 1
+        && (profileRef.current?.is_verified || (profileRef.current?.followers || 0) >= 10000)
+      ) {
+        const freshRes = await fetchProfileData(u, "stories", { fresh: true });
+        const freshData = await freshRes.json().catch(() => ({}));
+        if (freshRes.ok && !freshData.error) {
+          res = freshRes;
+          data = freshData;
+        }
+      }
       if (searchId.current !== id) return false;
       if (data.error) {
         setTab("stories", { status: "error", data: toUserFacingError(data.error, "stories") });
@@ -1585,8 +1614,21 @@ export function useViewerState() {
 
     setTab("posts", { status: "loading", data: [] });
     try {
-      const res = await fetchProfileData(u, "posts");
-      const data = await res.json().catch(() => ({}));
+      let res = await fetchProfileData(u, "posts");
+      let data = await res.json().catch(() => ({}));
+      const expectedPosts = profileRef.current?.posts_count || 0;
+      if (
+        res.ok && !data.error && data.cached
+        && (data.posts || []).length <= 1
+        && expectedPosts > 3
+      ) {
+        const freshRes = await fetchProfileData(u, "posts", { fresh: true });
+        const freshData = await freshRes.json().catch(() => ({}));
+        if (freshRes.ok && !freshData.error) {
+          res = freshRes;
+          data = freshData;
+        }
+      }
       if (searchId.current !== id) return false;
       if (data.error) {
         setTab("posts", { status: "error", data: toUserFacingError(data.error, "posts") });

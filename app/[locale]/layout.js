@@ -49,9 +49,7 @@ export default async function LocaleLayout({ children, params }) {
         <link rel="stylesheet" href="/assets/css/responsive.css" />
         <link rel="stylesheet" href="/assets/css/results.css" />
         <link rel="stylesheet" href="/assets/css/dark-theme.css" />
-        {locale === "tr" ? (
-          <link rel="stylesheet" href="/assets/css/hero-mockup.css" />
-        ) : null}
+        <link rel="stylesheet" href="/assets/css/hero-mockup.css" />
         <link rel="stylesheet" href="/assets/css/hero-influencer-carousel.css" />
         <link rel="stylesheet" href="/assets/css/blog.css" />
       </head>

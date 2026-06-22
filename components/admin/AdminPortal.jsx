@@ -60,6 +60,9 @@ function IconSources() {
 function IconTracker() {
   return <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 3v18h18"/><path d="M7 16l4-4 4 4 5-6"/></svg>;
 }
+function IconCache() {
+  return <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v6c0 1.7 4 3 9 3s9-1.3 9-3V5"/><path d="M3 11v6c0 1.7 4 3 9 3s9-1.3 9-3v-6"/></svg>;
+}
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
@@ -1417,21 +1420,214 @@ function RequestDetailsModal({ session, onClose }) {
   );
 }
 
+function formatCacheTtl(sec) {
+  if (sec == null || sec <= 0) return "Expired";
+  if (sec < 60) return `${sec}s`;
+  if (sec < 3600) return `${Math.floor(sec / 60)}m`;
+  return `${Math.floor(sec / 3600)}h ${Math.floor((sec % 3600) / 60)}m`;
+}
+
+function cacheTypeLabel(type) {
+  const map = {
+    stories: "Stories",
+    posts: "Posts",
+    reels: "Reels",
+    profile: "Profile",
+    profile_preview: "Profile preview",
+    highlights: "Highlights",
+    url: "Media URL",
+  };
+  return map[type] || type || "?";
+}
+
+function CacheTab({
+  profiles, meta, loading, onRefresh, onClearAll, onClearUser, onClearEntry, busy,
+}) {
+  return (
+    <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+      <div className={s.card}>
+        <div className={s.cardBody}>
+          <div className={s.cardHeader} style={{ marginBottom: 12 }}>
+            <div>
+              <h2 className={s.cardTitle}>Server Cache</h2>
+              <p className={s.cardSubtitle}>
+                Cached profiles, stories aur posts — yahan se ek ek ya poori profile delete kar sakte ho.
+              </p>
+            </div>
+            <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+              <button className={s.btnOutline} onClick={onRefresh} disabled={loading || busy}>
+                <IconRefresh /> {loading ? "Loading…" : "Refresh"}
+              </button>
+              <button
+                className={s.btnOutline}
+                disabled={busy || !(meta?.total_entries)}
+                onClick={onClearAll}
+                style={busy ? {} : { borderColor: "#fecaca", color: "#b91c1c" }}
+              >
+                <IconTrash /> {busy ? "Deleting…" : "Delete all cache"}
+              </button>
+            </div>
+          </div>
+          {meta && (
+            <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
+              <StatPill label="Profiles cached" value={meta.profile_count || 0} tone="purple" />
+              <StatPill label="Cache entries" value={meta.total_entries || 0} />
+            </div>
+          )}
+        </div>
+      </div>
+
+      <div className={s.card}>
+        {loading && !profiles.length ? (
+          <div className={s.empty}>Loading cache…</div>
+        ) : !profiles.length ? (
+          <div className={s.empty}>Koi cached profile nahi — pehli search ke baad yahan dikhegi.</div>
+        ) : (
+          <div className={s.tableWrap}>
+            <table className={s.table}>
+              <thead>
+                <tr>
+                  <th>Username</th>
+                  <th>Stories</th>
+                  <th>Posts</th>
+                  <th>Profile</th>
+                  <th>Cached items</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {profiles.map((row) => {
+                  const entries = row.entries || [];
+                  const hasExpired = entries.some((e) => e.expired);
+                  const sources = [...new Set(entries.map((e) => e.source).filter(Boolean))];
+                  return (
+                    <tr key={row.username}>
+                      <td style={{ fontWeight: 700 }}>@{row.username}</td>
+                      <td>{row.stories_count || 0}</td>
+                      <td>{row.posts_count || 0}</td>
+                      <td>{row.has_profile ? "Yes" : "—"}</td>
+                      <td>
+                        <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+                          {entries.map((e) => (
+                            <span
+                              key={e.key}
+                              className={s.sourceTypeChip}
+                              title={`${e.layer} · ${e.source || ""} · TTL ${formatCacheTtl(e.expires_in_sec)}`}
+                              style={{
+                                background: e.expired ? "#f1f5f9" : "#ede9fe",
+                                color: e.expired ? "#64748b" : "#6d28d9",
+                                border: e.layer === "free_fetcher" ? "1px dashed #a78bfa" : undefined,
+                              }}
+                            >
+                              {cacheTypeLabel(e.type)}: {e.items_count ?? "—"}
+                            </span>
+                          ))}
+                        </div>
+                      </td>
+                      <td style={{ fontSize: "0.75rem" }}>
+                        <span className={`${s.badge} ${hasExpired ? s.badgeRed : s.badgeGreen}`}>
+                          {hasExpired ? "Partial expired" : "Active"}
+                        </span>
+                        {sources.length > 0 && (
+                          <div className={s.muted} style={{ marginTop: 4 }}>{sources.join(", ")}</div>
+                        )}
+                      </td>
+                      <td>
+                        <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+                          {entries.map((e) => (
+                            <button
+                              key={`del-${e.key}`}
+                              type="button"
+                              className={s.btnOutline}
+                              style={{ padding: "4px 8px", fontSize: "0.68rem", borderColor: "#fecaca", color: "#b91c1c" }}
+                              disabled={busy}
+                              onClick={() => onClearEntry(e.key, row.username, e.type)}
+                            >
+                              Del {cacheTypeLabel(e.type)}
+                            </button>
+                          ))}
+                          <button
+                            type="button"
+                            className={s.btnOutline}
+                            style={{ padding: "4px 10px", fontSize: "0.72rem", borderColor: "#fecaca", color: "#b91c1c" }}
+                            disabled={busy}
+                            onClick={() => onClearUser(row.username)}
+                          >
+                            Delete all
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
 function RequestsTab({
-  sessions, stats, pagination, loading, onRefresh, onBulkDelete, bulkDeleting,
+  sessions, stats, pagination, loading, onRefresh, onBulkDelete, onDeleteSelected, bulkDeleting,
   onDeleteSession, deletingId,
   filter, setFilter, page, setPage,
 }) {
   const [detailRow, setDetailRow] = useState(null);
+  const [selected, setSelected] = useState(() => new Set());
+
+  useEffect(() => {
+    setSelected(new Set());
+  }, [sessions, filter, page]);
+
+  const toggleOne = (id) => {
+    setSelected((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  };
+
+  const toggleAllPage = () => {
+    const ids = sessions.map((r) => r.id).filter(Boolean);
+    setSelected((prev) => {
+      const allOn = ids.length > 0 && ids.every((id) => prev.has(id));
+      if (allOn) return new Set();
+      return new Set(ids);
+    });
+  };
+
+  const selectedIds = [...selected];
+  const allPageSelected = sessions.length > 0 && sessions.every((r) => selected.has(r.id));
 
   const handleBulkDelete = async (scope) => {
     await onBulkDelete(scope);
     setDetailRow(null);
+    setSelected(new Set());
+  };
+
+  const handleDeleteSelected = async () => {
+    if (!selectedIds.length) return;
+    const ok = await onDeleteSelected(selectedIds);
+    if (ok) {
+      setDetailRow(null);
+      setSelected(new Set());
+    }
   };
 
   const handleDeleteRow = async (id) => {
     const ok = await onDeleteSession(id);
-    if (ok) setDetailRow((prev) => (prev?.id === id ? null : prev));
+    if (ok) {
+      setDetailRow((prev) => (prev?.id === id ? null : prev));
+      setSelected((prev) => {
+        const next = new Set(prev);
+        next.delete(id);
+        return next;
+      });
+    }
   };
 
   return (
@@ -1451,8 +1647,13 @@ function RequestsTab({
               </button>
               <button
                 className={s.btnOutline}
-                disabled={bulkDeleting || !(stats?.success)}
-                onClick={() => handleBulkDelete("success")}
+                disabled={bulkDeleting || selectedIds.length === 0}
+                onClick={handleDeleteSelected}
+                style={{ borderColor: "#fecaca", color: "#b91c1c" }}
+              >
+                <IconTrash /> {bulkDeleting ? "…" : `Delete selected (${selectedIds.length})`}
+              </button>
+              <button
                 style={{ borderColor: "#bbf7d0", color: "#15803d" }}
               >
                 <IconTrash /> {bulkDeleting ? "…" : "Delete passed"}
@@ -1519,6 +1720,14 @@ function RequestsTab({
             <table className={s.table}>
               <thead>
                 <tr>
+                  <th style={{ width: 36 }}>
+                    <input
+                      type="checkbox"
+                      checked={allPageSelected}
+                      onChange={toggleAllPage}
+                      aria-label="Select all on page"
+                    />
+                  </th>
                   <th>Time</th>
                   <th>Target</th>
                   <th>Data fetched</th>
@@ -1531,6 +1740,14 @@ function RequestsTab({
               <tbody>
                 {sessions.map((row) => (
                   <tr key={row.id}>
+                    <td>
+                      <input
+                        type="checkbox"
+                        checked={selected.has(row.id)}
+                        onChange={() => toggleOne(row.id)}
+                        aria-label={`Select @${row.target || row.id}`}
+                      />
+                    </td>
                     <td style={{ whiteSpace: "nowrap", fontSize: "0.75rem" }} title={formatTs(row.ts)}>
                       {timeAgo(row.ts)}
                     </td>
@@ -1640,6 +1857,10 @@ export default function AdminPortal() {
   const [clearingReq, setClearingReq] = useState(false);
   const [deletingReqId, setDeletingReqId] = useState(null);
   const [reqFilter,   setReqFilter]   = useState("all");
+  const [cacheProfiles, setCacheProfiles] = useState([]);
+  const [cacheMeta,   setCacheMeta]   = useState(null);
+  const [loadingCache, setLoadingCache] = useState(false);
+  const [clearingCache, setClearingCache] = useState(false);
   const [topErr,      setTopErr]      = useState("");
 
   const loadAccounts = useCallback(async () => {
@@ -1729,6 +1950,71 @@ export default function AdminPortal() {
     return false;
   }, [loadRequests]);
 
+  const deleteSelectedRequests = useCallback(async (ids) => {
+    if (!ids?.length || !confirm(`Delete ${ids.length} selected search log(s)?`)) return false;
+    setClearingReq(true);
+    try {
+      const res = await adminFetch("/admin/requests/bulk-delete", {
+        method: "POST",
+        body: JSON.stringify({ session_ids: ids }),
+      });
+      if (res.ok) {
+        await loadRequests();
+        return true;
+      }
+    } catch { /* ignore */ }
+    finally { setClearingReq(false); }
+    return false;
+  }, [loadRequests]);
+
+  const loadCache = useCallback(async () => {
+    if (!getToken()) return;
+    setLoadingCache(true);
+    try {
+      const res = await adminFetch("/admin/cache");
+      const d   = await res.json();
+      if (res.ok) {
+        setCacheProfiles(d.profiles || []);
+        setCacheMeta({
+          total_entries: d.total_entries || 0,
+          profile_count: d.profile_count || 0,
+        });
+      }
+    } catch { /* ignore */ }
+    finally { setLoadingCache(false); }
+  }, []);
+
+  const clearAllCache = useCallback(async () => {
+    if (!confirm("Poori server cache delete karni hai? Sab cached profiles/stories/posts hat jayengi.")) return;
+    setClearingCache(true);
+    try {
+      const res = await adminFetch("/admin/cache", { method: "DELETE" });
+      if (res.ok) await loadCache();
+    } catch { /* ignore */ }
+    finally { setClearingCache(false); }
+  }, [loadCache]);
+
+  const clearUserCache = useCallback(async (username) => {
+    if (!username || !confirm(`@${username} ki saari cache delete karni hai?`)) return;
+    setClearingCache(true);
+    try {
+      const res = await adminFetch(`/admin/cache/user/${encodeURIComponent(username)}`, { method: "DELETE" });
+      if (res.ok) await loadCache();
+    } catch { /* ignore */ }
+    finally { setClearingCache(false); }
+  }, [loadCache]);
+
+  const clearCacheEntry = useCallback(async (key, username, type) => {
+    if (!key || !confirm(`@${username} — ${cacheTypeLabel(type)} cache delete karni hai?`)) return;
+    setClearingCache(true);
+    try {
+      const q = new URLSearchParams({ key });
+      const res = await adminFetch(`/admin/cache/entry?${q}`, { method: "DELETE" });
+      if (res.ok) await loadCache();
+    } catch { /* ignore */ }
+    finally { setClearingCache(false); }
+  }, [loadCache]);
+
   const checkSources = useCallback(async () => {
     setCheckingSrc(true);
     try {
@@ -1741,6 +2027,7 @@ export default function AdminPortal() {
   useEffect(() => { if (authed) loadProxies(); }, [authed, loadProxies]);
   useEffect(() => { if (authed) { loadSources(); loadAltStatus(); } }, [authed, loadSources, loadAltStatus]);
   useEffect(() => { if (authed) loadRequests(); }, [authed, loadRequests]);
+  useEffect(() => { if (authed) loadCache(); }, [authed, loadCache]);
   useEffect(() => {
     if (!authed || tab !== "requests") return;
     const id = setInterval(loadRequests, 30_000);
@@ -1750,6 +2037,7 @@ export default function AdminPortal() {
   const logout = () => {
     clearToken(); setAuthed(false); setAccounts([]); setProxies([]); setSources([]);
     setRequests([]); setReqStats(null); setReqPagination(null); setReqPage(1); setAltStatus(null);
+    setCacheProfiles([]); setCacheMeta(null);
   };
 
   if (!authed) return <LoginPage onSuccess={loadAccounts} />;
@@ -1758,6 +2046,7 @@ export default function AdminPortal() {
     { key: "accounts", label: "Accounts", icon: <IconAccounts />, count: accounts.length },
     { key: "proxies",  label: "Proxies",  icon: <IconProxy />,   count: proxies.length  },
     { key: "sources",  label: "Sources",  icon: <IconSources />, count: sources.length  },
+    { key: "cache",    label: "Cache",    icon: <IconCache />,   count: cacheMeta?.profile_count || 0 },
     { key: "requests", label: "Tracker",  icon: <IconTracker />, count: reqStats?.sessions_total || 0 },
   ];
 
@@ -1813,6 +2102,7 @@ export default function AdminPortal() {
               {tab === "accounts" ? "Instagram Accounts"
                 : tab === "proxies" ? "Proxy Manager"
                 : tab === "sources" ? "Free Sources"
+                : tab === "cache" ? "Server Cache"
                 : "Request Tracker"}
             </h1>
             <p className={s.pageDesc}>
@@ -1822,7 +2112,9 @@ export default function AdminPortal() {
                 ? "Manage residential proxies and launch Chrome sessions."
                 : tab === "sources"
                 ? "Monitor third-party Instagram viewer sites as alternative content sources."
-                : "Track every API request — username/URL, pass/fail, source, IP and referer."}
+                : tab === "cache"
+                ? "Cached profiles, stories aur posts dekho — ek ek ya poori profile delete kar sakte ho. Status, source aur TTL bhi yahan dikhta hai."
+                : "Track every API request — username/URL, pass/fail, source, IP and referer. Select karke bulk delete bhi kar sakte ho."}
             </p>
           </div>
 
@@ -1852,6 +2144,18 @@ export default function AdminPortal() {
               altStatus={altStatus}
             />
           )}
+          {tab === "cache" && (
+            <CacheTab
+              profiles={cacheProfiles}
+              meta={cacheMeta}
+              loading={loadingCache}
+              onRefresh={loadCache}
+              onClearAll={clearAllCache}
+              onClearUser={clearUserCache}
+              onClearEntry={clearCacheEntry}
+              busy={clearingCache}
+            />
+          )}
           {tab === "requests" && (
             <RequestsTab
               sessions={requests}
@@ -1860,6 +2164,7 @@ export default function AdminPortal() {
               loading={loadingReq}
               onRefresh={loadRequests}
               onBulkDelete={bulkDeleteRequests}
+              onDeleteSelected={deleteSelectedRequests}
               bulkDeleting={clearingReq}
               onDeleteSession={deleteOneRequest}
               deletingId={deletingReqId}

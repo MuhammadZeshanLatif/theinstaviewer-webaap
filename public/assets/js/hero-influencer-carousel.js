@@ -142,8 +142,19 @@ class HeroInfluencerCarousel {
     }
 }
 
-// Initialize when DOM is loaded
-document.addEventListener('DOMContentLoaded', () => {
-    new HeroInfluencerCarousel();
-});
+function bootHeroInfluencerCarousel() {
+    if (!document.querySelector('.phone-content')) return;
+    if (window.heroInfluencerCarousel) {
+        window.heroInfluencerCarousel.stopAutoplay();
+    }
+    window.heroInfluencerCarousel = new HeroInfluencerCarousel();
+}
+
+window.bootHeroInfluencerCarousel = bootHeroInfluencerCarousel;
+
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', bootHeroInfluencerCarousel, { once: true });
+} else {
+    bootHeroInfluencerCarousel();
+}
 
