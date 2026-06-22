@@ -59,9 +59,14 @@ function buildHomeSchema(locale, canonical, content) {
 
 export async function generateMetadata({ params }) {
   const locale = resolveLocale((await params).locale);
+  const legacy = locale === "tr" ? getHomepageContent(locale) : null;
   const content = getHomePageContent(locale);
   const canonical = homeCanonicalUrl(locale);
-  const { title, description } = content.meta;
+  const title = legacy?.metadata?.title || content.meta.title;
+  const description = legacy?.metadata?.description || content.meta.description;
+  const socialTitle = legacy?.metadata?.ogTitle || title;
+  const socialDescription = legacy?.metadata?.ogDescription || description;
+  const socialImage = legacy?.metadata?.ogImage || OG_IMAGE;
 
   return {
     title,
@@ -75,34 +80,54 @@ export async function generateMetadata({ params }) {
       languages: homeHreflangLanguages(),
     },
     openGraph: {
-      title,
-      description,
+      title: socialTitle,
+      description: socialDescription,
       url: canonical,
-      siteName: "TheInstaViewer",
+      siteName: legacy?.metadata?.siteName || "TheInstaViewer",
       images: [
         {
-          url: OG_IMAGE,
+          url: socialImage,
           width: 1200,
           height: 630,
-          alt: content.hero.title,
+          alt: legacy ? "AnonyIG" : content.hero.title,
         },
       ],
       type: "website",
     },
     twitter: {
       card: "summary_large_image",
-      title,
-      description,
-      images: [OG_IMAGE],
+      title: legacy?.metadata?.twitterTitle || socialTitle,
+      description: legacy?.metadata?.twitterDescription || socialDescription,
+      images: [legacy?.metadata?.twitterImage || socialImage],
     },
   };
 }
 
 export default async function HomePage({ params }) {
   const locale = resolveLocale((await params).locale);
+  const legacy = getHomepageContent(locale);
+
+  if (locale === "tr") {
+    return (
+      <>
+        {legacy.schema ? (
+          <script
+            type="application/ld+json"
+            dangerouslySetInnerHTML={{ __html: legacy.schema }}
+          />
+        ) : null}
+        <PageHtml html={legacy.aboveHtml} />
+        <section id="resultsSection" hidden aria-live="polite" />
+        <HomeViewerWrapper />
+        <PageHtml html={legacy.belowHtml} />
+        <PageHtml html={legacy.overlaysHtml} />
+        <HomeClientBoot />
+      </>
+    );
+  }
+
   const content = getHomePageContent(locale);
   const canonical = homeCanonicalUrl(locale);
-  const { overlaysHtml } = getHomepageContent(locale);
 
   return (
     <>
@@ -112,7 +137,7 @@ export default async function HomePage({ params }) {
       />
       <HomeSeoPage content={content} />
       <HomeViewerWrapper />
-      <PageHtml html={overlaysHtml} />
+      <PageHtml html={legacy.overlaysHtml} />
       <HomeClientBoot />
     </>
   );

@@ -38,6 +38,9 @@ export default function HomeClientBoot() {
         if (!homeScriptsReady.current) {
           await loadScript("https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js");
           await loadScript("/assets/js/api.js?v=1.3");
+          if (document.querySelector(".hero-image")) {
+            await loadScript("/assets/js/hero-mockup.js");
+          }
           await loadScript("/assets/js/hero-influencer-carousel.js");
           await loadScript("/assets/js/blog.js");
           homeScriptsReady.current = true;

@@ -139,13 +139,25 @@ class HeroMockup {
     }
 }
 
-// Initialize the hero mockup when DOM is loaded
-document.addEventListener('DOMContentLoaded', function() {
+// Initialize immediately when dynamically loaded after DOMContentLoaded, while
+// retaining the original event-based startup for a normal script load.
+function bootHeroMockup() {
     // Check if we're on the homepage and the hero section exists
     if (document.querySelector('.hero-section') && document.querySelector('.hero-image')) {
+        if (window.heroMockup) {
+            window.heroMockup.destroy();
+        }
         window.heroMockup = new HeroMockup();
     }
-});
+}
+
+window.bootHeroMockup = bootHeroMockup;
+
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', bootHeroMockup, { once: true });
+} else {
+    bootHeroMockup();
+}
 
 // Clean up on page unload
 window.addEventListener('beforeunload', function() {
