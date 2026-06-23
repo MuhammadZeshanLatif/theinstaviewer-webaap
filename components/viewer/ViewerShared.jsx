@@ -56,7 +56,7 @@ export function unwrapMediaUrl(url) {
 export const proxy = (url) =>
   url ? `${PROXY_BASE}?url=${encodeURIComponent(unwrapMediaUrl(url))}` : "";
 
-/** Proxy stream with Content-Disposition attachment (image downloads only). */
+/** Proxy stream with Content-Disposition attachment (images + videos). */
 export const proxyDownload = (url, filename = "instagram-media.jpg") =>
   url
     ? `${PROXY_BASE}?url=${encodeURIComponent(unwrapMediaUrl(url))}&download=1&filename=${encodeURIComponent(filename)}`
@@ -218,7 +218,21 @@ export const profilePicUrl = (data, full = false) =>
 export const mediaFilename = (item, i) =>
   `instagram-${item.shortcode || i}.${isVideoDownload(item) ? "mp4" : "jpg"}`;
 
-/** Image stories/photos: download via proxy (view unchanged). Videos keep direct CDN fetch. */
+/** All downloadable URLs — images via proxy; videos must use proxy (CDN blocks browser fetch). */
+export function mediaDownloadSources(item) {
+  if (!item) return [];
+  if (item.is_video && item.video_url) {
+    return [...new Set([
+      item.download_url,
+      item.video_url,
+      item.full_url,
+      item.url,
+    ].filter(Boolean))];
+  }
+  return mediaImageDownloadSources(item);
+}
+
+/** Image stories/photos: download via proxy (view unchanged). */
 export function mediaImageDownloadSources(item) {
   if (!item || (item.is_video && item.video_url)) return [];
   return [...new Set([
@@ -376,7 +390,6 @@ export function DownloadBtn({ url, filename, small = false, proxySources = null 
         style={downloadBtnStyle(small)}
         title="Download"
         rel="noopener"
-        target="_blank"
         onClick={(e) => e.stopPropagation()}
       >
         <i className="fas fa-download" style={{ fontSize: small ? "10px" : "13px" }} aria-hidden="true" />
@@ -395,7 +408,7 @@ export function DownloadBtn({ url, filename, small = false, proxySources = null 
     try {
       let blob = null;
       for (const raw of rawSources) {
-        const fetchTarget = dlUrl(raw);
+        const fetchTarget = proxyDownload(raw, filename);
         if (!fetchTarget) continue;
         try {
           const res = await fetch(fetchTarget);
@@ -658,18 +671,11 @@ export function Lightbox({ items, startIndex, onClose }) {
             {idx + 1} / {items.length}
             {item.caption ? ` — ${item.caption.slice(0, 80)}` : ""}
           </span>
-          {isVideoDownload(item) ? (
-            <DownloadBtn
-              url={mediaUrl(item, true) || mediaUrl(item)}
-              filename={mediaFilename(item, idx)}
-            />
-          ) : (
-            <DownloadBtn
-              proxySources={mediaImageDownloadSources(item)}
-              url={item.url || item.full_url || storyThumbUrl(item)}
-              filename={mediaFilename(item, idx)}
-            />
-          )}
+          <DownloadBtn
+            proxySources={mediaDownloadSources(item)}
+            url={mediaUrl(item, true) || mediaUrl(item)}
+            filename={mediaFilename(item, idx)}
+          />
         </div>
       </div>
 
@@ -891,20 +897,12 @@ function PostCard({ item, index, onView, onReady }) {
             <span className="text-white" style={{ fontSize: "11px" }}>
               {item.likes > 0 && `❤ ${formatNumber(item.likes)}`}
             </span>
-            {isVideoDownload(item) ? (
-              <DownloadBtn
-                url={mediaUrl(item, true) || mediaUrl(item)}
-                filename={mediaFilename(item, index)}
-                small
-              />
-            ) : (
-              <DownloadBtn
-                proxySources={mediaImageDownloadSources(item)}
-                url={item.full_url || item.url}
-                filename={mediaFilename(item, index)}
-                small
-              />
-            )}
+            <DownloadBtn
+              proxySources={mediaDownloadSources(item)}
+              url={mediaUrl(item, true) || mediaUrl(item) || item.full_url || item.url}
+              filename={mediaFilename(item, index)}
+              small
+            />
           </div>
         </div>
       </div>
@@ -1069,20 +1067,12 @@ function StoryCard({ item, index, onView }) {
         >
           <i className="fas fa-expand me-1" />View
         </button>
-        {isVideoDownload(item) ? (
-          <DownloadBtn
-            url={item.download_url || mediaUrl(item, true) || mediaUrl(item)}
-            filename={`story-${index + 1}.mp4`}
-            small
-          />
-        ) : (
-          <DownloadBtn
-            proxySources={mediaImageDownloadSources(item)}
-            url={item.url || item.full_url || storyThumbUrl(item)}
-            filename={`story-${index + 1}.jpg`}
-            small
-          />
-        )}
+        <DownloadBtn
+          proxySources={mediaDownloadSources(item)}
+          url={item.download_url || mediaUrl(item, true) || mediaUrl(item) || item.url}
+          filename={`story-${index + 1}.${item.is_video ? "mp4" : "jpg"}`}
+          small
+        />
       </div>
       {item.is_video && (
         <span
@@ -1227,14 +1217,12 @@ export function HighlightsGrid({ items }) {
                       onClick={() => setLightbox(j)}>
                       <i className="fas fa-expand me-1" />View
                     </button>
-                    {isVideoDownload(item) ? (
-                      <DownloadBtn url={item.video_url || item.url}
-                        filename={`hl-${items[expanded].title}-${j + 1}.mp4`} small />
-                    ) : (
-                      <DownloadBtn proxySources={mediaImageDownloadSources(item)}
-                        url={item.url || item.full_url}
-                        filename={`hl-${items[expanded].title}-${j + 1}.jpg`} small />
-                    )}
+                    <DownloadBtn
+                      proxySources={mediaDownloadSources(item)}
+                      url={item.video_url || item.url || item.full_url}
+                      filename={`hl-${items[expanded].title}-${j + 1}.${item.is_video ? "mp4" : "jpg"}`}
+                      small
+                    />
                   </div>
                 </div>
               </div>
