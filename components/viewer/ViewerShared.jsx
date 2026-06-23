@@ -458,47 +458,32 @@ function LightboxMedia({ item }) {
   const thumbSrc = thumb ? proxy(thumb) : "";
   const fullImageSrc = proxy(mediaUrl(item, true) || item.full_url || item.url || thumb);
   const videoSrc = directCdn(item.video_url || mediaUrl(item));
-
-  const [fullImageReady, setFullImageReady] = useState(false);
-  const [videoVisible, setVideoVisible] = useState(false);
-  const [videoBuffering, setVideoBuffering] = useState(true);
   const videoRef = useRef(null);
 
-  const tryPlayVideo = useCallback(() => {
-    const v = videoRef.current;
-    if (!v) return;
-    const buffered = v.buffered.length > 0 ? v.buffered.end(0) : 0;
-    const hasData = v.readyState >= 2 || buffered > 0;
-    if (!hasData) return;
+  const [fullImageReady, setFullImageReady] = useState(false);
 
-    setVideoVisible(true);
-    v.play().then(() => {
-      setVideoBuffering(false);
-    }).catch(async () => {
-      try {
-        v.muted = true;
-        await v.play();
-        v.muted = false;
-        setVideoBuffering(false);
-      } catch {
-        /* partial buffer — user can tap play on controls */
-      }
-    });
-  }, []);
+  useEffect(() => {
+    if (!item.is_video || !videoSrc) return undefined;
+    const v = videoRef.current;
+    if (!v) return undefined;
+    v.muted = true;
+    const start = () => {
+      v.play().catch(() => {});
+    };
+    if (v.readyState >= 2) start();
+    else {
+      v.addEventListener("loadeddata", start, { once: true });
+      v.addEventListener("canplay", start, { once: true });
+    }
+    return () => {
+      v.removeEventListener("loadeddata", start);
+      v.removeEventListener("canplay", start);
+    };
+  }, [item, videoSrc]);
 
   useEffect(() => {
     setFullImageReady(false);
-    setVideoVisible(false);
-    setVideoBuffering(true);
-  }, [item, fullImageSrc, videoSrc]);
-
-  useEffect(() => {
-    if (!item.is_video) return undefined;
-    tryPlayVideo();
-    const id = setInterval(() => tryPlayVideo(), 250);
-    const stop = setTimeout(() => clearInterval(id), 12000);
-    return () => { clearInterval(id); clearTimeout(stop); };
-  }, [item.is_video, videoSrc, tryPlayVideo]);
+  }, [item, fullImageSrc]);
 
   useEffect(() => {
     if (!item.is_video && thumbSrc && fullImageSrc === thumbSrc) {
@@ -508,73 +493,25 @@ function LightboxMedia({ item }) {
 
   if (item.is_video) {
     return (
-      <div
-        className="position-relative d-inline-block"
-        style={{ maxWidth: "90vw", maxHeight: "80vh", minWidth: thumbSrc ? 200 : undefined, minHeight: thumbSrc ? 200 : undefined }}
-        onClick={(e) => { e.stopPropagation(); tryPlayVideo(); }}
-      >
-        {thumbSrc && (
-          <img
-            src={thumbSrc}
-            alt=""
-            style={{
-              display: "block",
-              maxWidth: "90vw",
-              maxHeight: "80vh",
-              borderRadius: "8px",
-              objectFit: "contain",
-              opacity: videoVisible && !videoBuffering ? 0 : 1,
-              transition: "opacity 0.25s ease",
-            }}
-          />
-        )}
-        <video
-          ref={videoRef}
-          key={videoSrc}
-          src={videoSrc}
-          poster={thumbSrc || undefined}
-          controls
-          playsInline
-          preload="auto"
-          className={thumbSrc ? "position-absolute top-0 start-0 w-100 h-100" : ""}
-          style={{
-            maxWidth: "90vw",
-            maxHeight: "80vh",
-            borderRadius: "8px",
-            objectFit: "contain",
-            display: "block",
-            background: "transparent",
-            zIndex: 2,
-            opacity: videoVisible ? 1 : 0,
-            pointerEvents: videoVisible ? "auto" : "none",
-            transition: "opacity 0.2s ease",
-          }}
-          onLoadedMetadata={tryPlayVideo}
-          onLoadedData={tryPlayVideo}
-          onCanPlay={tryPlayVideo}
-          onProgress={tryPlayVideo}
-          onPlaying={() => { setVideoVisible(true); setVideoBuffering(false); }}
-          onWaiting={() => setVideoBuffering(true)}
-          onTimeUpdate={() => {
-            const v = videoRef.current;
-            if (v && !v.paused && v.currentTime > 0) {
-              setVideoVisible(true);
-              setVideoBuffering(false);
-            }
-          }}
-        />
-        {(!videoVisible || videoBuffering) && (
-          <div
-            className="position-absolute top-50 start-50 translate-middle d-flex flex-column align-items-center gap-2"
-            style={{ zIndex: 3, pointerEvents: "none" }}
-          >
-            <span className="spinner-border text-light" role="status" aria-hidden="true" />
-            {videoVisible && videoBuffering && (
-              <small className="text-white-50">Buffering…</small>
-            )}
-          </div>
-        )}
-      </div>
+      <video
+        ref={videoRef}
+        key={videoSrc}
+        src={videoSrc}
+        poster={thumbSrc || undefined}
+        controls
+        autoPlay
+        muted
+        playsInline
+        preload="auto"
+        style={{
+          maxWidth: "90vw",
+          maxHeight: "80vh",
+          borderRadius: "8px",
+          objectFit: "contain",
+          display: "block",
+          background: "#000",
+        }}
+      />
     );
   }
 
@@ -841,16 +778,16 @@ function PostCard({ item, index, onView, onReady }) {
               objectFit: "cover",
               zIndex: 2,
               opacity: mediaReady ? 1 : 0,
-              transition: "opacity 0.25s ease",
+              transition: "opacity 0.15s ease",
             }}
             muted
             loop
             playsInline
-            preload="metadata"
+            preload="auto"
             onLoadedData={() => { setMediaReady(true); notifyReady(); }}
             onCanPlay={() => { setMediaReady(true); notifyReady(); }}
             onError={() => { setMediaReady(true); notifyReady(); }}
-            onMouseEnter={(e) => { if (mediaReady) e.target.play(); }}
+            onMouseEnter={(e) => { e.target.play().catch(() => {}); }}
             onMouseLeave={(e) => { e.target.pause(); e.target.currentTime = 0; }}
           />
         )}
