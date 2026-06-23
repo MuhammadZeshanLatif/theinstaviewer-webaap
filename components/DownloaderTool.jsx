@@ -13,6 +13,10 @@ const PROXY_BASE = `${BACKEND_BASE}/proxy`;
 const proxy = (url) =>
   url ? `${PROXY_BASE}?url=${encodeURIComponent(url)}` : "";
 const directCdn = (url) => url || "";
+const dlProxy = (url, filename) =>
+  url
+    ? `${PROXY_BASE}?url=${encodeURIComponent(url)}&download=1&filename=${encodeURIComponent(filename)}`
+    : "";
 const dlUrl = (url) => url || "";
 
 const fetchMediaByUrl = (mediaUrl) =>
@@ -46,7 +50,7 @@ function DownloadBtn({ url, filename, label = "Download", errorMessage }) {
     if (busy || !url) return;
     setBusy(true);
     try {
-      const res = await fetch(dlUrl(url));
+      const res = await fetch(dlProxy(url, filename));
       if (!res.ok) throw new Error();
       const blob = await res.blob();
       const a = document.createElement("a");
