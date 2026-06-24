@@ -58,6 +58,22 @@ export function getNewDesignHtml(styleModule) {
       "/assets/check-insta-page/images/$1.webp?v=20260624-alpha\"",
     )
     .replace(
+      '<img class="hero-bg" src="/assets/check-insta-page/images/hero-gradient-bg.webp" alt="" />',
+      '<img class="hero-bg" src="/assets/check-insta-page/images/hero-gradient-bg.webp?v=20260624-speed" alt="" fetchpriority="high" decoding="async" />',
+    )
+    .replace(
+      '<img class="phone" src="/assets/check-insta-page/images/hero-phone.webp?v=20260624-alpha" alt="Instagram profile mockup on a smartphone" />',
+      '<img class="phone" src="/assets/check-insta-page/images/hero-phone.webp?v=20260624-alpha" alt="Instagram profile mockup on a smartphone" fetchpriority="high" decoding="async" />',
+    )
+    .replace(
+      /<img(?![^>]*(?:loading=|fetchpriority=|class="float-icon))/g,
+      '<img loading="lazy" decoding="async"',
+    )
+    .replace(
+      /<img class="float-icon/g,
+      '<img decoding="async" class="float-icon',
+    )
+    .replace(
       '<form class="hero-search" id="viewer">',
       '<div class="hero-search" id="viewer">',
     )
