@@ -11,6 +11,7 @@ const SOURCE_DIR = path.join(
 const SOURCE_BY_LOCALE = {
   en: path.join(SOURCE_DIR, "index.html"),
   de: path.join(SOURCE_DIR, "index.de.html"),
+  es: path.join(SOURCE_DIR, "index.es.html"),
 };
 
 const EN_STRIP_SECTIONS = [
@@ -39,6 +40,15 @@ const HERO_WIRING = {
     button: '<button id="searchBtn" type="button">Stories ansehen</button>',
     buttonMatch: /<button type="submit">Stories ansehen<\/button>/,
     phoneAlt: "Instagram-Profil auf einem Smartphone",
+  },
+  es: {
+    input:
+      '<input id="usernameInput" type="text" placeholder="Nombre de usuario de Instagram" aria-label="Nombre de usuario de Instagram" autocomplete="off" />',
+    inputMatch:
+      /<input type="text" placeholder="Nombre de usuario de Instagram" aria-label="Nombre de usuario de Instagram" \/>/,
+    button: '<button id="searchBtn" type="button">Ver historias</button>',
+    buttonMatch: /<button type="submit">Ver historias<\/button>/,
+    phoneAlt: "Perfil de Instagram en un smartphone",
   },
 };
 
@@ -106,8 +116,8 @@ function injectResultsSection(html) {
 
 /**
  * Build the new TheInstaViewer design body (hero → FAQ) from the standalone
- * static source. English trims a few supplementary sections; German keeps the
- * full localized layout. Wires the hero search box to the React viewer and
+ * static source. English trims a few supplementary sections; German and Spanish
+ * keep the full localized layout. Wires the hero search box to the React viewer and
  * injects the #resultsSection anchor the viewer mounts after.
  */
 export function getNewDesignHtml(styleModule, locale = "en") {

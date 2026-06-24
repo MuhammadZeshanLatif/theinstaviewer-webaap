@@ -86,7 +86,7 @@ export async function generateMetadata({ params }) {
   };
 }
 
-const NEW_DESIGN_LOCALES = new Set(["en", "de"]);
+const NEW_DESIGN_LOCALES = new Set(["en", "de", "es"]);
 
 export default async function HomePage({ params }) {
   const locale = resolveLocale((await params).locale);
@@ -102,8 +102,8 @@ export default async function HomePage({ params }) {
     />
   ) : null;
 
-  // English + German home use the new TheInstaViewer design (en also powers
-  // /check-insta-page preview); other locales keep their localized legacy body.
+  // English, German, and Spanish home use the new TheInstaViewer design (en also
+  // powers /check-insta-page preview); other locales keep their localized legacy body.
   if (NEW_DESIGN_LOCALES.has(locale)) {
     return (
       <>
