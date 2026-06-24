@@ -480,7 +480,8 @@ function LightboxMedia({ item }) {
   const thumb = postThumbUrl(item) || storyThumbUrl(item) || item.thumbnail || "";
   const thumbSrc = thumb ? proxy(thumb) : "";
   const fullImageSrc = proxy(mediaUrl(item, true) || item.full_url || item.url || thumb);
-  const videoSrc = directCdn(item.video_url || mediaUrl(item));
+  // Third-party viewer wrappers (like ISV img.php) must go through our backend proxy.
+  const videoSrc = proxy(item.video_url || mediaUrl(item));
   const videoRef = useRef(null);
 
   const [fullImageReady, setFullImageReady] = useState(false);
@@ -995,7 +996,7 @@ function StoryCard({ item, index, onView }) {
       )}
       {item.is_video ? (
         <video
-          src={directCdn(item.video_url || mediaUrl(item))}
+          src={proxy(item.video_url || mediaUrl(item))}
           poster={thumb ? proxy(thumb) : undefined}
           className="position-absolute top-0 start-0 w-100 h-100"
           style={{
@@ -1184,7 +1185,7 @@ export function HighlightsGrid({ items }) {
                 <div className="position-relative rounded-3 overflow-hidden"
                   style={{ aspectRatio: "9/16", background: "#111" }}>
                   {item.is_video ? (
-                    <video src={directCdn(item.url)}
+                    <video src={proxy(item.video_url || item.url)}
                       style={{ width: "100%", height: "100%", objectFit: "cover" }}
                       muted playsInline preload="metadata" />
                   ) : (
