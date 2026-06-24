@@ -86,6 +86,8 @@ export async function generateMetadata({ params }) {
   };
 }
 
+const NEW_DESIGN_LOCALES = new Set(["en", "de"]);
+
 export default async function HomePage({ params }) {
   const locale = resolveLocale((await params).locale);
   const seo = getLegacyHomeSeo(locale);
@@ -100,14 +102,14 @@ export default async function HomePage({ params }) {
     />
   ) : null;
 
-  // English home uses the new TheInstaViewer design (shared with the
+  // English + German home use the new TheInstaViewer design (en also powers
   // /check-insta-page preview); other locales keep their localized legacy body.
-  if (locale === "en") {
+  if (NEW_DESIGN_LOCALES.has(locale)) {
     return (
       <>
         {schemaScript}
         <div className={s.page}>
-          <PageHtml html={getNewDesignHtml(s)} />
+          <PageHtml html={getNewDesignHtml(s, locale)} />
           <HomeViewerWrapper />
         </div>
         <HomeClientBoot locale={locale} />

@@ -1,13 +1,46 @@
 import fs from "node:fs";
 import path from "node:path";
 
-const SOURCE = path.join(
+const SOURCE_DIR = path.join(
   process.cwd(),
   "imports",
   "check-insta-page-source",
   "theinstaviewer_static_homepage",
-  "index.html",
 );
+
+const SOURCE_BY_LOCALE = {
+  en: path.join(SOURCE_DIR, "index.html"),
+  de: path.join(SOURCE_DIR, "index.de.html"),
+};
+
+const EN_STRIP_SECTIONS = [
+  /<section class="table-section container">\s*<h2>Public vs Private Instagram Content[\s\S]*?<\/section>/i,
+  /<section class="section container">\s*<h2>Instagram Story Viewer for iPhone[\s\S]*?<\/section>/i,
+  /<section class="why-section">[\s\S]*?<\/section>/i,
+  /<section class="two-col container" id="safety">[\s\S]*?<\/section>/i,
+  /<section class="closing">[\s\S]*?<\/section>/i,
+];
+
+const HERO_WIRING = {
+  en: {
+    input:
+      '<input id="usernameInput" type="text" placeholder="Enter Instagram username" aria-label="Enter Instagram username" autocomplete="off" />',
+    inputMatch:
+      /<input type="text" placeholder="Enter Instagram username" aria-label="Enter Instagram username" \/>/,
+    button: '<button id="searchBtn" type="button">View Stories</button>',
+    buttonMatch: /<button type="submit">View Stories<\/button>/,
+    phoneAlt: "Instagram profile mockup on a smartphone",
+  },
+  de: {
+    input:
+      '<input id="usernameInput" type="text" placeholder="Instagram-Benutzername" aria-label="Instagram-Benutzername" autocomplete="off" />',
+    inputMatch:
+      /<input type="text" placeholder="Instagram-Benutzername" aria-label="Instagram-Benutzername" \/>/,
+    button: '<button id="searchBtn" type="button">Stories ansehen</button>',
+    buttonMatch: /<button type="submit">Stories ansehen<\/button>/,
+    phoneAlt: "Instagram-Profil auf einem Smartphone",
+  },
+};
 
 /**
  * Map the standalone design's plain class names onto the scoped CSS-module
@@ -24,34 +57,10 @@ function mapClasses(html, styleModule) {
   });
 }
 
-/**
- * Build the new TheInstaViewer design body (hero → FAQ) from the standalone
- * static source. Drops the supplementary sections that are not part of the
- * approved reference layout, rewrites asset paths, wires the hero search box to
- * the React viewer (#usernameInput / #searchBtn) and injects the #resultsSection
- * anchor the viewer mounts after.
- *
- * Shared by the home page (/[locale]) and the /check-insta-page preview so both
- * render an identical body; pass each caller's own CSS-module object.
- */
-export function getNewDesignHtml(styleModule) {
-  const source = fs.readFileSync(SOURCE, "utf8");
-  let html = source.match(/<main>([\s\S]*?)<\/main>/i)?.[1] || "";
+function applyAssetPatches(html, locale) {
+  const wiring = HERO_WIRING[locale] || HERO_WIRING.en;
 
-  html = html
-    .replace(
-      /<section class="table-section container">\s*<h2>Public vs Private Instagram Content[\s\S]*?<\/section>/i,
-      "",
-    )
-    .replace(
-      /<section class="section container">\s*<h2>Instagram Story Viewer for iPhone[\s\S]*?<\/section>/i,
-      "",
-    )
-    .replace(/<section class="why-section">[\s\S]*?<\/section>/i, "")
-    .replace(/<section class="two-col container" id="safety">[\s\S]*?<\/section>/i, "")
-    .replace(/<section class="closing">[\s\S]*?<\/section>/i, "");
-
-  html = html
+  return html
     .replaceAll('src="assets/', 'src="/assets/check-insta-page/')
     .replace(
       /\/assets\/check-insta-page\/images\/(hero-phone|media-download-bundle|section-download-media|section-search-bar|section-stories-reels-posts)\.webp"/g,
@@ -62,8 +71,10 @@ export function getNewDesignHtml(styleModule) {
       '<img class="hero-bg" src="/assets/check-insta-page/images/hero-gradient-bg.webp?v=20260624-speed" alt="" fetchpriority="high" decoding="async" />',
     )
     .replace(
-      '<img class="phone" src="/assets/check-insta-page/images/hero-phone.webp?v=20260624-alpha" alt="Instagram profile mockup on a smartphone" />',
-      '<img class="phone" src="/assets/check-insta-page/images/hero-phone.webp?v=20260624-alpha" alt="Instagram profile mockup on a smartphone" fetchpriority="high" decoding="async" />',
+      new RegExp(
+        `<img class="phone" src="/assets/check-insta-page/images/hero-phone.webp\\?v=20260624-alpha" alt="${wiring.phoneAlt.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}" />`,
+      ),
+      `<img class="phone" src="/assets/check-insta-page/images/hero-phone.webp?v=20260624-alpha" alt="${wiring.phoneAlt}" fetchpriority="high" decoding="async" />`,
     )
     .replace(
       /<img(?![^>]*(?:loading=|fetchpriority=|class="float-icon))/g,
@@ -77,24 +88,41 @@ export function getNewDesignHtml(styleModule) {
       '<form class="hero-search" id="viewer">',
       '<div class="hero-search" id="viewer">',
     )
-    .replace(
-      '<input type="text" placeholder="Enter Instagram username" aria-label="Enter Instagram username" />',
-      '<input id="usernameInput" type="text" placeholder="Enter Instagram username" aria-label="Enter Instagram username" autocomplete="off" />',
-    )
-    .replace(
-      '<button type="submit">View Stories</button>',
-      '<button id="searchBtn" type="button">View Stories</button>',
-    )
+    .replace(wiring.inputMatch, wiring.input)
+    .replace(wiring.buttonMatch, wiring.button)
     .replace("</form>", "</div>");
+}
 
+function injectResultsSection(html) {
   const heroEnd = html.indexOf("</section>");
-  if (heroEnd !== -1) {
-    const insertAt = heroEnd + "</section>".length;
-    html =
-      html.slice(0, insertAt) +
-      '<section id="resultsSection" hidden aria-live="polite"></section>' +
-      html.slice(insertAt);
+  if (heroEnd === -1) return html;
+  const insertAt = heroEnd + "</section>".length;
+  return (
+    html.slice(0, insertAt) +
+    '<section id="resultsSection" hidden aria-live="polite"></section>' +
+    html.slice(insertAt)
+  );
+}
+
+/**
+ * Build the new TheInstaViewer design body (hero → FAQ) from the standalone
+ * static source. English trims a few supplementary sections; German keeps the
+ * full localized layout. Wires the hero search box to the React viewer and
+ * injects the #resultsSection anchor the viewer mounts after.
+ */
+export function getNewDesignHtml(styleModule, locale = "en") {
+  const sourcePath = SOURCE_BY_LOCALE[locale] || SOURCE_BY_LOCALE.en;
+  const source = fs.readFileSync(sourcePath, "utf8");
+  let html = source.match(/<main>([\s\S]*?)<\/main>/i)?.[1] || "";
+
+  if (locale === "en") {
+    for (const pattern of EN_STRIP_SECTIONS) {
+      html = html.replace(pattern, "");
+    }
   }
+
+  html = applyAssetPatches(html, locale);
+  html = injectResultsSection(html);
 
   return mapClasses(html, styleModule);
 }
