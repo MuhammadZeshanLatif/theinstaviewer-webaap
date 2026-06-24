@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 128 128" fill="none">
+<defs>
+  <linearGradient id="grad" x1="12" y1="116" x2="116" y2="12" gradientUnits="userSpaceOnUse">
+    <stop offset="0" stop-color="#6D28D9"/>
+    <stop offset="0.55" stop-color="#D946EF"/>
+    <stop offset="1" stop-color="#FB923C"/>
+  </linearGradient>
+  <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+    <feDropShadow dx="0" dy="7" stdDeviation="6" flood-color="#2E1065" flood-opacity="0.16"/>
+  </filter>
+</defs>
+
+<rect x="14" y="48" width="34" height="34" rx="10" fill="#FFF" filter="url(#shadow)"/>
+<path d="M22 65C25 58 31 54 39 54C47 54 53 58 56 65C53 72 47 76 39 76C31 76 25 72 22 65Z" fill="url(#grad)"/>
+<rect x="46" y="38" width="40" height="40" rx="12" fill="url(#grad)" filter="url(#shadow)"/>
+<path d="M66 48V64" stroke="#FFF" stroke-width="6" stroke-linecap="round"/>
+<path d="M58 58L66 66L74 58" stroke="#FFF" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="82" y="50" width="20" height="20" rx="6" fill="#FFF" filter="url(#shadow)"/>
+<rect x="90" y="36" width="20" height="20" rx="6" fill="#FFF" filter="url(#shadow)"/>
+<path d="M88 58H96M100 44H108" stroke="url(#grad)" stroke-width="5" stroke-linecap="round"/>
+
+</svg>

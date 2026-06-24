@@ -1,6 +1,12 @@
 RewriteEngine On
 RewriteBase /
 
+# ---- Private preview pages: never index (belt-and-suspenders with page metadata) ----
+<IfModule mod_headers.c>
+  SetEnvIf Request_URI "/(en|es|fr|de|it|ar|tr|vi|pt-BR|ko)/check-insta-page/?$" preview_noindex=1
+  Header set X-Robots-Tag "noindex, nofollow, noarchive, nosnippet, noimageindex" env=preview_noindex
+</IfModule>
+
 # ---- Force HTTPS ----
 RewriteCond %{HTTPS} off
 RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]

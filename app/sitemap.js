@@ -38,6 +38,7 @@ const STATIC_PAGES = [
   { path: "contact", priority: "0.50", changefreq: "yearly" },
   { path: "privacy-policy", priority: "0.60", changefreq: "monthly" },
   { path: "terms", priority: "0.50", changefreq: "yearly" },
+  // check-insta-page is a private preview — intentionally omitted (noindex + robots disallow).
 ];
 
 function siteUrl(path) {

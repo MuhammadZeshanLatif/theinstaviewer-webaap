@@ -1,6 +1,7 @@
 import HomeClientBoot from "@/components/HomeClientBoot";
 import HomeViewerWrapper from "@/components/HomeViewerWrapper";
 import PageHtml from "@/components/PageHtml";
+import { getNewDesignHtml } from "@/components/newDesignHtml";
 import { getLegacyHomeSeo } from "@/lib/legacyHomeSeo";
 import { resolveLocale } from "@/lib/i18n/config";
 import { getHomepageContent } from "@/lib/localeHome";
@@ -9,6 +10,7 @@ import {
   homeHreflangLanguages,
   SITE_ORIGIN,
 } from "@/lib/seo";
+import s from "@/components/CheckInstaPage.module.css";
 
 const DEFAULT_OG_IMAGE = `${SITE_ORIGIN}/assets/images/og-images.webp`;
 
@@ -91,14 +93,31 @@ export default async function HomePage({ params }) {
   const legacy = getHomepageContent(locale);
   const schema = buildLegacySchema(locale, canonical, legacy, seo);
 
+  const schemaScript = schema ? (
+    <script
+      type="application/ld+json"
+      dangerouslySetInnerHTML={{ __html: schema }}
+    />
+  ) : null;
+
+  // English home uses the new TheInstaViewer design (shared with the
+  // /check-insta-page preview); other locales keep their localized legacy body.
+  if (locale === "en") {
+    return (
+      <>
+        {schemaScript}
+        <div className={s.page}>
+          <PageHtml html={getNewDesignHtml(s)} />
+          <HomeViewerWrapper />
+        </div>
+        <HomeClientBoot locale={locale} />
+      </>
+    );
+  }
+
   return (
     <>
-      {schema ? (
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: schema }}
-        />
-      ) : null}
+      {schemaScript}
       <PageHtml html={legacy.aboveHtml} />
       <section id="resultsSection" hidden aria-live="polite" />
       <HomeViewerWrapper />

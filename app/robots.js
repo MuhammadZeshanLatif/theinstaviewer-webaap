@@ -22,7 +22,13 @@ export default function robots() {
       {
         userAgent: "*",
         allow: ["/", ...LOCALE_PREFIXES, "/blog/", "/sitemap.xml"],
-        disallow: ["/api/", "/_next/", "/assets/", "/admin/"],
+        disallow: [
+          "/api/",
+          "/_next/",
+          "/assets/",
+          "/admin/",
+          "/*/check-insta-page/",
+        ],
       },
     ],
     sitemap: `${BASE}/sitemap.xml`,

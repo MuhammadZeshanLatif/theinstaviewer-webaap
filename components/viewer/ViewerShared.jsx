@@ -25,6 +25,7 @@ const PROXY_BASE = `${BACKEND_BASE}/proxy`;
 const USERNAME_PATTERN = /^[a-zA-Z0-9._]{1,30}$/;
 const POSTS_INITIAL = 12;
 const POSTS_LOAD_MORE = 12;
+const POSTS_BATCH_READY_MS = 12000;
 const STORIES_GIVE_UP_MS = 30000;
 
 export function unwrapMediaUrl(url) {
@@ -255,17 +256,39 @@ function postsApiCursor(data) {
 }
 
 function computePostsHasMore(shownLen, poolLen, cursor, hasMoreApi, postsCount) {
-  if (postsCount > 0 && shownLen < postsCount) return true;
   if (shownLen < poolLen) return true;
   if (cursor) return true;
   if (hasMoreApi === true) return true;
-  if (postsCount > 0 && poolLen < postsCount) return true;
+  if (postsCount > 0 && shownLen < postsCount) return true;
   return false;
+}
+
+function postsHasMoreFromApi(data) {
+  return data?.has_more === true || !!postsApiCursor(data);
 }
 
 function postsSyntheticCursor(poolLen, postsCount) {
   if (postsCount > 0 && poolLen < postsCount) return `offset:${poolLen}`;
   return null;
+}
+
+function postsLoadMoreNotice(shown, postsCount) {
+  if (postsCount > shown) {
+    return (
+      `We loaded ${shown} posts from our sources. `
+      + "This profile has more on Instagram, but we can't fetch additional posts right now. "
+      + "Please try again later."
+    );
+  }
+  return (
+    "We checked multiple sources but couldn't load more posts right now. "
+    + "Please try again later."
+  );
+}
+
+function postsFetchExhausted(data) {
+  return data?.sources_exhausted === true
+    || (data?.has_more === false && !(data?.posts || []).length);
 }
 
 const downloadBtnClass = (small) =>
@@ -742,6 +765,7 @@ function PostCard({ item, index, onView, onReady }) {
   const thumb = postThumbUrl(item);
   const showLoader = item.is_video ? !thumbReady && !mediaReady : !thumbReady;
   const notifyReady = () => onReady?.(index);
+  const videoSrc = proxy(item.video_url || mediaUrl(item));
 
   return (
     <div className="position-relative" style={{ aspectRatio: "1/1" }}>
@@ -762,16 +786,16 @@ function PostCard({ item, index, onView, onReady }) {
           <img
             src={proxy(thumb)}
             alt={item.caption?.slice(0, 60) || ""}
-            loading="lazy"
+            loading={index < POSTS_INITIAL ? "eager" : "lazy"}
             className="position-absolute top-0 start-0 w-100 h-100"
             style={{ objectFit: "cover", zIndex: 1 }}
             onLoad={() => { setThumbReady(true); notifyReady(); }}
             onError={() => { setThumbReady(true); notifyReady(); }}
           />
         )}
-        {item.is_video && (
+        {item.is_video && videoSrc && (
           <video
-            src={directCdn(item.video_url || mediaUrl(item))}
+            src={videoSrc}
             poster={thumb ? proxy(thumb) : undefined}
             className="position-absolute top-0 start-0 w-100 h-100"
             style={{
@@ -795,7 +819,7 @@ function PostCard({ item, index, onView, onReady }) {
           <img
             src={proxy(item.url)}
             alt=""
-            loading="lazy"
+            loading={index < POSTS_INITIAL ? "eager" : "lazy"}
             className="position-absolute top-0 start-0 w-100 h-100"
             style={{ objectFit: "cover", zIndex: 1 }}
             onLoad={() => { setThumbReady(true); notifyReady(); }}
@@ -857,10 +881,14 @@ export function MediaGrid({
   canLoadMore = true,
   onItemReady,
   streaming = false,
+  loadingSlots = 0,
+  loadMoreNotice = null,
 }) {
   const [lightbox, setLightbox] = useState(null);
+  const showButton = (hasMore || loadingMore) && onLoadMore;
+  const slotCount = loadingMore ? (loadingSlots || POSTS_LOAD_MORE) : 0;
 
-  if (!items.length) return (
+  if (!items.length && !loadingMore) return (
     <div className="text-center py-4">
       <i className="far fa-image fa-2x d-block mb-2 text-muted opacity-50" />
       <p className="text-muted mb-0">No posts available for this account.</p>
@@ -876,35 +904,50 @@ export function MediaGrid({
           </div>
         ))}
       </div>
+      {slotCount > 0 && (
+        <div className="mt-2">
+          <MediaSkeleton count={slotCount} />
+        </div>
+      )}
       {streaming && (
         <p className="text-muted small text-center mt-2 mb-0">
           <span className="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true" />
-          Loading from more sources…
+          Checking other sources for more posts…
         </p>
       )}
-      {hasMore && onLoadMore && (
+      {loadMoreNotice && !loadingMore && (
+        <div
+          className="alert alert-light border text-center mt-3 mb-2 mx-auto"
+          role="status"
+          style={{ maxWidth: "520px", fontSize: "0.9rem" }}
+        >
+          <i className="fas fa-info-circle text-secondary me-2" aria-hidden="true" />
+          <span className="text-secondary">{loadMoreNotice}</span>
+        </div>
+      )}
+      {showButton && (
         <div className="text-center mt-4 mb-2" style={{ position: "relative", zIndex: 5 }}>
           <button
             type="button"
             className="btn px-4"
             style={{
               border: "2px solid #e1306c",
-              color: canLoadMore ? "#e1306c" : "#ccc",
+              color: (canLoadMore && !loadingMore) ? "#e1306c" : "#ccc",
               backgroundColor: "transparent",
-              opacity: canLoadMore ? 1 : 0.55,
+              opacity: (canLoadMore && !loadingMore) ? 1 : 0.55,
             }}
             onMouseEnter={(e) => {
-              if (!canLoadMore) return;
+              if (!canLoadMore || loadingMore) return;
               e.currentTarget.style.backgroundColor = "#e1306c";
               e.currentTarget.style.color = "#fff";
             }}
             onMouseLeave={(e) => {
               e.currentTarget.style.backgroundColor = "transparent";
-              e.currentTarget.style.color = canLoadMore ? "#e1306c" : "#ccc";
+              e.currentTarget.style.color = (canLoadMore && !loadingMore) ? "#e1306c" : "#ccc";
             }}
             onClick={onLoadMore}
             disabled={loadingMore || !canLoadMore}
-            title={!canLoadMore ? "Waiting for posts to finish loading…" : undefined}
+            title={!canLoadMore && !loadingMore ? "Waiting for posts to finish loading…" : undefined}
           >
             {loadingMore ? (
               <>
@@ -976,7 +1019,7 @@ function StoryCard({ item, index, onView }) {
           <img
             src={proxy(item.url)}
             alt=""
-            loading="lazy"
+            loading={index < POSTS_INITIAL ? "eager" : "lazy"}
             className="position-absolute top-0 start-0 w-100 h-100"
             style={{ objectFit: "cover", zIndex: 1 }}
             onLoad={() => { setThumbReady(true); notifyReady(); }}
@@ -1295,6 +1338,8 @@ export function useViewerState() {
   const postsBatchStartRef = useRef(0);
   const postsNextCursorRef = useRef(null);
   const postsHasMoreApiRef = useRef(false);
+  const postsExhaustedRef = useRef(false);
+  const postsBatchTimerRef = useRef(null);
   const tabDataRef = useRef(tabData);
   const profileRef = useRef(profile);
   tabDataRef.current = tabData;
@@ -1309,17 +1354,35 @@ export function useViewerState() {
     postsBatchStartRef.current = 0;
     postsNextCursorRef.current = null;
     postsHasMoreApiRef.current = false;
+    postsExhaustedRef.current = false;
+    if (postsBatchTimerRef.current) {
+      clearTimeout(postsBatchTimerRef.current);
+      postsBatchTimerRef.current = null;
+    }
     storiesResolvedRef.current = false;
   };
 
-  const resolvePostsHasMore = (shownLen, poolLen, cursor = postsNextCursorRef.current) =>
-    computePostsHasMore(
+  const schedulePostsBatchReady = useCallback((id) => {
+    if (postsBatchTimerRef.current) clearTimeout(postsBatchTimerRef.current);
+    postsBatchTimerRef.current = setTimeout(() => {
+      if (searchId.current !== id) return;
+      setTabData((prev) => {
+        if (!prev.posts?.data?.length || prev.posts?.batchReady) return prev;
+        return { ...prev, posts: { ...prev.posts, batchReady: true } };
+      });
+    }, POSTS_BATCH_READY_MS);
+  }, []);
+
+  const resolvePostsHasMore = (shownLen, poolLen, cursor = postsNextCursorRef.current) => {
+    if (postsExhaustedRef.current) return false;
+    return computePostsHasMore(
       shownLen,
       poolLen,
       cursor,
       postsHasMoreApiRef.current,
       profileRef.current?.posts_count || 0,
     );
+  };
 
   const handlePostReady = useCallback((index) => {
     const batchStart = postsBatchStartRef.current;
@@ -1334,6 +1397,10 @@ export function useViewerState() {
         if (postsReadyRef.current.has(i)) readyInBatch += 1;
       }
       if (readyInBatch >= batchSize) {
+        if (postsBatchTimerRef.current) {
+          clearTimeout(postsBatchTimerRef.current);
+          postsBatchTimerRef.current = null;
+        }
         return { ...prev, posts: { ...prev.posts, batchReady: true } };
       }
       return prev;
@@ -1511,11 +1578,12 @@ export function useViewerState() {
       }
       const stories = data.stories || [];
       const hasItems = stories.length > 0;
+      const nextCursor = data.next_cursor || data.nextCursor || null;
       setTab("stories", {
         status: "done",
         data: stories,
-        nextCursor: null,
-        hasMore: false,
+        nextCursor,
+        hasMore: data.has_more === true || !!nextCursor,
         loadingMore: false,
         streaming: false,
         cached: !!data.cached,
@@ -1542,14 +1610,22 @@ export function useViewerState() {
       let res = await fetchProfileData(u, "posts");
       let data = await res.json().catch(() => ({}));
       const expectedPosts = profileRef.current?.posts_count || 0;
-      if (
-        res.ok && !data.error && data.cached
-        && (data.posts || []).length <= 1
-        && expectedPosts > 3
-      ) {
+      const gotPosts = (data.posts || []).length;
+      const shouldRetryFresh =
+        expectedPosts > 0
+        && (
+          !res.ok
+          || data.error
+          || gotPosts === 0
+          || (data.cached && gotPosts <= 1 && expectedPosts > 3)
+        );
+      if (shouldRetryFresh) {
         const freshRes = await fetchProfileData(u, "posts", { fresh: true });
         const freshData = await freshRes.json().catch(() => ({}));
-        if (freshRes.ok && !freshData.error) {
+        if (freshRes.ok && !freshData.error && (freshData.posts || []).length > 0) {
+          res = freshRes;
+          data = freshData;
+        } else if (freshRes.ok && !freshData.error && !data.error) {
           res = freshRes;
           data = freshData;
         }
@@ -1564,22 +1640,27 @@ export function useViewerState() {
       const nextCursor = postsApiCursor(data);
       postsPoolRef.current = pool;
       postsNextCursorRef.current = nextCursor;
-      postsHasMoreApiRef.current = data.has_more !== false;
+      postsHasMoreApiRef.current = postsHasMoreFromApi(data);
       postsReadyRef.current = new Set();
       postsBatchStartRef.current = 0;
       const initial = pool.slice(0, POSTS_INITIAL);
       const hasItems = initial.length > 0;
       const hasMoreVal = resolvePostsHasMore(initial.length, pool.length, nextCursor);
+      if (!hasMoreVal && expectedPosts > initial.length) {
+        postsNextCursorRef.current = postsSyntheticCursor(pool.length, expectedPosts);
+        postsHasMoreApiRef.current = !!postsNextCursorRef.current;
+      }
       setTab("posts", {
         status: "done",
         data: initial,
-        nextCursor,
-        hasMore: hasMoreVal,
+        nextCursor: postsNextCursorRef.current ?? nextCursor,
+        hasMore: resolvePostsHasMore(initial.length, pool.length, postsNextCursorRef.current ?? nextCursor),
         batchReady: initial.length === 0,
         loadingMore: false,
         streaming: false,
         empty: pool.length === 0,
       });
+      if (initial.length > 0) schedulePostsBatchReady(id);
       tabHasItemsRef.current.posts = hasItems;
       return hasItems;
     } catch {
@@ -1654,15 +1735,58 @@ export function useViewerState() {
     }
   };
 
+  const loadMoreStories = async () => {
+    const id = searchId.current;
+    const storiesTab = tabDataRef.current.stories;
+    const cursor = storiesTab?.nextCursor;
+    const u = currentUser.current;
+    if (!cursor || storiesTab?.loadingMore || storiesTab?.status !== "done") return;
+
+    const keep = storiesTab.data || [];
+    setTab("stories", { loadingMore: true });
+    try {
+      const res = await fetchProfileData(u, "stories", { cursor });
+      const data = await res.json().catch(() => ({}));
+      if (searchId.current !== id) return;
+      if (data.error) {
+        setTab("stories", { loadingMore: false });
+        return;
+      }
+      const incoming = data.stories || [];
+      if (!incoming.length) {
+        setTab("stories", { loadingMore: false, hasMore: false, nextCursor: null });
+        return;
+      }
+      const merged = mergeStories(keep, incoming);
+      const nextCursor = data.next_cursor || data.nextCursor || null;
+      setTab("stories", {
+        status: "done",
+        data: merged,
+        nextCursor,
+        hasMore: data.has_more === true || !!nextCursor,
+        loadingMore: false,
+        cached: storiesTab.cached || !!data.cached,
+        empty: merged.length === 0,
+      });
+    } catch {
+      if (searchId.current !== id) return;
+      setTab("stories", { loadingMore: false });
+    }
+  };
+
   const loadMorePosts = async () => {
     const id = searchId.current;
     const postsTab = tabDataRef.current.posts;
     if (!postsTab?.hasMore || postsTab?.loadingMore || !postsTab?.batchReady) return;
 
+    setTab("posts", { loadingMore: true, batchReady: false, streaming: true, loadMoreNotice: null });
+
     let pool = postsPoolRef.current;
     let current = postsTab.data || [];
     let nextCursor = postsTab.nextCursor ?? postsNextCursorRef.current;
     const postsCount = profileRef.current?.posts_count || 0;
+    let lastFetch = null;
+    let fetchFailed = false;
 
     if (current.length >= pool.length && !nextCursor) {
       nextCursor = postsSyntheticCursor(pool.length, postsCount);
@@ -1670,13 +1794,18 @@ export function useViewerState() {
     }
 
     while (current.length >= pool.length && nextCursor) {
-      setTab("posts", { loadingMore: true, batchReady: false });
       try {
         const res = await fetchProfileData(currentUser.current, "posts", { cursor: nextCursor });
         const data = await res.json().catch(() => ({}));
+        lastFetch = data;
         if (searchId.current !== id) return;
         if (data.error) {
-          setTab("posts", { loadingMore: false, batchReady: true });
+          setTab("posts", {
+            loadingMore: false,
+            batchReady: true,
+            streaming: false,
+            loadMoreNotice: toUserFacingError(data.error, "posts"),
+          });
           return;
         }
         const incoming = data.posts || [];
@@ -1687,27 +1816,46 @@ export function useViewerState() {
           nextCursor = postsSyntheticCursor(pool.length, postsCount);
         }
         postsNextCursorRef.current = nextCursor;
-        postsHasMoreApiRef.current = data.has_more !== false || !!nextCursor;
+        postsHasMoreApiRef.current = postsHasMoreFromApi(data);
         current = tabDataRef.current.posts?.data || current;
         if (!incoming.length) {
-          postsNextCursorRef.current = null;
-          postsHasMoreApiRef.current = false;
+          if (postsFetchExhausted(data)) {
+            postsExhaustedRef.current = true;
+            postsNextCursorRef.current = null;
+            postsHasMoreApiRef.current = false;
+          }
           break;
         }
       } catch {
         if (searchId.current !== id) return;
-        setTab("posts", { loadingMore: false, batchReady: true });
-        return;
+        fetchFailed = true;
+        break;
       }
     }
 
     const next = pool.slice(current.length, current.length + POSTS_LOAD_MORE);
     if (!next.length) {
-      const hasMoreFinal = resolvePostsHasMore(current.length, pool.length);
+      if (fetchFailed) {
+        setTab("posts", {
+          hasMore: true,
+          loadingMore: false,
+          batchReady: true,
+          streaming: false,
+          loadMoreNotice: "Network error while loading more posts. Tap See more to try again.",
+        });
+        return;
+      }
+      const notice = lastFetch?.load_more_message
+        || postsLoadMoreNotice(current.length, postsCount);
+      postsExhaustedRef.current = true;
+      postsHasMoreApiRef.current = false;
+      postsNextCursorRef.current = null;
       setTab("posts", {
-        hasMore: hasMoreFinal,
+        hasMore: false,
         loadingMore: false,
         batchReady: true,
+        streaming: false,
+        loadMoreNotice: notice,
       });
       return;
     }
@@ -1715,7 +1863,7 @@ export function useViewerState() {
     postsBatchStartRef.current = current.length;
     postsReadyRef.current = new Set();
     const merged = [...current, ...next];
-    const hasMoreAfter = resolvePostsHasMore(merged.length, pool.length);
+    const hasMoreAfter = resolvePostsHasMore(merged.length, pool.length, postsNextCursorRef.current);
     setTab("posts", {
       status: "done",
       data: merged,
@@ -1723,7 +1871,10 @@ export function useViewerState() {
       hasMore: hasMoreAfter,
       batchReady: false,
       loadingMore: false,
+      streaming: false,
+      loadMoreNotice: null,
     });
+    schedulePostsBatchReady(id);
   };
 
   const clickTab = (tab) => {
@@ -1794,9 +1945,9 @@ export function useViewerState() {
         <StoriesGrid
           items={data}
           cached={storiesTab.cached}
-          hasMore={false}
-          loadingMore={false}
-          streaming={false}
+          hasMore={!!storiesTab.hasMore}
+          loadingMore={!!storiesTab.loadingMore}
+          onLoadMore={loadMoreStories}
         />
       );
     }
@@ -1808,7 +1959,9 @@ export function useViewerState() {
           hasMore={!!postsTab.hasMore}
           canLoadMore={!!postsTab.batchReady}
           loadingMore={!!postsTab.loadingMore}
-          streaming={false}
+          loadingSlots={POSTS_LOAD_MORE}
+          streaming={!!postsTab.streaming}
+          loadMoreNotice={postsTab.loadMoreNotice || null}
           onItemReady={handlePostReady}
           onLoadMore={loadMorePosts}
         />

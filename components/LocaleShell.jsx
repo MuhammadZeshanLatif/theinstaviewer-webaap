@@ -38,6 +38,7 @@ const footerListStyle = `
 export default function LocaleShell({ locale, messages, children }) {
   const pathname = usePathname();
   const activePage = resolveActivePage(pathname);
+  const isCheckInstaPreview = pathname.includes("/check-insta-page");
 
   return (
     <>
@@ -45,10 +46,10 @@ export default function LocaleShell({ locale, messages, children }) {
       <Header locale={locale} messages={messages} activePage={activePage} />
       <style dangerouslySetInnerHTML={{ __html: footerListStyle }} />
       {/* Top leaderboard — below header, above page content */}
-      <AdUnit />
+      {isCheckInstaPreview ? null : <AdUnit />}
       <main className="locale-page-main">{children}</main>
       {/* Bottom banner — above footer */}
-      <AdUnit />
+      {isCheckInstaPreview ? null : <AdUnit />}
       <Footer locale={locale} messages={messages} />
       <Script
         src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"
