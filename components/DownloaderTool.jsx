@@ -12,7 +12,6 @@ const PROXY_BASE = `${BACKEND_BASE}/proxy`;
 
 const proxy = (url) =>
   url ? `${PROXY_BASE}?url=${encodeURIComponent(url)}` : "";
-const directCdn = (url) => url || "";
 const dlProxy = (url, filename) =>
   url
     ? `${PROXY_BASE}?url=${encodeURIComponent(url)}&download=1&filename=${encodeURIComponent(filename)}`
@@ -169,7 +168,9 @@ function ResultPanel({ result, labels }) {
   const { media } = result;
   if (!media) return null;
 
-  const videoSrc = directCdn(media.video_url || media.url);
+  // Stream through the backend /proxy — the IG CDN blocks direct cross-origin
+  // browser playback (no Referer/Origin), so a raw CDN URL never plays.
+  const videoSrc = proxy(media.video_url || media.url);
   const thumbSrc = proxy(media.url);
   const ext      = media.is_video ? "mp4" : "jpg";
   const filename = `instagram-${media.shortcode || "media"}.${ext}`;

@@ -1074,6 +1074,29 @@ function ProxiesTab({ proxies, loading, onRefresh, onAccountAdded, accounts = []
     onRefresh();
   };
 
+  const [pruning, setPruning] = useState(false);
+  const pruneFallback = async () => {
+    if (!confirm(
+      `Remove all ${fallbackCount} fallback (non-residential) proxies? `
+      + `The ${primaryCount} residential proxies will be kept.`
+    )) return;
+    setPruning(true);
+    try {
+      const res = await adminFetch("/admin/proxies/fallback", { method: "DELETE" });
+      const d = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        alert(d.error || "Could not remove fallback proxies.");
+        return;
+      }
+      alert(`✓ Removed ${d.removed || 0} fallback proxies · ${d.remaining || 0} residential kept.`);
+      onRefresh();
+    } catch {
+      alert("Network error.");
+    } finally {
+      setPruning(false);
+    }
+  };
+
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
 
@@ -1095,6 +1118,14 @@ function ProxiesTab({ proxies, loading, onRefresh, onAccountAdded, accounts = []
               <button className={s.btnOutline} onClick={onRefresh} disabled={loading}>
                 <IconRefresh /> Refresh
               </button>
+              {fallbackCount > 0 && (
+                <button className={s.btnOutline}
+                  onClick={pruneFallback} disabled={pruning}
+                  style={{ color: "#b91c1c", borderColor: "#fecaca" }}
+                  title="Delete all non-residential proxies, keep only the residential pool">
+                  {pruning ? "Removing…" : `Remove ${fallbackCount} fallback`}
+                </button>
+              )}
               <button className={s.btnPrimary}
                 onClick={() => setShowAdd((v) => !v)}>
                 <IconPlus /> {showAdd ? "Hide" : "Add Proxies"}
