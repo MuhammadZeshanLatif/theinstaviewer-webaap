@@ -51,6 +51,32 @@ if (fs.existsSync(enIndex)) {
 
 cleanBlogPostDirectories(path.join(OUT, "blog"));
 
+const PT_BR_URL = /theinstaviewer\.com\/pt-br\//gi;
+const PT_BR_CANONICAL = "theinstaviewer.com/pt-BR/";
+
+function normalizeExportedUrls(dir) {
+  if (!fs.existsSync(dir)) return;
+
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) {
+      normalizeExportedUrls(full);
+      continue;
+    }
+
+    if (!/\.(html|xml)$/i.test(entry.name)) continue;
+
+    const content = fs.readFileSync(full, "utf8");
+    const next = content.replace(PT_BR_URL, PT_BR_CANONICAL);
+    if (next !== content) {
+      fs.writeFileSync(full, next, "utf8");
+      console.log(`postbuild: normalized pt-BR URLs in ${path.relative(OUT, full)}`);
+    }
+  }
+}
+
+normalizeExportedUrls(OUT);
+
 const legacyPt = path.join(OUT, "pt");
 if (fs.existsSync(legacyPt)) {
   rmDir(legacyPt);

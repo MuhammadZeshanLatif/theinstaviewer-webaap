@@ -759,6 +759,7 @@ const TYPE_LABELS = {
 // ── Single proxy card with 3-step flow ───────────────────────────────────────
 
 function ProxyCard({ proxy, index, onRemove, onEdited, onAdded, accounts = [], verifyInfo = null, onVerified }) {
+  const isPrimary = Number(proxy.priority) === 1;
   const [showForm,  setShowForm]  = useState(false);
   const [showEdit,  setShowEdit]  = useState(false);
   const [copiedCmd, setCopiedCmd] = useState(false);
@@ -835,8 +836,17 @@ function ProxyCard({ proxy, index, onRemove, onEdited, onAdded, accounts = [], v
         <div style={{ flex: 1, minWidth: 0 }}>
           <div className={s.proxyIp}>
             {proxy.ip}:{proxy.port}
+            {isPrimary ? (
+              <span className={`${s.badge} ${s.badgeGreen}`} style={{ marginLeft: 8, fontSize: "0.68rem" }}>Primary</span>
+            ) : (
+              <span className={`${s.badge} ${s.badgeGray}`} style={{ marginLeft: 8, fontSize: "0.68rem" }}>Fallback</span>
+            )}
           </div>
-          <div className={s.proxyCreds}>{proxy.username} / {proxy.password}</div>
+          <div className={s.proxyCreds}>
+            {proxy.username
+              ? `${proxy.username} / ${proxy.password}`
+              : (proxy.scheme || "http").toUpperCase() + " · no auth"}
+          </div>
         </div>
         <div style={{ display: "flex", gap: 4, alignItems: "center" }}>
           <button type="button" className={s.btnSmOutline}
@@ -844,10 +854,12 @@ function ProxyCard({ proxy, index, onRemove, onEdited, onAdded, accounts = [], v
             style={showEdit ? { borderColor: "#835bd8", color: "#835bd8" } : {}}>
             ✏
           </button>
-          <button type="button" className={s.btnDanger} onClick={() => onRemove(proxy.id)}
-            style={{ padding: "4px 8px" }}>
-            <IconTrash />
-          </button>
+          {!isPrimary && (
+            <button type="button" className={s.btnDanger} onClick={() => onRemove(proxy.id)}
+              style={{ padding: "4px 8px" }}>
+              <IconTrash />
+            </button>
+          )}
         </div>
       </div>
 
@@ -1009,6 +1021,9 @@ function ProxyCard({ proxy, index, onRemove, onEdited, onAdded, accounts = [], v
 // ── Proxies Tab ───────────────────────────────────────────────────────────────
 
 function ProxiesTab({ proxies, loading, onRefresh, onAccountAdded, accounts = [] }) {
+  const primaryCount = proxies.filter((p) => Number(p.priority) === 1).length;
+  const fallbackCount = proxies.length - primaryCount;
+  const sortedProxies = [...proxies].sort((a, b) => Number(a.priority || 2) - Number(b.priority || 2));
   const [bulk,        setBulk]        = useState("");
   const [adding,      setAdding]      = useState(false);
   const [addErr,      setAddErr]      = useState("");
@@ -1021,30 +1036,41 @@ function ProxiesTab({ proxies, loading, onRefresh, onAccountAdded, accounts = []
 
   const addBulk = async (e) => {
     e.preventDefault();
-    const lines = bulk.trim().split("\n").map((l) => l.trim()).filter(Boolean);
-    if (!lines.length) return;
+    const lines = bulk.trim();
+    if (!lines) return;
     setAdding(true); setAddErr(""); setAddOk("");
-    let added = 0, failed = 0;
-    for (const line of lines) {
-      const [ip, port, username, ...rest] = line.split(":");
-      if (!ip || !port || !username) { failed++; continue; }
-      try {
-        const res = await adminFetch("/admin/proxies", {
-          method: "POST",
-          body: JSON.stringify({ ip, port: parseInt(port), username, password: rest.join(":") }),
-        });
-        if (res.ok) added++; else failed++;
-      } catch { failed++; }
+    try {
+      const res = await adminFetch("/admin/proxies/bulk", {
+        method: "POST",
+        body: JSON.stringify({ lines }),
+      });
+      const d = await res.json();
+      if (!res.ok) {
+        setAddErr(d.error || "Bulk import failed.");
+        return;
+      }
+      const parts = [`✓ ${d.added || 0} added`];
+      if (d.skipped) parts.push(`${d.skipped} skipped (duplicate)`);
+      if (d.failed) parts.push(`${d.failed} invalid`);
+      parts.push(`total ${d.total || 0}`);
+      setAddOk(parts.join(" · "));
+      setBulk("");
+      onRefresh();
+    } catch {
+      setAddErr("Network error.");
+    } finally {
+      setAdding(false);
     }
-    setAdding(false); setBulk("");
-    if (added)  setAddOk(`✓ ${added} proxies added.`);
-    if (failed) setAddErr(`⚠ ${failed} failed.`);
-    onRefresh();
   };
 
   const removeProxy = async (id) => {
     if (!confirm("Remove this proxy?")) return;
-    await adminFetch(`/admin/proxies/${id}`, { method: "DELETE" });
+    const res = await adminFetch(`/admin/proxies/${id}`, { method: "DELETE" });
+    if (!res.ok) {
+      const d = await res.json().catch(() => ({}));
+      alert(d.error || "Could not remove proxy.");
+      return;
+    }
     onRefresh();
   };
 
@@ -1058,11 +1084,11 @@ function ProxiesTab({ proxies, loading, onRefresh, onAccountAdded, accounts = []
             <div>
               <h2 className={s.cardTitle}>Proxy List
                 <span className={s.muted} style={{ fontWeight: 400, fontSize: "0.82rem", marginLeft: 6 }}>
-                  ({proxies.length})
+                  ({proxies.length} · {primaryCount} primary · {fallbackCount} fallback)
                 </span>
               </h2>
               <p className={s.cardSubtitle}>
-                Follow 3 steps per proxy — open Chrome, verify IP, then add Instagram account.
+                Primary residential proxies are used first. Public proxies are fallback only.
               </p>
             </div>
             <div style={{ display: "flex", gap: 8 }}>
@@ -1084,9 +1110,9 @@ function ProxiesTab({ proxies, loading, onRefresh, onAccountAdded, accounts = []
 
             <div style={{ display: "flex", gap: 12, marginTop: 14, alignItems: "flex-start" }}>
               <div style={{ flex: 1 }}>
-                <label className={s.label}>Paste proxies (IP:PORT:USER:PASS — one per line)</label>
-                <textarea className={s.textarea} rows={4}
-                  placeholder={"9.249.20.31:6665:user:pass\n207.228.7.40:7222:user:pass"}
+                <label className={s.label}>Paste proxies (one per line)</label>
+                <textarea className={s.textarea} rows={6}
+                  placeholder={"socks5://152.53.144.223:1080\nhttp://176.111.37.5:39811\n9.249.20.31:6665:user:pass"}
                   value={bulk} onChange={(e) => setBulk(e.target.value)} disabled={adding} />
               </div>
               <div style={{ display: "flex", flexDirection: "column", gap: 8, paddingTop: 20 }}>
@@ -1112,7 +1138,7 @@ function ProxiesTab({ proxies, loading, onRefresh, onAccountAdded, accounts = []
         </div>
       ) : (
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(480px, 1fr))", gap: 12 }}>
-          {proxies.map((p, i) => (
+          {sortedProxies.map((p, i) => (
             <ProxyCard
               key={p.id}
               proxy={p}

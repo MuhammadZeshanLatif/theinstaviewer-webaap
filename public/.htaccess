@@ -25,6 +25,10 @@ DirectoryIndex index.html
 RewriteRule ^pt/?$ /pt-BR/ [R=301,L]
 RewriteRule ^pt/(.*)$ /pt-BR/$1 [R=301,L]
 
+# ---- Lowercase /pt-br/ → canonical /pt-BR/ ----
+RewriteRule ^pt-br/?$ /pt-BR/ [R=301,L]
+RewriteRule ^pt-br/(.*)$ /pt-BR/$1 [R=301,L]
+
 # ---- English home duplicate: /en/ → / ----
 RewriteRule ^en/?$ / [R=301,L]
 

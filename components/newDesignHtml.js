@@ -12,6 +12,7 @@ const SOURCE_BY_LOCALE = {
   en: path.join(SOURCE_DIR, "index.html"),
   de: path.join(SOURCE_DIR, "index.de.html"),
   es: path.join(SOURCE_DIR, "index.es.html"),
+  "pt-BR": path.join(SOURCE_DIR, "index.pt-br.html"),
 };
 
 const EN_STRIP_SECTIONS = [
@@ -49,6 +50,15 @@ const HERO_WIRING = {
     button: '<button id="searchBtn" type="button">Ver historias</button>',
     buttonMatch: /<button type="submit">Ver historias<\/button>/,
     phoneAlt: "Perfil de Instagram en un smartphone",
+  },
+  "pt-BR": {
+    input:
+      '<input id="usernameInput" type="text" placeholder="Digite o nome de usuário do Instagram" aria-label="Digite o nome de usuário do Instagram" autocomplete="off" />',
+    inputMatch:
+      /<input type="text" placeholder="Digite o nome de usuário do Instagram" aria-label="Digite o nome de usuário do Instagram" \/>/,
+    button: '<button id="searchBtn" type="button">Ver Stories Anonimamente</button>',
+    buttonMatch: /<button type="submit">Ver Stories Anonimamente<\/button>/,
+    phoneAlt: "",
   },
 };
 

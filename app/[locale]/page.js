@@ -28,6 +28,18 @@ function buildLegacySchema(locale, canonical, legacy, seo) {
       if (entity["@type"] === "FAQPage") {
         entity["@id"] = `${canonical}#faq`;
       }
+      if (entity["@type"] === "WebPage") {
+        entity["@id"] = `${canonical}#webpage`;
+        entity.url = canonical;
+      }
+      if (entity["@type"] === "BreadcrumbList") {
+        entity["@id"] = `${canonical}#breadcrumb`;
+        for (const item of entity.itemListElement || []) {
+          if (item.position > 1 && item.item) {
+            item.item = canonical;
+          }
+        }
+      }
       if (entity["@type"] === "WebApplication") {
         entity["@id"] = `${canonical}#app`;
         entity.url = canonical;
@@ -86,7 +98,7 @@ export async function generateMetadata({ params }) {
   };
 }
 
-const NEW_DESIGN_LOCALES = new Set(["en", "de", "es"]);
+const NEW_DESIGN_LOCALES = new Set(["en", "de", "es", "pt-BR"]);
 
 export default async function HomePage({ params }) {
   const locale = resolveLocale((await params).locale);
@@ -102,8 +114,9 @@ export default async function HomePage({ params }) {
     />
   ) : null;
 
-  // English, German, and Spanish home use the new TheInstaViewer design (en also
-  // powers /check-insta-page preview); other locales keep their localized legacy body.
+  // English, German, Spanish, and Brazilian Portuguese home use the new
+  // TheInstaViewer design (en also powers /check-insta-page preview); other
+  // locales keep their localized legacy body.
   if (NEW_DESIGN_LOCALES.has(locale)) {
     return (
       <>
