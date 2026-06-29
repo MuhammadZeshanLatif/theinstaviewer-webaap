@@ -669,10 +669,10 @@ function LightboxMedia({ item }) {
           key={videoSrc}
           src={videoSrc}
           poster={thumbSrc || undefined}
+          controls
           autoPlay
           playsInline
           preload="auto"
-          onClick={togglePlay}
           style={{
             maxWidth: "90vw",
             maxHeight: "80vh",
@@ -680,7 +680,6 @@ function LightboxMedia({ item }) {
             objectFit: "contain",
             display: "block",
             background: "#000",
-            cursor: "pointer",
           }}
         />
         <ThemedPlayButton
