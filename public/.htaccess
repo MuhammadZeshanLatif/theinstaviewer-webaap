@@ -66,9 +66,9 @@ RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_URI} ^/blog/.+/$
 RewriteRule ^blog/(.+)/$ /blog/$1.html [R=301,L]
 
-# ---- Blog posts → locale-prefixed ----
-RewriteCond %{REQUEST_URI} ^/blog/.+\.html$
-RewriteRule ^blog/(.*)$ /en/blog/$1 [R=301,L]
+# Blog articles are static files under /blog/*.html (canonical URLs).
+# Do NOT redirect them to /en/blog/ — Next export creates same-named chunk
+# directories there (e.g. article.html/) which Apache serves as 500 errors.
 
 # ---- Blog category renames (old slugs → canonical slugs) ----
 RewriteRule ^blog/Digital%20life/(.*)$ /blog/digital-life/$1 [R=301,L]

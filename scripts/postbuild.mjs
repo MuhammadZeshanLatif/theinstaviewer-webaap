@@ -50,6 +50,7 @@ if (fs.existsSync(enIndex)) {
 }
 
 cleanBlogPostDirectories(path.join(OUT, "blog"));
+cleanBlogPostDirectories(path.join(OUT, "en", "blog"));
 
 const PT_BR_URL = /theinstaviewer\.com\/pt-br\//gi;
 const PT_BR_CANONICAL = "theinstaviewer.com/pt-BR/";

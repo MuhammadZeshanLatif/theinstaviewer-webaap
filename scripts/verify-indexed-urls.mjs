@@ -43,12 +43,20 @@ const URLS = [
   "/blog/digital-life/how-people-manage-time-privacy-and-digital-access-in-everyday-online-life.html",
 ];
 
-async function check(path) {
+async function check(path, attempt = 1) {
   const url = `${BASE}${path}`;
   try {
     const res = await fetch(url, { redirect: "follow" });
+    if (!res.ok && attempt < 4) {
+      await new Promise((r) => setTimeout(r, 4000));
+      return check(path, attempt + 1);
+    }
     return { path, url, status: res.status, ok: res.ok };
   } catch (err) {
+    if (attempt < 4) {
+      await new Promise((r) => setTimeout(r, 4000));
+      return check(path, attempt + 1);
+    }
     return { path, url, status: 0, ok: false, error: err.message };
   }
 }
