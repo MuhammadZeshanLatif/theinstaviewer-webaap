@@ -12,10 +12,19 @@ import { useState, useRef, useEffect, useCallback } from "react";
 // ── helpers ───────────────────────────────────────────────────────────────────
 
 export function formatNumber(n) {
+  if (n === null || n === undefined) return "—";
   if (!n && n !== 0) return "—";
   if (n >= 1_000_000) return (n / 1_000_000).toFixed(1) + "M";
   if (n >= 1_000) return (n / 1_000).toFixed(1) + "K";
   return n.toString();
+}
+
+function formatProfileStat(value, label, data) {
+  const hasPosts = (data?.posts_count || 0) > 0;
+  if ((label === "Followers" || label === "Following") && value === 0 && hasPosts) {
+    return "—";
+  }
+  return formatNumber(value);
 }
 
 // All scraping and media-proxying is served by the Python scraper backend
@@ -27,6 +36,78 @@ const POSTS_INITIAL = 12;
 const POSTS_LOAD_MORE = 12;
 const POSTS_BATCH_READY_MS = 12000;
 const STORIES_GIVE_UP_MS = 30000;
+const THEME_PINK = "#e1306c";
+
+function ThemedPlayButton({ playing, size = "md", onClick, visible = true, interactive = true }) {
+  const dim = size === "lg" ? 72 : 44;
+  const iconSize = size === "lg" ? 26 : 15;
+  if (!visible && playing) return null;
+
+  const btn = (
+    <span
+      className="position-absolute d-flex align-items-center justify-content-center"
+      style={{
+        top: "50%",
+        left: "50%",
+        transform: "translate(-50%, -50%)",
+        width: dim,
+        height: dim,
+        borderRadius: "50%",
+        background: THEME_PINK,
+        color: "#fff",
+        boxShadow: "0 4px 20px rgba(225, 48, 108, 0.5), 0 2px 10px rgba(0,0,0,0.35)",
+        zIndex: 10,
+        opacity: visible || !playing ? 1 : 0,
+        transition: "opacity 0.2s ease, transform 0.15s ease",
+        pointerEvents: interactive && (visible || !playing) ? "auto" : "none",
+      }}
+      aria-hidden={!interactive}
+    >
+      <i
+        className={`fas fa-${playing ? "pause" : "play"}`}
+        style={{ fontSize: iconSize, marginLeft: playing ? 0 : size === "lg" ? 4 : 2 }}
+      />
+    </span>
+  );
+
+  if (!interactive || !onClick) return btn;
+
+  return (
+    <button
+      type="button"
+      className="position-absolute border-0 p-0 bg-transparent"
+      style={{
+        top: "50%",
+        left: "50%",
+        transform: "translate(-50%, -50%)",
+        width: dim,
+        height: dim,
+        borderRadius: "50%",
+        zIndex: 11,
+        opacity: visible || !playing ? 1 : 0,
+        transition: "opacity 0.2s ease",
+        pointerEvents: visible || !playing ? "auto" : "none",
+      }}
+      onClick={(e) => { e.stopPropagation(); onClick(e); }}
+      aria-label={playing ? "Pause" : "Play"}
+    >
+      <span
+        className="d-flex align-items-center justify-content-center w-100 h-100"
+        style={{
+          borderRadius: "50%",
+          background: THEME_PINK,
+          color: "#fff",
+          boxShadow: "0 4px 20px rgba(225, 48, 108, 0.5), 0 2px 10px rgba(0,0,0,0.35)",
+        }}
+      >
+        <i
+          className={`fas fa-${playing ? "pause" : "play"}`}
+          style={{ fontSize: iconSize, marginLeft: playing ? 0 : size === "lg" ? 4 : 2 }}
+        />
+      </span>
+    </button>
+  );
+}
 
 export function unwrapMediaUrl(url) {
   if (!url) return "";
@@ -485,23 +566,84 @@ function LightboxMedia({ item }) {
   const videoRef = useRef(null);
 
   const [fullImageReady, setFullImageReady] = useState(false);
+  const [playing, setPlaying] = useState(false);
+  const [showPlayBtn, setShowPlayBtn] = useState(true);
+
+  const togglePlay = useCallback(() => {
+    const v = videoRef.current;
+    if (!v) return;
+    if (v.paused) {
+      v.muted = false;
+      v.volume = 1;
+      v.play().catch(() => {});
+    } else {
+      v.pause();
+    }
+  }, []);
 
   useEffect(() => {
     if (!item.is_video || !videoSrc) return undefined;
     const v = videoRef.current;
     if (!v) return undefined;
-    v.muted = true;
+
+    v.muted = false;
+    v.volume = 1;
+
     const start = () => {
-      v.play().catch(() => {});
+      const attempt = v.play();
+      if (attempt?.then) {
+        attempt
+          .then(() => {
+            setPlaying(true);
+            setShowPlayBtn(false);
+          })
+          .catch(() => {
+            v.muted = true;
+            v.play()
+              .then(() => {
+                setPlaying(true);
+                setShowPlayBtn(false);
+                v.muted = false;
+              })
+              .catch(() => {
+                setPlaying(false);
+                setShowPlayBtn(true);
+              });
+          });
+      }
     };
+
     if (v.readyState >= 2) start();
     else {
       v.addEventListener("loadeddata", start, { once: true });
       v.addEventListener("canplay", start, { once: true });
     }
+
+    const onPlay = () => {
+      setPlaying(true);
+      setShowPlayBtn(false);
+    };
+    const onPause = () => {
+      setPlaying(false);
+      setShowPlayBtn(true);
+    };
+    const onEnded = () => {
+      setPlaying(false);
+      setShowPlayBtn(true);
+    };
+
+    v.addEventListener("play", onPlay);
+    v.addEventListener("pause", onPause);
+    v.addEventListener("ended", onEnded);
+
     return () => {
+      v.pause();
+      v.currentTime = 0;
       v.removeEventListener("loadeddata", start);
       v.removeEventListener("canplay", start);
+      v.removeEventListener("play", onPlay);
+      v.removeEventListener("pause", onPause);
+      v.removeEventListener("ended", onEnded);
     };
   }, [item, videoSrc]);
 
@@ -517,25 +659,37 @@ function LightboxMedia({ item }) {
 
   if (item.is_video) {
     return (
-      <video
-        ref={videoRef}
-        key={videoSrc}
-        src={videoSrc}
-        poster={thumbSrc || undefined}
-        controls
-        autoPlay
-        muted
-        playsInline
-        preload="auto"
-        style={{
-          maxWidth: "90vw",
-          maxHeight: "80vh",
-          borderRadius: "8px",
-          objectFit: "contain",
-          display: "block",
-          background: "#000",
-        }}
-      />
+      <div
+        className="position-relative d-inline-block"
+        onMouseEnter={() => setShowPlayBtn(true)}
+        onMouseLeave={() => { if (playing) setShowPlayBtn(false); }}
+      >
+        <video
+          ref={videoRef}
+          key={videoSrc}
+          src={videoSrc}
+          poster={thumbSrc || undefined}
+          autoPlay
+          playsInline
+          preload="auto"
+          onClick={togglePlay}
+          style={{
+            maxWidth: "90vw",
+            maxHeight: "80vh",
+            borderRadius: "8px",
+            objectFit: "contain",
+            display: "block",
+            background: "#000",
+            cursor: "pointer",
+          }}
+        />
+        <ThemedPlayButton
+          playing={playing}
+          size="lg"
+          visible={showPlayBtn || !playing}
+          onClick={togglePlay}
+        />
+      </div>
     );
   }
 
@@ -735,7 +889,7 @@ export function ProfileCard({ data, enriching = false }) {
                 { label: "Following", value: data.following   },
               ].map(({ label, value }) => (
                 <div key={label} className="text-center">
-                  <div className="fw-bold fs-6">{formatNumber(value)}</div>
+                  <div className="fw-bold fs-6">{formatProfileStat(value, label, data)}</div>
                   <div className="text-muted" style={{ fontSize: "12px" }}>{label}</div>
                 </div>
               ))}
@@ -836,12 +990,7 @@ function PostCard({ item, index, onView, onReady }) {
           </div>
         )}
         {item.is_video && !showLoader && (
-          <span
-            className="position-absolute top-50 start-50 translate-middle"
-            style={{ color: "#fff", fontSize: "22px", textShadow: "0 1px 6px rgba(0,0,0,.9)", pointerEvents: "none", zIndex: 4 }}
-          >
-            ▶
-          </span>
+          <ThemedPlayButton playing={false} visible interactive={false} />
         )}
         <div
           className="position-absolute top-0 start-0 w-100 h-100 d-flex flex-column justify-content-end p-1"
@@ -1445,6 +1594,12 @@ export function useViewerState() {
         if (!res.ok || data.error || isGhostProfile(data)) continue;
         setProfile((prev) => {
           const merged = { ...(prev || {}), ...data };
+          if ((merged.posts_count || 0) === 0 && (prev?.posts_count || 0) > 0) {
+            merged.posts_count = prev.posts_count;
+          }
+          if ((merged.posts_count || 0) === 0 && postsPoolRef.current.length > 0) {
+            merged.posts_count = postsPoolRef.current.length;
+          }
           delete merged.anonymous_view;
           return merged;
         });
@@ -1454,6 +1609,32 @@ export function useViewerState() {
       /* preview already shown — ignore background enrich failures */
     } finally {
       if (searchId.current === id) setProfileEnriching(false);
+    }
+  };
+
+  const refreshProfileStats = async (u, id) => {
+    const cur = profileRef.current;
+    if (!cur) return;
+    const needsStats =
+      (cur.followers || 0) === 0
+      && (cur.following || 0) === 0
+      && (cur.posts_count || 0) === 0;
+    if (!needsStats) return;
+    try {
+      const res = await fetchProfileData(u, "profile", { fresh: true });
+      const data = await res.json();
+      if (searchId.current !== id || !res.ok || data.error || isGhostProfile(data)) return;
+      setProfile((prev) => {
+        if (!prev) return prev;
+        const merged = { ...prev, ...data };
+        if ((merged.posts_count || 0) === 0 && postsPoolRef.current.length > 0) {
+          merged.posts_count = postsPoolRef.current.length;
+        }
+        delete merged.anonymous_view;
+        return merged;
+      });
+    } catch {
+      /* optional background refresh */
     }
   };
 
@@ -1577,7 +1758,16 @@ export function useViewerState() {
         tabHasItemsRef.current.stories = false;
         return false;
       }
-      const stories = data.stories || [];
+      let stories = data.stories || [];
+      if (stories.length === 0) {
+        const freshRes = await fetchProfileData(u, "stories", { fresh: true });
+        const freshData = await freshRes.json().catch(() => ({}));
+        if (freshRes.ok && !freshData.error && (freshData.stories || []).length > 0) {
+          res = freshRes;
+          data = freshData;
+          stories = freshData.stories || [];
+        }
+      }
       const hasItems = stories.length > 0;
       const nextCursor = data.next_cursor || data.nextCursor || null;
       setTab("stories", {
@@ -1663,6 +1853,13 @@ export function useViewerState() {
       });
       if (initial.length > 0) schedulePostsBatchReady(id);
       tabHasItemsRef.current.posts = hasItems;
+      if (hasItems) {
+        setProfile((prev) => {
+          if (!prev || (prev.posts_count || 0) > 0) return prev;
+          return { ...prev, posts_count: Math.max(pool.length, initial.length) };
+        });
+        refreshProfileStats(u, id);
+      }
       return hasItems;
     } catch {
       if (searchId.current !== id) return false;
