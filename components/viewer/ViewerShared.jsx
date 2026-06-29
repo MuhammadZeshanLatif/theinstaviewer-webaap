@@ -376,7 +376,9 @@ const downloadBtnClass = (small) =>
   `btn btn-sm ${small ? "btn-light" : "btn-primary"} d-flex align-items-center gap-1`;
 
 const downloadBtnStyle = (small) =>
-  small ? { fontSize: "11px", padding: "2px 8px", textDecoration: "none" } : { textDecoration: "none" };
+  small
+    ? { fontSize: "11px", padding: "3px 5px", lineHeight: 1, borderRadius: "6px", textDecoration: "none" }
+    : { textDecoration: "none" };
 
 // ── Skeleton ──────────────────────────────────────────────────────────────────
 
@@ -395,7 +397,7 @@ export function MediaSkeleton({ count = 8 }) {
   return (
     <div className="row g-2">
       {Array.from({ length: count }).map((_, i) => (
-        <div key={i} className="col-4 col-sm-3">
+        <div key={i} className="col-6 col-sm-4 col-md-3">
           <div style={{ ...shimmerStyle, aspectRatio: "1/1" }} />
         </div>
       ))}
@@ -706,8 +708,22 @@ export function Lightbox({ items, startIndex, onClose }) {
       onClick={onClose}
     >
       <button
+        aria-label="Close"
         className="btn btn-link position-absolute text-white"
-        style={{ top: 12, right: 16, fontSize: "32px", lineHeight: 1 }}
+        style={{
+          top: 8,
+          right: 12,
+          fontSize: "30px",
+          lineHeight: 1,
+          zIndex: 10010,
+          width: 44,
+          height: 44,
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          background: "rgba(0,0,0,.5)",
+          borderRadius: "50%",
+        }}
         onClick={onClose}
       >×</button>
 
@@ -993,7 +1009,7 @@ export function MediaGrid({
     <>
       <div className="row g-2">
         {items.map((item, i) => (
-          <div key={postMediaKey(item) || item.shortcode || i} className="col-4 col-sm-3">
+          <div key={postMediaKey(item) || item.shortcode || i} className="col-6 col-sm-4 col-md-3">
             <PostCard item={item} index={i} onView={() => setLightbox(i)} onReady={onItemReady} />
           </div>
         ))}
