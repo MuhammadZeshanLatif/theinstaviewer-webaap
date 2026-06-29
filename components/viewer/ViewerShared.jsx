@@ -566,21 +566,6 @@ function LightboxMedia({ item }) {
   const videoRef = useRef(null);
 
   const [fullImageReady, setFullImageReady] = useState(false);
-  const [playing, setPlaying] = useState(false);
-  const [showPlayBtn, setShowPlayBtn] = useState(true);
-
-  const togglePlay = useCallback(() => {
-    const v = videoRef.current;
-    if (!v) return;
-    if (v.paused) {
-      v.muted = false;
-      v.volume = 1;
-      v.play().catch(() => {});
-    } else {
-      v.pause();
-    }
-  }, []);
-
   useEffect(() => {
     if (!item.is_video || !videoSrc) return undefined;
     const v = videoRef.current;
@@ -591,25 +576,12 @@ function LightboxMedia({ item }) {
 
     const start = () => {
       const attempt = v.play();
-      if (attempt?.then) {
-        attempt
-          .then(() => {
-            setPlaying(true);
-            setShowPlayBtn(false);
-          })
-          .catch(() => {
-            v.muted = true;
-            v.play()
-              .then(() => {
-                setPlaying(true);
-                setShowPlayBtn(false);
-                v.muted = false;
-              })
-              .catch(() => {
-                setPlaying(false);
-                setShowPlayBtn(true);
-              });
-          });
+      if (attempt?.catch) {
+        attempt.catch(() => {
+          // Autoplay with sound was blocked — retry muted so it still plays.
+          v.muted = true;
+          v.play().catch(() => {});
+        });
       }
     };
 
@@ -619,31 +591,11 @@ function LightboxMedia({ item }) {
       v.addEventListener("canplay", start, { once: true });
     }
 
-    const onPlay = () => {
-      setPlaying(true);
-      setShowPlayBtn(false);
-    };
-    const onPause = () => {
-      setPlaying(false);
-      setShowPlayBtn(true);
-    };
-    const onEnded = () => {
-      setPlaying(false);
-      setShowPlayBtn(true);
-    };
-
-    v.addEventListener("play", onPlay);
-    v.addEventListener("pause", onPause);
-    v.addEventListener("ended", onEnded);
-
     return () => {
       v.pause();
       v.currentTime = 0;
       v.removeEventListener("loadeddata", start);
       v.removeEventListener("canplay", start);
-      v.removeEventListener("play", onPlay);
-      v.removeEventListener("pause", onPause);
-      v.removeEventListener("ended", onEnded);
     };
   }, [item, videoSrc]);
 
@@ -658,12 +610,11 @@ function LightboxMedia({ item }) {
   }, [item.is_video, thumbSrc, fullImageSrc]);
 
   if (item.is_video) {
+    // Opened video uses the browser's native controls only — no custom play/pause
+    // overlay (it duplicated the native button). The play indicator stays on the
+    // post/reel thumbnails (PostCard) where it signals "this is a video".
     return (
-      <div
-        className="position-relative d-inline-block"
-        onMouseEnter={() => setShowPlayBtn(true)}
-        onMouseLeave={() => { if (playing) setShowPlayBtn(false); }}
-      >
+      <div className="position-relative d-inline-block">
         <video
           ref={videoRef}
           key={videoSrc}
@@ -681,12 +632,6 @@ function LightboxMedia({ item }) {
             display: "block",
             background: "#000",
           }}
-        />
-        <ThemedPlayButton
-          playing={playing}
-          size="lg"
-          visible={showPlayBtn || !playing}
-          onClick={togglePlay}
         />
       </div>
     );
