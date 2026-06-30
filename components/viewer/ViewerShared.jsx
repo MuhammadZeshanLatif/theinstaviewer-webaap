@@ -373,11 +373,21 @@ function postsFetchExhausted(data) {
 }
 
 const downloadBtnClass = (small) =>
-  `btn btn-sm ${small ? "btn-light" : "btn-primary"} d-flex align-items-center gap-1`;
+  small
+    ? "btn d-inline-flex align-items-center justify-content-center p-0 border-0"
+    : "btn btn-sm btn-primary d-flex align-items-center gap-1";
 
 const downloadBtnStyle = (small) =>
   small
-    ? { fontSize: "11px", padding: "3px 5px", lineHeight: 1, borderRadius: "6px", textDecoration: "none" }
+    ? {
+        width: 30,
+        height: 30,
+        borderRadius: "50%",
+        background: "rgba(0,0,0,.6)",
+        color: "#fff",
+        flexShrink: 0,
+        textDecoration: "none",
+      }
     : { textDecoration: "none" };
 
 // ── Skeleton ──────────────────────────────────────────────────────────────────
@@ -498,7 +508,7 @@ export function DownloadBtn({ url, filename, small = false, proxySources = null 
         rel="noopener"
         onClick={(e) => e.stopPropagation()}
       >
-        <i className="fas fa-download" style={{ fontSize: small ? "10px" : "13px" }} aria-hidden="true" />
+        <i className="fas fa-download" style={{ fontSize: "13px" }} aria-hidden="true" />
         {!small && <span>Download</span>}
       </a>
     );
@@ -551,7 +561,7 @@ export function DownloadBtn({ url, filename, small = false, proxySources = null 
     >
       {busy
         ? <span className="spinner-border spinner-border-sm" role="status" />
-        : <i className="fas fa-download" style={{ fontSize: small ? "10px" : "13px" }} aria-hidden="true" />}
+        : <i className="fas fa-download" style={{ fontSize: "13px" }} aria-hidden="true" />}
       {!small && <span>Download</span>}
     </button>
   );
@@ -1146,13 +1156,13 @@ function StoryCard({ item, index, onView }) {
         </div>
       )}
       <div
-        className="position-absolute bottom-0 start-0 end-0 p-2 d-flex gap-2"
+        className="position-absolute bottom-0 start-0 end-0 p-2 d-flex gap-2 align-items-center"
         style={{ background: "linear-gradient(transparent,rgba(0,0,0,.7))", zIndex: 4 }}
       >
         <button
           type="button"
-          className="btn btn-sm btn-light flex-grow-1"
-          style={{ fontSize: "11px" }}
+          className="btn btn-sm btn-light flex-grow-1 d-flex align-items-center justify-content-center"
+          style={{ fontSize: "12px", padding: "5px 8px", lineHeight: 1 }}
           onClick={onView}
         >
           <i className="fas fa-expand me-1" />View
@@ -1342,8 +1352,7 @@ export function TabNav({ tabData, activeTab, onTabClick, labels = null }) {
               style={activeTab === tab.key ? { borderBottom: "2px solid #e1306c", color: "#e1306c" } : {}}
             >
               <i className={tab.icon} style={{ fontSize: "13px" }} />
-              <span className="d-none d-sm-inline">{labels?.[tab.key] || tab.label}</span>
-              <span className="d-sm-none">{(labels?.[tab.key] || tab.label).slice(0, 1)}</span>
+              <span>{labels?.[tab.key] || tab.label}</span>
 
               {tStatus === "loading" && (
                 <span className="spinner-border spinner-border-sm ms-1" style={{ width: "12px", height: "12px" }} />

@@ -43,7 +43,6 @@ function buildLegacySchema(locale, canonical, legacy, seo) {
       if (entity["@type"] === "WebApplication") {
         entity["@id"] = `${canonical}#app`;
         entity.url = canonical;
-        entity.description = seo.description;
       }
       if (entity["@type"] === "WebSite" && entity.potentialAction?.target) {
         entity.potentialAction.target = `${canonical}?username={search_term_string}`;
@@ -78,7 +77,7 @@ export async function generateMetadata({ params }) {
       title: seo.title,
       description: seo.description,
       url: canonical,
-      siteName: locale === "tr" ? "AnonyIG" : "TheInstaViewer",
+      siteName: "TheInstaViewer",
       images: [
         {
           url: image,

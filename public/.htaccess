@@ -32,6 +32,9 @@ RewriteRule ^pt-br/(.*)$ /pt-BR/$1 [R=301,L]
 # ---- English home duplicate: /en/ → / ----
 RewriteRule ^en/?$ / [R=301,L]
 
+# ---- Locale index.html → trailing-slash home (avoid duplicate URLs) ----
+RewriteRule ^(en|es|fr|de|it|ar|tr|vi|pt-BR|ko)/index\.html$ /$1/ [R=301,L]
+
 # ---- Removed profile viewer pages → matching locale homepage ----
 RewriteRule ^viewer/?$ / [R=301,L]
 RewriteRule ^en/viewer/?$ / [R=301,L]
