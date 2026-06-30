@@ -12,6 +12,8 @@ const SOURCE_BY_LOCALE = {
   en: path.join(SOURCE_DIR, "index.html"),
   de: path.join(SOURCE_DIR, "index.de.html"),
   es: path.join(SOURCE_DIR, "index.es.html"),
+  it: path.join(SOURCE_DIR, "index.it.html"),
+  tr: path.join(SOURCE_DIR, "index.tr.html"),
   "pt-BR": path.join(SOURCE_DIR, "index.pt-br.html"),
 };
 
@@ -60,6 +62,24 @@ const HERO_WIRING = {
     buttonMatch: /<button type="submit">Ver Stories Anonimamente<\/button>/,
     phoneAlt: "",
   },
+  it: {
+    input:
+      '<input id="usernameInput" type="text" placeholder="Username per storie anonime..." aria-label="Username per storie anonime..." autocomplete="off" />',
+    inputMatch:
+      /<input type="text" placeholder="Username per storie anonime\.\.\." aria-label="Username per storie anonime\.\.\." \/>/,
+    button: '<button id="searchBtn" type="button">visualizza storie</button>',
+    buttonMatch: /<button type="submit">visualizza storie<\/button>/,
+    phoneAlt: "Profilo Instagram su uno smartphone",
+  },
+  tr: {
+    input:
+      '<input id="usernameInput" type="text" placeholder="Instagram kullanıcı adı..." aria-label="Instagram kullanıcı adı..." autocomplete="off" />',
+    inputMatch:
+      /<input type="text" placeholder="Instagram kullanıcı adı\.\.\." aria-label="Instagram kullanıcı adı\.\.\." \/>/,
+    button: '<button id="searchBtn" type="button">Hikaye İzle</button>',
+    buttonMatch: /<button type="submit">Hikaye İzle<\/button>/,
+    phoneAlt: "AnonyIG ile anonim story izleme aracı",
+  },
 };
 
 /**
@@ -82,6 +102,7 @@ function applyAssetPatches(html, locale) {
 
   return html
     .replaceAll('src="assets/', 'src="/assets/check-insta-page/')
+    .replaceAll('src="/assets/check-insta-page/images/pics/', 'src="/assets/images/pics/')
     .replace(
       /\/assets\/check-insta-page\/images\/(hero-phone|media-download-bundle|section-download-media|section-search-bar|section-stories-reels-posts)\.webp"/g,
       "/assets/check-insta-page/images/$1.webp?v=20260624-alpha\"",
@@ -126,8 +147,9 @@ function injectResultsSection(html) {
 
 /**
  * Build the new TheInstaViewer design body (hero → FAQ) from the standalone
- * static source. English trims a few supplementary sections; German and Spanish
- * keep the full localized layout. Wires the hero search box to the React viewer and
+ * static source. English trims a few supplementary sections; German, Spanish,
+ * Italian, Turkish, and Brazilian Portuguese keep the full localized layout. Wires the hero
+ * search box to the React viewer and
  * injects the #resultsSection anchor the viewer mounts after.
  */
 export function getNewDesignHtml(styleModule, locale = "en") {

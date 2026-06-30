@@ -97,7 +97,7 @@ export async function generateMetadata({ params }) {
   };
 }
 
-const NEW_DESIGN_LOCALES = new Set(["en", "de", "es", "pt-BR"]);
+const NEW_DESIGN_LOCALES = new Set(["en", "de", "es", "pt-BR", "it", "tr"]);
 
 export default async function HomePage({ params }) {
   const locale = resolveLocale((await params).locale);
@@ -113,9 +113,7 @@ export default async function HomePage({ params }) {
     />
   ) : null;
 
-  // English, German, Spanish, and Brazilian Portuguese home use the new
-  // TheInstaViewer design (en also powers /check-insta-page preview); other
-  // locales keep their localized legacy body.
+  // English, German, Spanish, Brazilian Portuguese, Italian, and Turkish use the new design.
   if (NEW_DESIGN_LOCALES.has(locale)) {
     return (
       <>
