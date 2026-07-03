@@ -1,6 +1,15 @@
 RewriteEngine On
 RewriteBase /
 
+# ---- Mail (and other service) subdomains must not serve/index site content ----
+# cPanel auto-created mail.theinstaviewer.com served the same docroot, so Google
+# indexed duplicate URLs like mail.theinstaviewer.com/blog/...html. 301 every mail
+# content request to the canonical host (one hop, http or https). Service paths
+# (webmail, cpanel, autodiscover, ACME) are excluded so mail delivery/auth keeps working.
+RewriteCond %{HTTP_HOST} ^mail\.theinstaviewer\.com$ [NC]
+RewriteCond %{REQUEST_URI} !^/(cpanel|webmail|roundcube|whm|autoconfig|autodiscover|\.well-known) [NC]
+RewriteRule ^ https://theinstaviewer.com%{REQUEST_URI} [R=301,L]
+
 # ---- Private preview pages: never index (belt-and-suspenders with page metadata) ----
 <IfModule mod_headers.c>
   SetEnvIf Request_URI "/(en|es|fr|de|it|ar|tr|vi|pt-BR|ko)/check-insta-page/?$" preview_noindex=1
@@ -78,12 +87,23 @@ RewriteRule ^blog/Digital%20life/(.*)$ /blog/digital-life/$1 [R=301,L]
 RewriteRule ^blog/Digital\slife/(.*)$ /blog/digital-life/$1 [R=301,L]
 RewriteRule ^blog/advise/(.*)$ /blog/advice/$1 [R=301,L]
 
-# ---- Legacy .html URLs → clean locale-prefixed routes ----
+# ---- Legacy root .html URLs → clean locale-prefixed routes ----
 RewriteRule ^about\.html$ /en/about/ [R=301,L]
 RewriteRule ^contact\.html$ /en/contact/ [R=301,L]
 RewriteRule ^privacy\.html$ /en/privacy-policy/ [R=301,L]
+RewriteRule ^privacy-policy\.html$ /en/privacy-policy/ [R=301,L]
 RewriteRule ^terms\.html$ /en/terms/ [R=301,L]
+RewriteRule ^instagram-downloader\.html$ /en/instagram-downloader/ [R=301,L]
 RewriteRule ^blog/index\.html$ /en/blog/ [R=301,L]
+
+# ---- Legacy per-locale .html URLs → clean trailing-slash routes ----
+#      e.g. /es/about.html → /es/about/  (pt already normalised to pt-BR above)
+RewriteRule ^(en|es|fr|de|it|ar|tr|vi|pt-BR|ko)/about\.html$ /$1/about/ [R=301,L]
+RewriteRule ^(en|es|fr|de|it|ar|tr|vi|pt-BR|ko)/contact\.html$ /$1/contact/ [R=301,L]
+RewriteRule ^(en|es|fr|de|it|ar|tr|vi|pt-BR|ko)/privacy\.html$ /$1/privacy-policy/ [R=301,L]
+RewriteRule ^(en|es|fr|de|it|ar|tr|vi|pt-BR|ko)/privacy-policy\.html$ /$1/privacy-policy/ [R=301,L]
+RewriteRule ^(en|es|fr|de|it|ar|tr|vi|pt-BR|ko)/terms\.html$ /$1/terms/ [R=301,L]
+RewriteRule ^(en|es|fr|de|it|ar|tr|vi|pt-BR|ko)/instagram-downloader\.html$ /$1/instagram-downloader/ [R=301,L]
 
 # ---- Redirect /instagram-downloader/{locale} → /{locale}/instagram-downloader/ ----
 RewriteRule ^instagram-downloader/(en|es|fr|de|it|ar|tr|vi|pt-BR|ko)/?$ /$1/instagram-downloader/ [R=301,L]

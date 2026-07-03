@@ -5,9 +5,17 @@ import { getBlogIndexContent } from "@/lib/blogContent";
 import { getBlogIndexMetadata, toNextMetadata } from "@/lib/blogMetadata";
 import { resolveLocale } from "@/lib/i18n/config";
 import { localePath } from "@/lib/i18n/routing";
+import { pageCanonicalUrl, pageHreflangLanguages } from "@/lib/seo";
 
-export async function generateMetadata() {
-  return toNextMetadata(getBlogIndexMetadata());
+export async function generateMetadata({ params }) {
+  const locale = resolveLocale((await params).locale);
+  const meta = toNextMetadata(getBlogIndexMetadata());
+  // Each locale's blog index self-canonicalises with a reciprocal hreflang cluster.
+  meta.alternates = {
+    canonical: pageCanonicalUrl(locale, "blog"),
+    languages: pageHreflangLanguages("blog"),
+  };
+  return meta;
 }
 
 export default async function BlogPage({ params }) {

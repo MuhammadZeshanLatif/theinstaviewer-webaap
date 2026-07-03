@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { listBlogPostSlugs } from "@/lib/blogContent";
-import { blogPostCanonicalUrl } from "@/lib/blogMetaOverrides";
+import { blogPostCanonicalUrl, isNoindexBlogPost } from "@/lib/blogMetaOverrides";
 import { locales } from "@/lib/i18n/config";
 import { localePath } from "@/lib/i18n/routing";
 import { STATIC_HTML_ROOT } from "@/lib/staticRoot";
@@ -84,6 +84,8 @@ export default function sitemap() {
 
   for (const slug of listBlogPostSlugs()) {
     const relativePath = slug.join("/");
+    // Off-topic posts are noindex — keep them out of the sitemap.
+    if (isNoindexBlogPost(relativePath)) continue;
     urls.push({
       url: blogPostCanonicalUrl(relativePath),
       lastModified: blogFileMtime(slug),

@@ -84,6 +84,20 @@ export default function NotFound() {
           box-shadow: 0 6px 18px rgba(225,48,108,0.4);
           color: white;
         }
+        .nf-links {
+          margin-top: 22px;
+          display: flex;
+          flex-wrap: wrap;
+          justify-content: center;
+          gap: 10px 20px;
+          font-size: 0.98em;
+        }
+        .nf-links a {
+          color: #405DE6;
+          text-decoration: none;
+          font-weight: 600;
+        }
+        .nf-links a:hover { text-decoration: underline; }
       `}</style>
 
       <div className="nf-body">
@@ -97,9 +111,15 @@ export default function NotFound() {
           <h1 className="nf-h1">404</h1>
           <p className="nf-p">
             Sorry, the page you are looking for seems to be lost.<br />
-            Return to the homepage to continue viewing stories anonymously!
+            Head back to the homepage to keep viewing Instagram stories anonymously.
           </p>
-          <a href="/en/" className="nf-btn">Return to Homepage</a>
+          <a href="/" className="nf-btn">Return to Homepage</a>
+          <nav className="nf-links" aria-label="Helpful links">
+            <a href="/">Home</a>
+            <a href="/en/blog/">Blog</a>
+            <a href="/en/instagram-downloader/">Instagram Downloader</a>
+            <a href="/en/contact/">Contact</a>
+          </nav>
         </div>
       </div>
       </body>

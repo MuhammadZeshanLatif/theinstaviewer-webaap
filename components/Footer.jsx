@@ -74,11 +74,6 @@ export default function Footer({ locale, messages }) {
                   {messages.footer.termsOfService}
                 </a>
               </li>
-              <li>
-                <a href="#" className="text-white-50">
-                  {messages.footer.cookiePolicy}
-                </a>
-              </li>
             </ul>
           </div>
 
@@ -102,7 +97,7 @@ export default function Footer({ locale, messages }) {
           </div>
           <div className="col-md-6 text-md-end">
             <p className="mb-0">
-              {messages.footer.madeWith} <i className="fas fa-heart text-danger"></i> for Instagram lovers
+              {messages.footer.madeWith} <i className="fas fa-heart text-danger"></i> {messages.footer.madeWithSuffix}
             </p>
           </div>
         </div>

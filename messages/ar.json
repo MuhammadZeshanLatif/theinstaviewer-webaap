@@ -1,56 +1,57 @@
 {
-    "nav":  {
-                "viewsStories":  "عرض القصص",
-                "blog":  "مدونة",
-                "viewer":  "العارض",
-                "downloader":  "المُنزِّل",
-                "about":  "حول",
-                "contact":  "اتصال"
-            },
-    "footer":  {
-                   "tagline":  "أداةك المثلى لعرض قصص Instagram بشكل مجهول. آمن ومضمون ومجاني تمامًا للاستخدام.",
-                   "quickLinks":  "روابط سريعة",
-                   "legal":  "قانوني",
-                   "newsletter":  "النشرة الإخبارية",
-                   "newsletterDesc":  "ابق على اطلاع بآخر الميزات والنصائح.",
-                   "emailPlaceholder":  "بريدك الإلكتروني",
-                   "subscribe":  "اشترك",
-                   "copyright":  "© 2026 TheInstaViewer. جميع الحقوق محفوظة.",
-                   "madeWith":  "صُنع بـ",
-                   "privacyPolicy":  "سياسة الخصوصية",
-                   "termsOfService":  "شروط الاستخدام",
-                   "cookiePolicy":  "سياسة ملفات تعريف الارتباط",
-                   "viewsStories":  "عرض القصص",
-                   "blog":  "مدونة",
-                   "viewer":  "العارض",
-                   "downloader":  "المُنزِّل",
-                   "about":  "حول",
-                   "contact":  "اتصال"
-               },
-    "pages":  {
-                  "about":  {
-                                "title":  "من نحن - TheInstaViewer | عارض قصص Instagram مجهول",
-                                "description":  "تعرّف على TheInstaViewer، أداة عرض قصص Instagram المجهولة الرائدة. اكتشف مهمتنا في توفير تصفح آمن ومضمون وخاص على Instagram."
-                            },
-                  "contact":  {
-                                  "title":  "اتصل بنا - TheInstaViewer | الدعم والمساعدة",
-                                  "description":  "تواصل مع TheInstaViewer للحصول على الدعم أو الملاحظات أو الاستفسارات حول أداة عرض قصص Instagram المجهولة. نحن هنا لمساعدتك على التصفح بخصوصية."
-                              },
-                  "privacyPolicy":  {
-                                        "title":  "سياسة الخصوصية - TheInstaViewer | حماية بياناتك",
-                                        "description":  "اقرأ سياسة الخصوصية الخاصة بـ TheInstaViewer لفهم كيفية حماية بياناتك أثناء تقديم خدمات عرض قصص Instagram بشكل مجهول."
-                                    },
-                  "terms":  {
-                                "title":  "شروط الخدمة - TheInstaViewer | اتفاقية المستخدم",
-                                "description":  "اقرأ شروط الخدمة الخاصة بـ TheInstaViewer لفهم القواعد والإرشادات لاستخدام أداة عرض قصص Instagram المجهولة."
-                            },
-                  "viewer":  {
-                                 "title":  "عارض Instagram – الملفات الشخصية، المنشورات، الريلز والقصص | TheInstaViewer",
-                                 "description":  "اعرض أي ملف شخصي عام على Instagram بشكل مجهول. تصفح المنشورات والريلز والقصص والأبرز بدون تسجيل دخول."
-                             },
-                  "downloader":  {
-                                     "title":  "تنزيل من إنستغرام للفيديوهات والريلز | TheInstaViewer",
-                                     "description":  "استخدم أداة تنزيل إنستغرام لحفظ مقاطع الفيديو والصور والريلز والقصص و IGTV بجودة عالية. سريع وآمن ومجاني بدون تسجيل دخول على أي جهاز."
-                                 }
-              }
+    "nav": {
+        "viewsStories": "عرض القصص",
+        "blog": "مدونة",
+        "viewer": "العارض",
+        "downloader": "المُنزِّل",
+        "about": "حول",
+        "contact": "اتصال"
+    },
+    "footer": {
+        "tagline": "أداةك المثلى لعرض قصص Instagram بشكل مجهول. آمن ومضمون ومجاني تمامًا للاستخدام.",
+        "quickLinks": "روابط سريعة",
+        "legal": "قانوني",
+        "newsletter": "النشرة الإخبارية",
+        "newsletterDesc": "ابق على اطلاع بآخر الميزات والنصائح.",
+        "emailPlaceholder": "بريدك الإلكتروني",
+        "subscribe": "اشترك",
+        "copyright": "© 2026 TheInstaViewer. جميع الحقوق محفوظة.",
+        "madeWith": "صُنع بحب",
+        "privacyPolicy": "سياسة الخصوصية",
+        "termsOfService": "شروط الاستخدام",
+        "cookiePolicy": "سياسة ملفات تعريف الارتباط",
+        "viewsStories": "عرض القصص",
+        "blog": "مدونة",
+        "viewer": "العارض",
+        "downloader": "المُنزِّل",
+        "about": "حول",
+        "contact": "اتصال",
+        "madeWithSuffix": "لعشّاق إنستغرام"
+    },
+    "pages": {
+        "about": {
+            "title": "من نحن - TheInstaViewer | عارض قصص Instagram مجهول",
+            "description": "تعرّف على TheInstaViewer، أداة عرض قصص Instagram المجهولة الرائدة. اكتشف مهمتنا في توفير تصفح آمن ومضمون وخاص على Instagram."
+        },
+        "contact": {
+            "title": "اتصل بنا - TheInstaViewer | الدعم والمساعدة",
+            "description": "تواصل مع TheInstaViewer للحصول على الدعم أو الملاحظات أو الاستفسارات حول أداة عرض قصص Instagram المجهولة. نحن هنا لمساعدتك على التصفح بخصوصية."
+        },
+        "privacyPolicy": {
+            "title": "سياسة الخصوصية - TheInstaViewer | حماية بياناتك",
+            "description": "اقرأ سياسة الخصوصية الخاصة بـ TheInstaViewer لفهم كيفية حماية بياناتك أثناء تقديم خدمات عرض قصص Instagram بشكل مجهول."
+        },
+        "terms": {
+            "title": "شروط الخدمة - TheInstaViewer | اتفاقية المستخدم",
+            "description": "اقرأ شروط الخدمة الخاصة بـ TheInstaViewer لفهم القواعد والإرشادات لاستخدام أداة عرض قصص Instagram المجهولة."
+        },
+        "viewer": {
+            "title": "عارض Instagram – الملفات الشخصية، المنشورات، الريلز والقصص | TheInstaViewer",
+            "description": "اعرض أي ملف شخصي عام على Instagram بشكل مجهول. تصفح المنشورات والريلز والقصص والأبرز بدون تسجيل دخول."
+        },
+        "downloader": {
+            "title": "تنزيل من إنستغرام للفيديوهات والريلز | TheInstaViewer",
+            "description": "استخدم أداة تنزيل إنستغرام لحفظ مقاطع الفيديو والصور والريلز والقصص و IGTV بجودة عالية. سريع وآمن ومجاني بدون تسجيل دخول على أي جهاز."
+        }
+    }
 }

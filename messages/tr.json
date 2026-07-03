@@ -1,56 +1,57 @@
 {
-    "nav":  {
-                "viewsStories":  "Hikayeleri Görüntüle",
-                "blog":  "Blog",
-                "viewer":  "Görüntüleyici",
-                "downloader":  "İndirici",
-                "about":  "Hakkımızda",
-                "contact":  "İletişim"
-            },
-    "footer":  {
-                   "tagline":  "Instagram hikayelerini anonim olarak görüntülemek için en iyi aracınız. Güvenli, emniyetli ve tamamen ücretsizdir.",
-                   "quickLinks":  "Hızlı Bağlantılar",
-                   "legal":  "Yasal",
-                   "newsletter":  "Bülten",
-                   "newsletterDesc":  "En yeni özellikler ve ipuçları hakkında güncel kalın.",
-                   "emailPlaceholder":  "E-posta adresiniz",
-                   "subscribe":  "Abone Ol",
-                   "copyright":  "© 2026 TheInstaViewer. Tüm hakları saklıdır.",
-                   "madeWith":  "Made with",
-                   "privacyPolicy":  "Gizlilik Politikası",
-                   "termsOfService":  "Hizmet Şartları",
-                   "cookiePolicy":  "Çerez Politikası",
-                   "viewsStories":  "Hikayeleri Görüntüle",
-                   "blog":  "Blog",
-                   "viewer":  "Görüntüleyici",
-                   "downloader":  "İndirici",
-                   "about":  "Hakkımızda",
-                   "contact":  "İletişim"
-               },
-    "pages":  {
-                  "about":  {
-                                "title":  "Hakkımızda - TheInstaViewer | Anonim Instagram Hikaye Görüntüleyici",
-                                "description":  "TheInstaViewer hakkında bilgi edinin; önde gelen anonim Instagram hikaye görüntüleyici. Güvenli, emniyetli ve gizli Instagram gezintisi sağlama misyonumuzu keşfedin."
-                            },
-                  "contact":  {
-                                  "title":  "Bize Ulaşın - TheInstaViewer | Destek ve Yardım",
-                                  "description":  "Anonim Instagram hikaye görüntüleyicimiz hakkında destek, geri bildirim veya sorularınız için TheInstaViewer ile iletişime geçin. Instagram\u0027ı gizlice kullanmanıza yardımcı oluyoruz."
-                              },
-                  "privacyPolicy":  {
-                                        "title":  "Gizlilik Politikası - TheInstaViewer | Veri Korumanız",
-                                        "description":  "Anonim Instagram hikaye görüntüleme hizmetleri sunarken verilerinizi nasıl koruduğumuzu anlamak için TheInstaViewer Gizlilik Politikasını okuyun."
-                                    },
-                  "terms":  {
-                                "title":  "Hizmet Şartları - TheInstaViewer | Kullanıcı Sözleşmesi",
-                                "description":  "Anonim Instagram hikaye görüntüleyicimizi kullanmaya ilişkin kuralları ve yönergeleri anlamak için TheInstaViewer Hizmet Şartlarını okuyun."
-                            },
-                  "viewer":  {
-                                 "title":  "Instagram Viewer – Profiller, Gönderiler, Reels \u0026 Hikayeler | TheInstaViewer",
-                                 "description":  "Herhangi bir herkese açık Instagram profilini anonim olarak görüntüleyin. Giriş yapmadan gönderi, reel, hikaye ve öne çıkanları keşfedin."
-                             },
-                  "downloader":  {
-                                     "title":  "Instagram Video ve Reels İndiricisi | TheInstaViewer",
-                                     "description":  "Instagram indiriciimizi kullanarak video, fotoğraf, reels, hikaye ve IGTV içeriklerini yüksek kalitede kaydedin. Her cihazda hızlı, güvenli, ücretsiz, giriş gerektirmez."
-                                 }
-              }
+    "nav": {
+        "viewsStories": "Hikayeleri Görüntüle",
+        "blog": "Blog",
+        "viewer": "Görüntüleyici",
+        "downloader": "İndirici",
+        "about": "Hakkımızda",
+        "contact": "İletişim"
+    },
+    "footer": {
+        "tagline": "Instagram hikayelerini anonim olarak görüntülemek için en iyi aracınız. Güvenli, emniyetli ve tamamen ücretsizdir.",
+        "quickLinks": "Hızlı Bağlantılar",
+        "legal": "Yasal",
+        "newsletter": "Bülten",
+        "newsletterDesc": "En yeni özellikler ve ipuçları hakkında güncel kalın.",
+        "emailPlaceholder": "E-posta adresiniz",
+        "subscribe": "Abone Ol",
+        "copyright": "© 2026 TheInstaViewer. Tüm hakları saklıdır.",
+        "madeWith": "Sevgiyle yapıldı",
+        "privacyPolicy": "Gizlilik Politikası",
+        "termsOfService": "Hizmet Şartları",
+        "cookiePolicy": "Çerez Politikası",
+        "viewsStories": "Hikayeleri Görüntüle",
+        "blog": "Blog",
+        "viewer": "Görüntüleyici",
+        "downloader": "İndirici",
+        "about": "Hakkımızda",
+        "contact": "İletişim",
+        "madeWithSuffix": "Instagram sevenler için"
+    },
+    "pages": {
+        "about": {
+            "title": "Hakkımızda - TheInstaViewer | Anonim Instagram Hikaye Görüntüleyici",
+            "description": "TheInstaViewer hakkında bilgi edinin; önde gelen anonim Instagram hikaye görüntüleyici. Güvenli, emniyetli ve gizli Instagram gezintisi sağlama misyonumuzu keşfedin."
+        },
+        "contact": {
+            "title": "Bize Ulaşın - TheInstaViewer | Destek ve Yardım",
+            "description": "Anonim Instagram hikaye görüntüleyicimiz hakkında destek, geri bildirim veya sorularınız için TheInstaViewer ile iletişime geçin. Instagram'ı gizlice kullanmanıza yardımcı oluyoruz."
+        },
+        "privacyPolicy": {
+            "title": "Gizlilik Politikası - TheInstaViewer | Veri Korumanız",
+            "description": "Anonim Instagram hikaye görüntüleme hizmetleri sunarken verilerinizi nasıl koruduğumuzu anlamak için TheInstaViewer Gizlilik Politikasını okuyun."
+        },
+        "terms": {
+            "title": "Hizmet Şartları - TheInstaViewer | Kullanıcı Sözleşmesi",
+            "description": "Anonim Instagram hikaye görüntüleyicimizi kullanmaya ilişkin kuralları ve yönergeleri anlamak için TheInstaViewer Hizmet Şartlarını okuyun."
+        },
+        "viewer": {
+            "title": "Instagram Viewer – Profiller, Gönderiler, Reels & Hikayeler | TheInstaViewer",
+            "description": "Herhangi bir herkese açık Instagram profilini anonim olarak görüntüleyin. Giriş yapmadan gönderi, reel, hikaye ve öne çıkanları keşfedin."
+        },
+        "downloader": {
+            "title": "Instagram Video ve Reels İndiricisi | TheInstaViewer",
+            "description": "Instagram indiriciimizi kullanarak video, fotoğraf, reels, hikaye ve IGTV içeriklerini yüksek kalitede kaydedin. Her cihazda hızlı, güvenli, ücretsiz, giriş gerektirmez."
+        }
+    }
 }

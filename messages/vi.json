@@ -1,56 +1,57 @@
 {
-    "nav":  {
-                "viewsStories":  "xem câu chuyện",
-                "blog":  "Blog",
-                "viewer":  "Trình xem",
-                "downloader":  "Tải xuống",
-                "about":  "Giới thiệu",
-                "contact":  "Liên hệ"
-            },
-    "footer":  {
-                   "tagline":  "Công cụ tốt nhất để xem story Instagram ẩn danh. An toàn, bảo mật và hoàn toàn miễn phí.",
-                   "quickLinks":  "Liên kết nhanh",
-                   "legal":  "Pháp lý",
-                   "newsletter":  "Bản tin",
-                   "newsletterDesc":  "Luôn cập nhật các tính năng và mẹo mới nhất.",
-                   "emailPlaceholder":  "Email của bạn",
-                   "subscribe":  "Đăng ký",
-                   "copyright":  "© 2026 TheInstaViewer. Giữ toàn bộ bản quyền.",
-                   "madeWith":  "Được tạo với",
-                   "privacyPolicy":  "Chính sách bảo mật",
-                   "termsOfService":  "Điều khoản dịch vụ",
-                   "cookiePolicy":  "Chính sách cookie",
-                   "viewsStories":  "xem câu chuyện",
-                   "blog":  "Blog",
-                   "viewer":  "Trình xem",
-                   "downloader":  "Tải xuống",
-                   "about":  "Giới thiệu",
-                   "contact":  "Liên hệ"
-               },
-    "pages":  {
-                  "about":  {
-                                "title":  "Giới thiệu - TheInstaViewer | Trình xem story Instagram ẩn danh",
-                                "description":  "Tìm hiểu về TheInstaViewer, công cụ xem story Instagram ẩn danh hàng đầu. Khám phá sứ mệnh của chúng tôi trong việc cung cấp trải nghiệm duyệt Instagram an toàn, bảo mật và riêng tư."
-                            },
-                  "contact":  {
-                                  "title":  "Liên hệ - TheInstaViewer | Hỗ trợ và trợ giúp",
-                                  "description":  "Liên hệ TheInstaViewer để được hỗ trợ, phản hồi hoặc hỏi đáp về công cụ xem story Instagram ẩn danh. Chúng tôi sẵn sàng giúp bạn duyệt Instagram một cách riêng tư."
-                              },
-                  "privacyPolicy":  {
-                                        "title":  "Chính sách bảo mật - TheInstaViewer | Bảo vệ dữ liệu của bạn",
-                                        "description":  "Đọc Chính sách bảo mật của TheInstaViewer để hiểu cách chúng tôi bảo vệ dữ liệu của bạn khi cung cấp dịch vụ xem story Instagram ẩn danh."
-                                    },
-                  "terms":  {
-                                "title":  "Điều khoản dịch vụ - TheInstaViewer | Thỏa thuận người dùng",
-                                "description":  "Đọc Điều khoản dịch vụ của TheInstaViewer để hiểu các quy tắc và hướng dẫn sử dụng công cụ xem story Instagram ẩn danh."
-                            },
-                  "viewer":  {
-                                 "title":  "Instagram Viewer – Hồ sơ, Bài đăng, Reels \u0026 Story | TheInstaViewer",
-                                 "description":  "Xem bất kỳ hồ sơ Instagram công khai nào một cách ẩn danh. Khám phá bài đăng, reels, story và highlights mà không cần đăng nhập."
-                             },
-                  "downloader":  {
-                                     "title":  "Tải Video \u0026 Reels Instagram | TheInstaViewer",
-                                     "description":  "Dùng công cụ tải Instagram của chúng tôi để lưu video, ảnh, reels, story và IGTV chất lượng cao. Nhanh, an toàn, miễn phí, không cần đăng nhập trên mọi thiết bị."
-                                 }
-              }
+    "nav": {
+        "viewsStories": "xem câu chuyện",
+        "blog": "Blog",
+        "viewer": "Trình xem",
+        "downloader": "Tải xuống",
+        "about": "Giới thiệu",
+        "contact": "Liên hệ"
+    },
+    "footer": {
+        "tagline": "Công cụ tốt nhất để xem story Instagram ẩn danh. An toàn, bảo mật và hoàn toàn miễn phí.",
+        "quickLinks": "Liên kết nhanh",
+        "legal": "Pháp lý",
+        "newsletter": "Bản tin",
+        "newsletterDesc": "Luôn cập nhật các tính năng và mẹo mới nhất.",
+        "emailPlaceholder": "Email của bạn",
+        "subscribe": "Đăng ký",
+        "copyright": "© 2026 TheInstaViewer. Giữ toàn bộ bản quyền.",
+        "madeWith": "Được tạo với",
+        "privacyPolicy": "Chính sách bảo mật",
+        "termsOfService": "Điều khoản dịch vụ",
+        "cookiePolicy": "Chính sách cookie",
+        "viewsStories": "xem câu chuyện",
+        "blog": "Blog",
+        "viewer": "Trình xem",
+        "downloader": "Tải xuống",
+        "about": "Giới thiệu",
+        "contact": "Liên hệ",
+        "madeWithSuffix": "dành cho những người yêu Instagram"
+    },
+    "pages": {
+        "about": {
+            "title": "Giới thiệu - TheInstaViewer | Trình xem story Instagram ẩn danh",
+            "description": "Tìm hiểu về TheInstaViewer, công cụ xem story Instagram ẩn danh hàng đầu. Khám phá sứ mệnh của chúng tôi trong việc cung cấp trải nghiệm duyệt Instagram an toàn, bảo mật và riêng tư."
+        },
+        "contact": {
+            "title": "Liên hệ - TheInstaViewer | Hỗ trợ và trợ giúp",
+            "description": "Liên hệ TheInstaViewer để được hỗ trợ, phản hồi hoặc hỏi đáp về công cụ xem story Instagram ẩn danh. Chúng tôi sẵn sàng giúp bạn duyệt Instagram một cách riêng tư."
+        },
+        "privacyPolicy": {
+            "title": "Chính sách bảo mật - TheInstaViewer | Bảo vệ dữ liệu của bạn",
+            "description": "Đọc Chính sách bảo mật của TheInstaViewer để hiểu cách chúng tôi bảo vệ dữ liệu của bạn khi cung cấp dịch vụ xem story Instagram ẩn danh."
+        },
+        "terms": {
+            "title": "Điều khoản dịch vụ - TheInstaViewer | Thỏa thuận người dùng",
+            "description": "Đọc Điều khoản dịch vụ của TheInstaViewer để hiểu các quy tắc và hướng dẫn sử dụng công cụ xem story Instagram ẩn danh."
+        },
+        "viewer": {
+            "title": "Instagram Viewer – Hồ sơ, Bài đăng, Reels & Story | TheInstaViewer",
+            "description": "Xem bất kỳ hồ sơ Instagram công khai nào một cách ẩn danh. Khám phá bài đăng, reels, story và highlights mà không cần đăng nhập."
+        },
+        "downloader": {
+            "title": "Tải Video & Reels Instagram | TheInstaViewer",
+            "description": "Dùng công cụ tải Instagram của chúng tôi để lưu video, ảnh, reels, story và IGTV chất lượng cao. Nhanh, an toàn, miễn phí, không cần đăng nhập trên mọi thiết bị."
+        }
+    }
 }
