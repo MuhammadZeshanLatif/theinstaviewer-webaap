@@ -717,40 +717,73 @@ export function Lightbox({ items, startIndex, onClose }) {
       style={{ background: "rgba(0,0,0,.93)", zIndex: 9999 }}
       onClick={onClose}
     >
-      <button
-        aria-label="Close"
-        className="btn btn-link position-absolute text-white"
-        style={{
-          top: 8,
-          right: 12,
-          fontSize: "30px",
-          lineHeight: 1,
-          zIndex: 10010,
-          width: 44,
-          height: 44,
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          background: "rgba(0,0,0,.5)",
-          borderRadius: "50%",
-        }}
-        onClick={onClose}
-      >×</button>
-
-      {items.length > 1 && (
-        <button
-          className="btn btn-link position-absolute text-white"
-          style={{ fontSize: "44px", left: 8, top: "50%", transform: "translateY(-50%)" }}
-          onClick={(e) => { e.stopPropagation(); prev(); }}
-        >‹</button>
-      )}
+      <style>{`
+        .lb-ctrl {
+          position: absolute;
+          z-index: 20;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          padding: 0;
+          border: 1px solid rgba(255,255,255,.35);
+          border-radius: 50%;
+          color: #fff;
+          background: rgba(0,0,0,.28);
+          -webkit-backdrop-filter: blur(8px);
+          backdrop-filter: blur(8px);
+          box-shadow: 0 2px 10px rgba(0,0,0,.35);
+          line-height: 1;
+          cursor: pointer;
+          opacity: .82;
+          transition: opacity .18s ease, background-color .18s ease,
+                      transform .18s ease, box-shadow .18s ease;
+        }
+        .lb-ctrl:hover, .lb-ctrl:focus-visible {
+          opacity: 1;
+          background: rgba(0,0,0,.55);
+          transform: translateY(var(--lb-ty, 0)) scale(1.08);
+          box-shadow: 0 4px 16px rgba(0,0,0,.45);
+          outline: none;
+        }
+        .lb-ctrl:active { transform: translateY(var(--lb-ty, 0)) scale(.96); }
+        .lb-close { top: 10px; right: 10px; width: 34px; height: 34px; font-size: 19px; }
+        .lb-nav   { top: 50%; --lb-ty: -50%; transform: translateY(-50%);
+                    width: 42px; height: 42px; font-size: 26px; padding-bottom: 3px; }
+        .lb-prev  { left: 10px; }
+        .lb-next  { right: 10px; }
+      `}</style>
 
       <div
         className="position-relative d-flex flex-column align-items-center"
         style={{ maxWidth: "90vw", maxHeight: "90vh" }}
         onClick={(e) => e.stopPropagation()}
       >
-        <LightboxMedia key={`${idx}-${postMediaKey(item)}`} item={item} />
+        <button
+          aria-label="Close"
+          className="lb-ctrl lb-close"
+          onClick={(e) => { e.stopPropagation(); onClose(); }}
+        >×</button>
+
+        <div className="lb-stage position-relative d-flex align-items-center justify-content-center">
+          {items.length > 1 && (
+            <button
+              aria-label="Previous"
+              className="lb-ctrl lb-nav lb-prev"
+              onClick={(e) => { e.stopPropagation(); prev(); }}
+            >‹</button>
+          )}
+
+          <LightboxMedia key={`${idx}-${postMediaKey(item)}`} item={item} />
+
+          {items.length > 1 && (
+            <button
+              aria-label="Next"
+              className="lb-ctrl lb-nav lb-next"
+              onClick={(e) => { e.stopPropagation(); next(); }}
+            >›</button>
+          )}
+        </div>
+
         <div className="d-flex align-items-center justify-content-between gap-3 mt-2 w-100 px-1">
           <span style={{ fontSize: "13px", color: "#fff", opacity: 0.75 }}>
             {idx + 1} / {items.length}
@@ -763,14 +796,6 @@ export function Lightbox({ items, startIndex, onClose }) {
           />
         </div>
       </div>
-
-      {items.length > 1 && (
-        <button
-          className="btn btn-link position-absolute text-white"
-          style={{ fontSize: "44px", right: 8, top: "50%", transform: "translateY(-50%)" }}
-          onClick={(e) => { e.stopPropagation(); next(); }}
-        >›</button>
-      )}
     </div>
   );
 }
