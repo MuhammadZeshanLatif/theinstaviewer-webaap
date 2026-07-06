@@ -103,65 +103,133 @@
   "@context": "https://schema.org",
   "@graph": [
     {
-      "@type": "Organization",
-      "@id": "https://theinstaviewer.com/#organization",
+      "@type": "WebApplication",
       "name": "TheInstaViewer",
       "url": "https://theinstaviewer.com/fr/",
-      "logo": "https://theinstaviewer.com/assets/images/TheInstaViewer-logo.webp",
-      "description": "Visionneuse de Storiesvisionneuse instagram et téléchargeur. Voir et télécharger Stories, Reels et Highlights en toute sécurité.",
-      "contactPoint": {
-        "@type": "ContactPoint",
-        "contactType": "support client",
-        "email": "support@theinstaviewer.com"
+      "applicationCategory": "SocialNetworkingApplication",
+      "operatingSystem": "Web Browser",
+      "description": "TheInstaViewer est une visionneuse story Instagram anonyme qui aide à consulter les stories, highlights, reels et publications de comptes publics sans connexion.",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
       }
-    },
-    {
-      "@type": "WebSite",
-      "@id": "https://theinstaviewer.com/#website",
-      "url": "https://theinstaviewer.com/fr/",
-      "name": "TheInstaViewer",
-      "inLanguage": "fr",
-      "potentialAction": {
-        "@type": "SearchAction",
-        "target": "https://theinstaviewer.com/fr/?username={search_term_string}",
-        "query-input": "required name=search_term_string"
-      }
-    },
-    {
-      "@type": "WebPage",
-      "@id": "https://theinstaviewer.com/fr/#webpage",
-      "url": "https://theinstaviewer.com/fr/",
-      "name": "Visionneuse Storiesvisionneuse instagram",
-      "inLanguage": "fr",
-      "isPartOf": { "@id": "https://theinstaviewer.com/#website" },
-      "primaryImageOfPage": {
-        "@type": "ImageObject",
-        "url": "https://theinstaviewer.com/assets/images/pics/unlimited-access.webp"
-      },
-      "description": "Regardez et téléchargez anonymement des Stories Instagram, Reels et Highlights sans compte avec TheInstaViewer en français."
-    },
-    {
-      "@type": "HowTo",
-      "@id": "https://theinstaviewer.com/fr/#howto",
-      "name": "Comment utiliser la visionneuse de Storiesvisionneuse instagram ?",
-      "description": "Guide étape par étape pour voir et télécharger des Storiesvisionneuse instagrams.",
-      "step": [
-        { "@type": "HowToStep", "name": "Recherchez un compte public", "text": "Cherchez un compte public sur Instagram." },
-        { "@type": "HowToStep", "name": "Copiez le nom d'utilisateur", "text": "Copiez le nom d'utilisateur du compte." },
-        { "@type": "HowToStep", "name": "Collez dans la barre de recherche", "text": "Collez le nom dans TheInstaViewer et lancez la recherche." },
-        { "@type": "HowToStep", "name": "Regardez les Stories anonymes", "text": "Consultez instantanément Stories et Highlights de manière anonyme." },
-        { "@type": "HowToStep", "name": "Téléchargez le contenu", "text": "Téléchargez les Stories, Reels ou photos si nécessaire." }
-      ]
     },
     {
       "@type": "FAQPage",
-      "@id": "https://theinstaviewer.com/fr/#faq",
       "mainEntity": [
-        { "@type": "Question", "name": "Puis-je voir les histoires de comptes Instagram privés ?", "acceptedAnswer": { "@type": "Answer", "text": "Non. Notre outil de visionneuse d'histoires Instagram respecte beaucoup la vie privée des utilisateurs, il ne permet donc pas aux gens de voir les histoires ou comptes privés. Les comptes Instagram privés ne peuvent pas être consultés en raison des Conditions d'utilisation d'Instagram. Vous ne pouvez accéder qu'au contenu disponible publiquement." } },
-        { "@type": "Question", "name": "Dois-je me connecter pour utiliser l'outil ?", "acceptedAnswer": { "@type": "Answer", "text": "Non, aucun compte ni connexion requis." } },
-        { "@type": "Question", "name": "Quels formats sont pris en charge pour les téléchargements ?", "acceptedAnswer": { "@type": "Answer", "text": "Les images sont enregistrées au format JPEG tandis que les vidéos sont téléchargées en fichiers MP4. Tout le contenu est téléchargé dans la plus haute qualité disponible basée sur le fichier original téléchargé sur Instagram." } },
-        { "@type": "Question", "name": "Comment puis-je utiliser les fichiers téléchargés plus tard ?", "acceptedAnswer": { "@type": "Answer", "text": "Tout le contenu appartient à son propriétaire d'origine. Pour cette raison, les matériaux téléchargés doivent être utilisés avec soin et responsabilité. Ils sont destinés à la visualisation personnelle ou pour obtenir de l'inspiration." } },
-        { "@type": "Question", "name": "Puis-je télécharger des Stories expirées ?", "acceptedAnswer": { "@type": "Answer", "text": "Non, seules les Stories encore actives peuvent être téléchargées." } }
+        {
+          "@type": "Question",
+          "name": "Peut-on voir une story Instagram sans être vu ?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Oui, si le profil est public. TheInstaViewer vous aide à consulter des stories publiques sans utiliser votre propre compte Instagram, ce qui évite que votre nom apparaisse dans la liste habituelle des vues."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Faut-il un compte Instagram pour utiliser TheInstaViewer ?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Non. Vous pouvez rechercher un profil public avec son nom d’utilisateur sans vous connecter à Instagram et sans partager votre mot de passe."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Peut-on voir les stories d’un compte privé ?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Non. TheInstaViewer ne permet pas de voir les stories d’un compte privé. Les contenus privés restent visibles uniquement pour les abonnés approuvés par le propriétaire du compte."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "TheInstaViewer est-il gratuit ?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "TheInstaViewer peut être utilisé gratuitement pour consulter les contenus Instagram publics pris en charge. Vous n’avez pas besoin d’installer une application."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Peut-on télécharger une story Instagram ?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Pour certains contenus publics pris en charge, une option de téléchargement peut être disponible. Les contenus téléchargés doivent rester utilisés de manière responsable et respectueuse."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Les stories expirées après 24 heures sont-elles visibles ?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Les stories Instagram disparaissent généralement après 24 heures, sauf si elles sont ajoutées aux highlights. Si une story n’est plus disponible publiquement, elle peut ne pas apparaître dans l’outil."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "TheInstaViewer fonctionne-t-il sur mobile ?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Oui. TheInstaViewer fonctionne dans les navigateurs modernes sur mobile, tablette et ordinateur. Aucune application séparée n’est nécessaire."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Est-ce que le propriétaire du compte saura que j’ai vu sa story ?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Lorsque vous consultez une story publique avec TheInstaViewer sans utiliser votre compte Instagram, votre profil ne s’ajoute pas à la liste habituelle des vues de cette story."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Quels contenus Instagram sont pris en charge ?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "TheInstaViewer peut aider à consulter des stories, highlights, reels, publications et photos de profil lorsque ces contenus sont disponibles sur des comptes publics."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "TheInstaViewer est-il affilié à Instagram ?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Non. TheInstaViewer n’est pas affilié à Instagram ou Meta. L’outil aide simplement à consulter certains contenus publics accessibles depuis le web."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Puis-je utiliser TheInstaViewer sans installer d’application ?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Oui. TheInstaViewer fonctionne directement dans le navigateur. Vous n’avez pas besoin d’installer une application sur votre téléphone ou votre ordinateur."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Une visionneuse Instagram anonyme peut-elle ouvrir un profil privé ?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Non. Une visionneuse fiable ne peut pas ouvrir un profil privé ni débloquer des contenus cachés. TheInstaViewer respecte les limites des comptes publics et privés."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Quelle est la meilleure visionneuse story Instagram anonyme ?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "La meilleure option est celle qui ne demande pas votre mot de passe, explique clairement ses limites et fonctionne uniquement avec les contenus publics. TheInstaViewer suit cette approche simple et transparente."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Pourquoi une story Instagram ne s’affiche pas ?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Une story peut ne pas s’afficher si le compte est privé, si la story a expiré, si elle a été supprimée ou si le contenu n’est pas accessible publiquement."
+          }
+        }
       ]
     }
   ]

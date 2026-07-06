@@ -97,7 +97,7 @@ export async function generateMetadata({ params }) {
   };
 }
 
-const NEW_DESIGN_LOCALES = new Set(["en", "de", "es", "pt-BR", "it", "tr"]);
+const NEW_DESIGN_LOCALES = new Set(["en", "de", "es", "pt-BR", "it", "tr", "fr"]);
 
 export default async function HomePage({ params }) {
   const locale = resolveLocale((await params).locale);
