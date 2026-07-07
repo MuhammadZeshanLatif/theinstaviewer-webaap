@@ -751,6 +751,12 @@ export function Lightbox({ items, startIndex, onClose }) {
                     width: 42px; height: 42px; font-size: 26px; padding-bottom: 3px; }
         .lb-prev  { left: 10px; }
         .lb-next  { right: 10px; }
+        .lb-stage {
+          min-width: min(280px, 82vw);
+          min-height: min(340px, 60vh);
+          border-radius: 8px;
+          background: rgba(255,255,255,.04);
+        }
       `}</style>
 
       <div
