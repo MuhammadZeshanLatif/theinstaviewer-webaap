@@ -4,7 +4,6 @@ import BlogIndexBoot from "@/components/BlogIndexBoot";
 import { getBlogIndexContent } from "@/lib/blogContent";
 import { getBlogIndexMetadata, toNextMetadata } from "@/lib/blogMetadata";
 import { resolveLocale } from "@/lib/i18n/config";
-import { localePath } from "@/lib/i18n/routing";
 import { pageCanonicalUrl, pageHreflangLanguages } from "@/lib/seo";
 
 export async function generateMetadata({ params }) {
@@ -18,9 +17,7 @@ export async function generateMetadata({ params }) {
   return meta;
 }
 
-export default async function BlogPage({ params }) {
-  const locale = resolveLocale((await params).locale);
-
+export default async function BlogPage() {
   let content;
   try {
     content = getBlogIndexContent();
@@ -30,16 +27,16 @@ export default async function BlogPage({ params }) {
 
   const { html, inlineStyle, meta } = content;
 
-  const blogBase = localePath(locale, "blog");
-  const localizedHtml = html.replace(/href="\/blog\//g, `href="${blogBase}`);
-
+  // Blog articles are canonical static files at /blog/<category>/<post>.html (see
+  // blogPostPublicPath + sitemap). Do NOT rewrite these to /{locale}/blog/… — Next's
+  // static export creates same-named chunk directories there that Apache 404/500s.
   return (
     <>
       {inlineStyle ? <style dangerouslySetInnerHTML={{ __html: inlineStyle }} /> : null}
       {meta.schema ? (
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: meta.schema }} />
       ) : null}
-      <PageHtml html={localizedHtml} />
+      <PageHtml html={html} />
       <BlogIndexBoot />
     </>
   );

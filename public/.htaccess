@@ -30,6 +30,9 @@ DirectorySlash Off
 Options -Indexes
 DirectoryIndex index.html
 
+# Serve the branded Next-exported 404 page for any unmatched URL.
+ErrorDocument 404 /404.html
+
 # ---- Legacy /pt/ → /pt-BR/ ----
 RewriteRule ^pt/?$ /pt-BR/ [R=301,L]
 RewriteRule ^pt/(.*)$ /pt-BR/$1 [R=301,L]
