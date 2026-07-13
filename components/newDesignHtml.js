@@ -15,6 +15,7 @@ const SOURCE_BY_LOCALE = {
   it: path.join(SOURCE_DIR, "index.it.html"),
   tr: path.join(SOURCE_DIR, "index.tr.html"),
   fr: path.join(SOURCE_DIR, "index.fr.html"),
+  vi: path.join(SOURCE_DIR, "index.vi.html"),
   "pt-BR": path.join(SOURCE_DIR, "index.pt-br.html"),
 };
 
@@ -89,6 +90,15 @@ const HERO_WIRING = {
     button: '<button id="searchBtn" type="button">Voir les Stories</button>',
     buttonMatch: /<button type="submit">Voir les Stories<\/button>/,
     phoneAlt: "Profil Instagram sur un smartphone",
+  },
+  vi: {
+    input:
+      '<input id="usernameInput" type="text" placeholder="Tên người dùng Instagram" aria-label="Tên người dùng Instagram" autocomplete="off" />',
+    inputMatch:
+      /<input type="text" placeholder="Tên người dùng Instagram" aria-label="Tên người dùng Instagram" \/>/,
+    button: '<button id="searchBtn" type="button">Xem Story</button>',
+    buttonMatch: /<button type="submit">Xem Story<\/button>/,
+    phoneAlt: "Hồ sơ Instagram trên điện thoại",
   },
 };
 

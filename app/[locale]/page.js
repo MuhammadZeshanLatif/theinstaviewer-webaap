@@ -10,6 +10,7 @@ import {
   homeHreflangLanguages,
   SITE_ORIGIN,
 } from "@/lib/seo";
+import { VI_META, VI_OG_IMAGE, VI_SCHEMAS } from "@/lib/viHome";
 import s from "@/components/CheckInstaPage.module.css";
 
 const DEFAULT_OG_IMAGE = `${SITE_ORIGIN}/assets/images/og-images.webp`;
@@ -57,9 +58,45 @@ function buildLegacySchema(locale, canonical, legacy, seo) {
 
 export async function generateMetadata({ params }) {
   const locale = resolveLocale((await params).locale);
+  const canonical = homeCanonicalUrl(locale);
+
+  // Vietnamese ships its own supplied metadata (distinct OG copy + locale + image).
+  if (locale === "vi") {
+    return {
+      title: VI_META.title,
+      description: VI_META.description,
+      robots: { index: true, follow: true },
+      alternates: {
+        canonical,
+        languages: homeHreflangLanguages(),
+      },
+      openGraph: {
+        title: VI_META.ogTitle,
+        description: VI_META.ogDescription,
+        url: canonical,
+        siteName: "TheInstaViewer",
+        locale: VI_META.ogLocale,
+        images: [
+          {
+            url: VI_OG_IMAGE,
+            width: 1200,
+            height: 630,
+            alt: VI_META.ogImageAlt,
+          },
+        ],
+        type: "website",
+      },
+      twitter: {
+        card: "summary_large_image",
+        title: VI_META.ogTitle,
+        description: VI_META.ogDescription,
+        images: [VI_OG_IMAGE],
+      },
+    };
+  }
+
   const seo = getLegacyHomeSeo(locale);
   const legacy = getHomepageContent(locale);
-  const canonical = homeCanonicalUrl(locale);
   const image = legacy.metadata.ogImage || DEFAULT_OG_IMAGE;
 
   return {
@@ -97,23 +134,37 @@ export async function generateMetadata({ params }) {
   };
 }
 
-const NEW_DESIGN_LOCALES = new Set(["en", "de", "es", "pt-BR", "it", "tr", "fr"]);
+const NEW_DESIGN_LOCALES = new Set(["en", "de", "es", "pt-BR", "it", "tr", "fr", "vi"]);
 
 export default async function HomePage({ params }) {
   const locale = resolveLocale((await params).locale);
-  const seo = getLegacyHomeSeo(locale);
   const canonical = homeCanonicalUrl(locale);
-  const legacy = getHomepageContent(locale);
-  const schema = buildLegacySchema(locale, canonical, legacy, seo);
 
-  const schemaScript = schema ? (
-    <script
-      type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: schema }}
-    />
-  ) : null;
+  // Vietnamese emits its own supplied JSON-LD (WebPage + SoftwareApplication,
+  // FAQPage, BreadcrumbList) rather than the mutated legacy schema.
+  let schemaScript;
+  let legacy = null;
+  if (locale === "vi") {
+    schemaScript = VI_SCHEMAS.map((graph, i) => (
+      <script
+        key={i}
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(graph) }}
+      />
+    ));
+  } else {
+    const seo = getLegacyHomeSeo(locale);
+    legacy = getHomepageContent(locale);
+    const schema = buildLegacySchema(locale, canonical, legacy, seo);
+    schemaScript = schema ? (
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: schema }}
+      />
+    ) : null;
+  }
 
-  // English, German, Spanish, Brazilian Portuguese, Italian, and Turkish use the new design.
+  // English, German, Spanish, Brazilian Portuguese, Italian, Turkish, French, and Vietnamese use the new design.
   if (NEW_DESIGN_LOCALES.has(locale)) {
     return (
       <>
