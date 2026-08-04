@@ -289,3 +289,28 @@ Detailed evidence aur category scores `GEO-AUDIT-REPORT.md` mein stored hain. Ne
 ### Decision
 
 Generic Turkish anonymous-story intent remains the priority. Competitor-brand stuffing should not be restored. Editorial date integrity and broken internal blog URLs are being repaired before new content expansion.
+
+## 16. Pending Technical SEO Deployment Queue - 4 August 2026
+
+The following fixes are locally complete but must be deployed in sequence. The newer commits must not be pushed until the already-pushed article-schema deployment is confirmed live.
+
+| Commit | Fix | Evidence / reason | Local verification | Deployment status |
+|---|---|---|---|---|
+| `2115080` | Blog Article JSON-LD canonical references | Legacy `/blog/6.html`, `/blog/7.html` and `/blog/advise/` references split canonical signals | Production output contains zero known legacy schema references | Pushed; live rollout still pending at last check |
+| `458e16d` | Homepage Organization/WebSite entity graph and trust claims | Broken/missing entity IDs and unsupported tracking/scale claims weakened schema trust | 436-page build passed; English and Turkish output checked | Local only |
+| `9b5828c` | Root and English `index.html` duplicate redirects | GSC showed `/index.html`: 51 clicks and 5,398 impressions over 3 months | Explicit `/index.html` gets one-hop 301 to `/`; internal DirectoryIndex protected; 436-page build passed | Local only |
+| `415d48e` | Apache/cPanel security headers | `public/_headers` was not applied by the production hosting layer | Six intended headers now exist in `.htaccess`; diff check passed | Local only |
+
+### Canonical and sitemap validation
+
+- Generated root `/` and `/en/` HTML both declare `https://theinstaviewer.com/` as canonical.
+- Generated sitemap contains 97 URLs, exactly one root URL, no `/en/` homepage URL and no `index.html` URL.
+- `/en/index.html` now redirects directly to `/` instead of taking two redirect hops.
+
+### Required post-deployment checks
+
+1. Confirm the live article schema no longer references `/blog/7.html`.
+2. Push the queued commits in order only after that confirmation.
+3. Confirm `/index.html` and `/en/index.html` return a single 301 to `/`.
+4. Confirm the live response contains HSTS, X-Frame-Options, nosniff, Referrer-Policy, Permissions-Policy and CSP headers.
+5. Do not request GSC validation until the corresponding change is live; continue the next local work item meanwhile.
