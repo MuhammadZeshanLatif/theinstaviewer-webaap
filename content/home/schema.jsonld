@@ -25,6 +25,9 @@
       "@id": "https://theinstaviewer.com/#website",
       "url": "https://theinstaviewer.com",
       "name": "TheInstaViewer",
+      "publisher": {
+        "@id": "https://theinstaviewer.com/#organization"
+      },
       "potentialAction": {
         "@type": "SearchAction",
         "target": "https://theinstaviewer.com/?username={search_term_string}",
@@ -79,7 +82,7 @@
           "name": "Does the service keep records of my activity?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "No, we do not track or store any data. Your browsing is fully anonymous."
+            "text": "We do not require an Instagram login. Hosting, security, analytics, and advertising services may process limited technical and usage data as explained in our Privacy Policy."
           }
         },
         {
@@ -116,14 +119,7 @@
     "uploadDate": "2025-06-01T00:00:00+05:00",
     "inLanguage": "en",
     "keywords": "Instagram story viewer, anonymous Instagram viewer, TheInstaViewer, story viewer free",
-    "publisher": {
-      "@type": "Organization",
-      "name": "TheInstaViewer",
-      "logo": {
-        "@type": "ImageObject",
-        "url": "https://theinstaviewer.com/assets/images/logo.png"
-      }
-    }
+    "publisher": { "@id": "https://theinstaviewer.com/#organization" }
   },
   {
     "@type": "ImageObject",
@@ -133,14 +129,7 @@
     "uploadDate": "2025-06-01T00:00:00+05:00",
     "inLanguage": "en",
     "keywords": "private Instagram story viewer, TheInstaViewer, instant story access, anonymous viewing",
-    "publisher": {
-      "@type": "Organization",
-      "name": "TheInstaViewer",
-      "logo": {
-        "@type": "ImageObject",
-        "url": "https://theinstaviewer.com/assets/images/logo.png"
-      }
-    }
+    "publisher": { "@id": "https://theinstaviewer.com/#organization" }
   },
   {
     "@type": "ImageObject",
@@ -150,48 +139,27 @@
     "uploadDate": "2025-06-01T00:00:00+05:00",
     "inLanguage": "en",
     "keywords": "fast Instagram viewer, secure story viewer, limitless story watching, TheInstaViewer",
-    "publisher": {
-      "@type": "Organization",
-      "name": "TheInstaViewer",
-      "logo": {
-        "@type": "ImageObject",
-        "url": "https://theinstaviewer.com/assets/images/logo.png"
-      }
-    }
+    "publisher": { "@id": "https://theinstaviewer.com/#organization" }
   },
   {
     "@type": "ImageObject",
-    "name": "Join Millions Instagram Story Viewer",
-    "description": "Millions trust TheInstaViewer for anonymous Instagram story viewing.",
+    "name": "Anonymous Instagram Story Viewer",
+    "description": "Use TheInstaViewer to view publicly available Instagram stories without an Instagram login.",
     "url": "https://theinstaviewer.com/assets/images/pics/join-millions-instagram-story-viewer.webp",
     "uploadDate": "2025-06-01T00:00:00+05:00",
     "inLanguage": "en",
-    "keywords": "millions users, TheInstaViewer trusted, anonymous story viewer, Instagram viewer tool",
-    "publisher": {
-      "@type": "Organization",
-      "name": "TheInstaViewer",
-      "logo": {
-        "@type": "ImageObject",
-        "url": "https://theinstaviewer.com/assets/images/logo.png"
-      }
-    }
+    "keywords": "TheInstaViewer, anonymous story viewer, public Instagram stories, Instagram viewer tool",
+    "publisher": { "@id": "https://theinstaviewer.com/#organization" }
   },
   {
     "@type": "ImageObject",
     "name": "TheInstaViewer Anonymous Story Viewer",
-    "description": "TheInstaViewer is the #1 platform to view Instagram stories anonymously.",
+    "description": "TheInstaViewer helps users view publicly available Instagram stories without an Instagram login.",
     "url": "https://theinstaviewer.com/assets/images/pics/theinstaviewer-com-anonymous-story-viewer.webp",
     "uploadDate": "2025-06-01T00:00:00+05:00",
     "inLanguage": "en",
     "keywords": "TheInstaViewer, anonymous story viewer, Instagram story viewer, private story viewing",
-    "publisher": {
-      "@type": "Organization",
-      "name": "TheInstaViewer",
-      "logo": {
-        "@type": "ImageObject",
-        "url": "https://theinstaviewer.com/assets/images/logo.png"
-      }
-    }
+    "publisher": { "@id": "https://theinstaviewer.com/#organization" }
   },
   {
     "@type": "ImageObject",
@@ -201,14 +169,7 @@
     "uploadDate": "2025-06-01T00:00:00+05:00",
     "inLanguage": "en",
     "keywords": "watch Instagram stories free, TheInstaViewer, smart story viewer, free story access",
-    "publisher": {
-      "@type": "Organization",
-      "name": "TheInstaViewer",
-      "logo": {
-        "@type": "ImageObject",
-        "url": "https://theinstaviewer.com/assets/images/logo.png"
-      }
-    }
+    "publisher": { "@id": "https://theinstaviewer.com/#organization" }
   }
   ]
 }

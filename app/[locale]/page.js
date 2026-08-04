@@ -19,6 +19,33 @@ function buildLegacySchema(locale, canonical, legacy, seo) {
   try {
     const data = JSON.parse(legacy.schema);
     const graph = Array.isArray(data?.["@graph"]) ? data["@graph"] : [];
+    const organizationId = `${SITE_ORIGIN}/#organization`;
+    const websiteId = `${SITE_ORIGIN}/#website`;
+
+    let organization = graph.find((entity) => entity["@type"] === "Organization");
+    if (!organization) {
+      organization = {
+        "@type": "Organization",
+        name: "TheInstaViewer",
+        url: SITE_ORIGIN,
+      };
+      graph.unshift(organization);
+    }
+    organization["@id"] = organizationId;
+    organization.url = SITE_ORIGIN;
+
+    let website = graph.find((entity) => entity["@type"] === "WebSite");
+    if (!website) {
+      website = {
+        "@type": "WebSite",
+        name: "TheInstaViewer",
+        url: SITE_ORIGIN,
+      };
+      graph.splice(1, 0, website);
+    }
+    website["@id"] = websiteId;
+    website.url = SITE_ORIGIN;
+    website.publisher = { "@id": organizationId };
 
     for (const entity of graph) {
       entity.inLanguage = locale;
@@ -47,6 +74,27 @@ function buildLegacySchema(locale, canonical, legacy, seo) {
       }
       if (entity["@type"] === "WebSite" && entity.potentialAction?.target) {
         entity.potentialAction.target = `${canonical}?username={search_term_string}`;
+      }
+      if (entity["@type"] === "ImageObject") {
+        entity.publisher = { "@id": organizationId };
+        entity.description = String(entity.description || "")
+          .replace(
+            "Millions trust TheInstaViewer for anonymous Instagram story viewing.",
+            "Use TheInstaViewer to view publicly available Instagram stories without an Instagram login.",
+          )
+          .replace(
+            "TheInstaViewer is the #1 platform to view Instagram stories anonymously.",
+            "TheInstaViewer helps users view publicly available Instagram stories without an Instagram login.",
+          );
+      }
+      if (entity["@type"] === "FAQPage") {
+        for (const question of entity.mainEntity || []) {
+          const answer = question.acceptedAnswer;
+          if (/do not track or store any data/i.test(answer?.text || "")) {
+            answer.text =
+              "We do not require an Instagram login. Hosting, security, analytics, and advertising services may process limited technical and usage data as explained in our Privacy Policy.";
+          }
+        }
       }
     }
 
