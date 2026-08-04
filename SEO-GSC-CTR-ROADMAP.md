@@ -267,3 +267,25 @@ Detailed evidence aur category scores `GEO-AUDIT-REPORT.md` mein stored hain. Ne
 - Google Auto Ads still insert multiple 247–280px in-page units dynamically. Their in-page format should be reduced/disabled from the AdSense dashboard if CLS remains high; hiding live ads through CSS is not recommended.
 
 **Validation rule:** After deployment, start GSC validation for the mobile CLS and INP groups only after live layout verification. Field CWV changes can take several weeks to reflect.
+
+## 15. Live Semrush + GSC Research Update — 4 August 2026
+
+### Google Search Console (3 months, Web)
+
+- 19,418 clicks, 2,581,504 impressions, 0.8% CTR and average position 8.4.
+- `/tr/`: 7,592 clicks from 1,280,038 impressions; this remains the highest-impact CTR page.
+- Root homepage: 7,725 clicks from 797,033 impressions.
+- `anonyig`: 4,812 clicks from 996,506 impressions, confirming the competitor-brand intent mismatch.
+- Generic opportunity queries include `instagram viewer` (505/10,726), `instagram story viewer` (379/18,260), `insta viewer` (314/9,868), `insta story viewer` (183/16,056), and `instagram anonim story` (168/8,585).
+
+### Semrush Turkey Mobile (3 August 2026 database)
+
+- 36 ranking keywords, estimated traffic 810 and traffic cost $70.
+- `instagram anonim story`: position 10–11, volume 12.1K, KD 52.
+- `anonim story`: position 19, volume 90.5K, KD 38.
+- `anonim ig`: position 12, volume 5.4K, KD 20.
+- `stories ig`: position 19, volume 49.5K, KD 43.
+
+### Decision
+
+Generic Turkish anonymous-story intent remains the priority. Competitor-brand stuffing should not be restored. Editorial date integrity and broken internal blog URLs are being repaired before new content expansion.
