@@ -301,6 +301,7 @@ The following fixes are locally complete but must be deployed in sequence. The n
 | `9b5828c` | Root and English `index.html` duplicate redirects | GSC showed `/index.html`: 51 clicks and 5,398 impressions over 3 months | Explicit `/index.html` gets one-hop 301 to `/`; internal DirectoryIndex protected; 436-page build passed | Local only |
 | `415d48e` | Apache/cPanel security headers | `public/_headers` was not applied by the production hosting layer | Six intended headers now exist in `.htaccess`; diff check passed | Local only |
 | `6954886` | Canonical and factual `llms.txt` entity map | Existing file linked to redirected `/en/`, wrong `/pt/`, and two nonexistent 2026 article URLs; it also used unsupported anonymity/capability wording | 23/23 entries resolve to generated files, zero broken entries, exported file matches source, and 436-page build passed | Local only |
+| `4fc0806` | Homepage and blog social-preview metadata | Homepage used square or broken legacy image references and blog indexes emitted no social image; localized blog `og:url` also needed to match its self-canonical | New branded 1733x909 WebP verified in root, Turkish, Vietnamese, English blog and Turkish blog output; focused lint and 436-page build passed | Local only |
 
 ### Canonical and sitemap validation
 
