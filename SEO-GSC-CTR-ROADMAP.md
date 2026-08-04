@@ -300,6 +300,7 @@ The following fixes are locally complete but must be deployed in sequence. The n
 | `458e16d` | Homepage Organization/WebSite entity graph and trust claims | Broken/missing entity IDs and unsupported tracking/scale claims weakened schema trust | 436-page build passed; English and Turkish output checked | Local only |
 | `9b5828c` | Root and English `index.html` duplicate redirects | GSC showed `/index.html`: 51 clicks and 5,398 impressions over 3 months | Explicit `/index.html` gets one-hop 301 to `/`; internal DirectoryIndex protected; 436-page build passed | Local only |
 | `415d48e` | Apache/cPanel security headers | `public/_headers` was not applied by the production hosting layer | Six intended headers now exist in `.htaccess`; diff check passed | Local only |
+| `6954886` | Canonical and factual `llms.txt` entity map | Existing file linked to redirected `/en/`, wrong `/pt/`, and two nonexistent 2026 article URLs; it also used unsupported anonymity/capability wording | 23/23 entries resolve to generated files, zero broken entries, exported file matches source, and 436-page build passed | Local only |
 
 ### Canonical and sitemap validation
 
