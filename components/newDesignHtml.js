@@ -80,7 +80,7 @@ const HERO_WIRING = {
       /<input type="text" placeholder="Instagram kullanıcı adı\.\.\." aria-label="Instagram kullanıcı adı\.\.\." \/>/,
     button: '<button id="searchBtn" type="button">Hikaye İzle</button>',
     buttonMatch: /<button type="submit">Hikaye İzle<\/button>/,
-    phoneAlt: "AnonyIG ile anonim story izleme aracı",
+    phoneAlt: "Anonim Instagram story izleme aracı",
   },
   fr: {
     input:

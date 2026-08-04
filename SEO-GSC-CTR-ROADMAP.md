@@ -1,0 +1,231 @@
+# TheInstaViewer SEO, GSC CTR Recovery aur Growth Roadmap
+
+**Domain:** https://theinstaviewer.com/
+
+**Audit date:** 4 August 2026
+
+**Primary affected market:** Turkey / Turkish mobile search
+
+**Document status:** Living roadmap — har major change aur GSC review ke baad update karein
+
+## 1. Executive Summary
+
+Website ka main masla impressions ki kami nahi, balki impressions ki quality aur search intent mismatch hai. Google Search Console ke 28-day view mein 1.01M impressions, 7.07K clicks, 0.7% CTR aur average position 8.6 record hui. Is traffic ka bohat bara hissa Turkish homepage `/tr/` aur competitor-brand query `anonyig` se aa raha hai. User asal AnonyIG brand/site dhoondta hai, jab ke result TheInstaViewer ka hota hai; isi wajah se result nazar aane ke bawajood click nahi hota. Pehla controlled fix Turkish title, description, H1, hero copy aur image alt text se AnonyIG ko primary signal ke taur par hata kar generic high-intent terms par focus karna hai.
+
+## 2. Verified Baseline Data
+
+### Google Search Console — Last 24 Hours
+
+| Metric | Value |
+|---|---:|
+| Total clicks | 161 |
+| Total impressions | 36.6K |
+| Average CTR | 0.4% |
+| Average position | 8.6 |
+
+### Google Search Console — Last 28 Days
+
+| Metric | Value |
+|---|---:|
+| Total clicks | 7.07K |
+| Total impressions | 1.01M |
+| Average CTR | 0.7% |
+| Average position | 8.6 |
+
+### Dominant Query, Page, Country aur Device
+
+| Segment | Clicks | Impressions | CTR | Position | Share of total impressions |
+|---|---:|---:|---:|---:|---:|
+| Query: `anonyig` | 1,913 | 439,808 | 0.4% | 6.7 | ~43.5% |
+| Page: `https://theinstaviewer.com/tr/` | 3,232 | 602,447 | 0.5% | 7.2 | ~59.6% |
+| Country: Turkey | 3,274 | 606,271 | 0.5% | 7.2 | ~60.0% |
+| Device: Mobile | 5,913 | 910,564 | 0.6% | 8.1 | ~90.2% |
+
+**Important interpretation:** Website-wide average position 8.6 dekh kar CTR ko akela judge nahi karna chahiye. Average ke andar competitor-brand impressions, different SERP layouts, devices aur queries mix hain. Is case mein dominant competitor query aggregate CTR ko neeche kheench rahi hai.
+
+## 3. Semrush Cross-Check
+
+Semrush Turkey/mobile snapshot ne 36 organic keywords aur estimated traffic around 810 show kiya. Relevant examples:
+
+| Keyword | Search volume | Observed position | Interpretation |
+|---|---:|---:|---|
+| `instagram anonim story` | 12.1K | 10–11 | Page-one bottom; CTR naturally limited |
+| `anonim story` | 90.5K | 19 | Page two; impressions possible, clicks very low |
+| `stories ig` | 49.5K | 19 | Broad intent aur page-two position |
+| `anonim ig` | 5.4K | 12 | High opportunity if moved into top 5 |
+| `anonim story izleme` | 8.1K | 16 | Strong commercial/use intent, ranking improvement required |
+
+Semrush aur GSC numbers directly identical nahi honge: GSC first-party actual data hai, jab ke Semrush estimates aur tracked database use karta hai. Decisions ke liye GSC primary source rahega.
+
+## 4. Root Causes — Impressions Hain, Clicks Kyun Nahi?
+
+### Root Cause 1: Competitor-brand intent mismatch — Critical
+
+Turkish homepage ka title aur H1 AnonyIG se start ho raha tha. Page body mein bhi AnonyIG comparison aur FAQs multiple dafa mention hain. Google ne page ko `anonyig` query ke saath strongly associate kar diya, lekin branded query par user AnonyIG ki official website expect karta hai. TheInstaViewer ka result dekh kar woh click skip karta hai.
+
+### Root Cause 2: Valuable generic keywords top positions mein nahi — High
+
+High-volume generic keywords zyada tar positions 10–19 mein hain. Page two aur page-one bottom impressions generate kar sakte hain, lekin click share top 3 results ke muqable mein bohat kam hota hai.
+
+### Root Cause 3: Mobile SERP dependency — High
+
+Takreeban 90% impressions mobile se aa rahe hain. Mobile screen par fewer visible results, SERP features aur brand recognition click decision ko zyada affect karte hain. Snippet clarity, page speed aur above-the-fold tool experience critical hain.
+
+### Root Cause 4: Homepage par mixed keyword purpose — High
+
+`/tr/` ek saath generic story viewer, AnonyIG alternative, safety questions, comparison aur multiple media types target kar rahi hai. Is se Google ko primary page purpose ka signal dilute hota hai aur competitor intent homepage par dominate kar sakta hai.
+
+### Root Cause 5: Aggregate CTR misleading hai — Medium
+
+Website ka 0.7% CTR business-quality traffic ka accurate KPI nahi. `anonyig` ko exclude karke non-brand generic CTR alag calculate karna zaroori hai. Isi tarah `/tr/` aur baqi locales ko separate measure karna hoga.
+
+### Root Cause 6: Off-page work wrong target ko amplify kar sakta hai — Medium
+
+Agar backlinks competitor terms ya broad anchors ko reinforce karte rahe, to impressions barh sakte hain magar qualified clicks nahi. Off-page ko generic Turkish use-intent pages aur TheInstaViewer brand/entity signals par focus karna chahiye.
+
+## 5. Changes Already Completed Locally
+
+The following controlled changes production code mein complete aur build-verified hain:
+
+- Turkish title: `Anonim Instagram Story İzleme | TheInstaViewer`
+- Turkish description generic public-profile viewing intent par rewritten
+- H1: `Anonim Instagram Story İzleme – Giriş Yapmadan Hikaye İzle`
+- Hero copy se primary AnonyIG positioning remove
+- Hero image alt text generic keyword par update
+- Next.js production build successful: 436 static pages generated
+
+**Deployment status:** Local implementation complete; live deployment aur GSC re-indexing abhi pending samjhein jab tak separately confirm na ho.
+
+## 6. Prioritized Roadmap
+
+### Phase 0 — Deploy aur Baseline Lock (Day 0–2)
+
+| Priority | Action | Owner | Success check |
+|---|---|---|---|
+| P0 | Current SEO changes deploy karein | Developer | Live `/tr/` source mein new title/H1 |
+| P0 | GSC URL Inspection se `/tr/` inspect aur indexing request | SEO owner | Google-selected canonical correct |
+| P0 | Deployment date is document aur analytics notes mein record karein | SEO owner | Before/after window clear |
+| P0 | GSC 28-day Query, Page, Country, Device CSV export save karein | SEO owner | Raw baseline archived |
+
+### Phase 1 — Measurement aur Segmentation (Week 1)
+
+1. GSC filters banayein:
+   - Query contains `anonyig`
+   - Query does not contain `anonyig`
+   - Page exactly `/tr/`
+   - Country Turkey
+   - Device Mobile
+2. In metrics ko weekly record karein:
+   - Non-AnonyIG clicks
+   - Non-AnonyIG impressions
+   - Non-AnonyIG CTR
+   - Generic Turkish keywords ki average position
+   - `/tr/` tool searches or successful result loads
+3. 7-day data par major content reversal na karein. Reliable decision window 14–28 days rakhein.
+
+### Phase 2 — Keyword Architecture (Week 1–2)
+
+Homepage ka primary cluster:
+
+- `anonim story izleme`
+- `instagram hikaye izleme`
+- `instagram story viewer`
+- `giriş yapmadan hikaye izleme`
+
+Dedicated supporting pages/content clusters:
+
+- AnonyIG alternative/comparison page
+- Instagram story viewer safety guide
+- Public vs private Instagram content guide
+- Story, Reels, Highlights aur post viewer use guides
+- Troubleshooting: profile ya story kyun nahi dikh rahi
+
+Rule: competitor brand ko homepage ka primary title/H1 na banayein. Competitor-intent content ko accurate comparison page par rakhein aur clear disclaimer dein ke TheInstaViewer official AnonyIG site nahi.
+
+### Phase 3 — Turkish Homepage CTR aur Conversion (Week 2)
+
+- Title ke 2–3 variants prepare karein, magar ek waqt mein sirf ek deploy karein.
+- Description mein genuine benefits rakhein: no login, public profiles, story/Reels/highlights.
+- Search box mobile first viewport mein visible aur immediately usable ho.
+- Search button aur error states Turkish mein clear hon.
+- Tool failure rate aur successful result rate measure karein.
+- Unsupported claims jaise “100% anonymous” tab tak na use karein jab tak technically prove na hon.
+
+### Phase 4 — Internal Linking aur Content Quality (Week 2–4)
+
+- Turkish blog/guides se `/tr/` ko descriptive generic anchors dein.
+- Homepage se dedicated use-case pages ko contextual links dein.
+- Repetitive AnonyIG paragraphs aur FAQs ko consolidate karein.
+- Har important guide mein direct answer, steps, limitations, last-updated date aur responsible-use section ho.
+- Cannibalization check karein: ek keyword cluster ka ek clear primary URL ho.
+
+### Phase 5 — Technical SEO (Month 1)
+
+- Canonical aur hreflang pairs validate karein, especially `tr` aur `x-default`.
+- Turkish URLs sitemap mein 200 status aur indexable hon.
+- Robots/noindex conflicts check karein.
+- Mobile Core Web Vitals: LCP, INP aur CLS measure karein.
+- Hero media, fonts aur third-party scripts ka mobile cost review karein.
+- Structured data ko visible content ke saath match karein; stale AnonyIG FAQ schema remove/consolidate karein.
+- Production build ka current dynamic file-tracing warning separately investigate karein; build successful hai, warning ranking diagnosis ka confirmed cause nahi.
+
+### Phase 6 — Authority aur Off-Page (Month 1–3)
+
+- Backlinks generic Turkish problem/solution pages par build karein, competitor-brand homepage anchors par nahi.
+- Brand anchors: `TheInstaViewer`, naked URL aur natural topical anchors ka balanced mix rakhein.
+- Relevant Turkish tech/social-media publications, tool roundups aur genuine reviews target karein.
+- Low-quality bulk links aur exact-match anchor repetition avoid karein.
+- Brand profiles aur entity information consistent rakhein.
+
+## 7. KPI Targets aur Decision Rules
+
+Guarantee ke bajaye controlled targets use karein:
+
+| KPI | Baseline | Initial 28–60 day target |
+|---|---:|---:|
+| Overall CTR | 0.7% | Directionally improve; competitor mix ke saath interpret karein |
+| `/tr/` CTR | 0.5% | 0.8%+ initial target |
+| Non-AnonyIG Turkish CTR | Baseline export pending | At least +30% relative improvement |
+| Generic keywords in top 10 | Semrush snapshot: limited | Consistent month-over-month growth |
+| Generic keywords in top 5 | Baseline pending | Priority cluster mein measurable gains |
+| Mobile successful tool use | Tracking pending | Baseline establish, phir failure rate reduce |
+
+Decision rules:
+
+- Agar `anonyig` impressions kam hon lekin non-brand clicks barhein, change successful hai.
+- Agar total impressions kam hon aur qualified clicks stable/barhein, panic na karein.
+- Agar 28 days baad non-brand CTR improve na ho, title/snippet aur SERP comparison review karein.
+- Agar position improve ho magar CTR nahi, snippet/brand trust issue investigate karein.
+- Agar CTR improve ho magar tool usage/conversion nahi, landing-page UX ya tool reliability issue hai.
+
+## 8. Weekly Tracking Template
+
+| Review date | Change deployed | Total clicks | Total impressions | Overall CTR | AnonyIG clicks/impressions | Non-AnonyIG CTR | `/tr/` CTR | Notes |
+|---|---|---:|---:|---:|---|---:|---:|---|
+| 2026-08-04 | Local metadata/H1/hero fix; deployment pending | 7.07K (28d) | 1.01M (28d) | 0.7% | 1,913 / 439,808 | Export pending | 0.5% | Baseline |
+
+## 9. Data Still Required
+
+- GSC full query export, not only visible top row
+- GSC full page export
+- Search appearance split
+- 3-month compare and previous-period comparison
+- GA4 organic landing pages, engagement and conversions
+- Successful/failed viewer search events
+- Live PageSpeed/Core Web Vitals field data
+- Backlink anchors and referring-domain quality
+- Index coverage and sitemap status
+- Rich result/schema validation
+
+## 10. Do Not Do
+
+- Sirf total impressions ko success metric na samjhein.
+- Har page ke title mein AnonyIG ya doosre competitor brands na daalein.
+- Multiple SEO changes rozana deploy karke measurement window contaminate na karein.
+- Shared account passwords ya SEO tool credentials `.env` mein store na karein.
+- Low-quality bulk backlinks se authority manipulate na karein.
+- Private Instagram access, guaranteed anonymity ya unsupported capabilities claim na karein.
+
+## 11. Next Review
+
+Deployment ke baad pehla sanity check 48–72 hours mein karein. Directional GSC review 14 days par aur proper before/after comparison 28 days par karein. Is document mein har deployed change, exact date aur GSC outcome append kiya jaye.
