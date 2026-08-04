@@ -1,43 +1,47 @@
-# TheInstaViewer — llms.txt
-# https://llmstxt.org/
+# TheInstaViewer
 
-> TheInstaViewer is a free, anonymous Instagram story viewer and downloader. View and download Instagram stories, posts, reels, highlights, and IGTV without logging in. Supports 10 languages.
+> TheInstaViewer is a browser-based tool for viewing publicly available Instagram content without requiring an Instagram login.
 
-## Core Tool Pages
+## Core Pages
 
-- [Instagram Story Viewer](https://theinstaviewer.com/en/): View any public Instagram profile's stories, posts, reels, and highlights anonymously. No login required.
-- [Instagram Downloader](https://theinstaviewer.com/en/instagram-downloader): Download Instagram videos, photos, reels, stories, and IGTV in high quality. Fast, free, no login needed.
+- [Instagram Story Viewer](https://theinstaviewer.com/): English homepage and tool for looking up stories, posts, reels, and highlights from public Instagram profiles.
+- [Instagram Downloader](https://theinstaviewer.com/en/instagram-downloader/): Instructions and tool interface for downloading supported media from publicly available Instagram content.
+- [About TheInstaViewer](https://theinstaviewer.com/en/about/): Explains the site's purpose, public-content limitation, supported features, and responsible-use expectations.
+- [Contact](https://theinstaviewer.com/en/contact/): Contact form and support route for questions, feedback, copyright concerns, and technical issues.
 
-## Multilingual Support
+## Language Versions
 
-- [English](https://theinstaviewer.com/en/)
-- [Spanish](https://theinstaviewer.com/es/)
-- [French](https://theinstaviewer.com/fr/)
-- [German](https://theinstaviewer.com/de/)
-- [Italian](https://theinstaviewer.com/it/)
-- [Arabic](https://theinstaviewer.com/ar/)
-- [Turkish](https://theinstaviewer.com/tr/)
-- [Vietnamese](https://theinstaviewer.com/vi/)
-- [Portuguese](https://theinstaviewer.com/pt/)
-- [Korean](https://theinstaviewer.com/ko/)
+- [Turkish](https://theinstaviewer.com/tr/): Turkish interface for viewing publicly available Instagram stories without an Instagram login.
+- [Spanish](https://theinstaviewer.com/es/): Spanish interface for the public Instagram content viewer.
+- [French](https://theinstaviewer.com/fr/): French interface for the public Instagram content viewer.
+- [German](https://theinstaviewer.com/de/): German interface for the public Instagram content viewer.
+- [Italian](https://theinstaviewer.com/it/): Italian interface for the public Instagram content viewer.
+- [Arabic](https://theinstaviewer.com/ar/): Arabic interface for the public Instagram content viewer.
+- [Vietnamese](https://theinstaviewer.com/vi/): Vietnamese interface for the public Instagram content viewer.
+- [Brazilian Portuguese](https://theinstaviewer.com/pt-BR/): Brazilian Portuguese interface for the public Instagram content viewer.
+- [Korean](https://theinstaviewer.com/ko/): Korean interface for the public Instagram content viewer.
 
-## Blog — Instagram Tips & Guides
+## Instagram Guides
 
-- [Blog Index](https://theinstaviewer.com/blog): Articles on Instagram marketing, tools, privacy, and growth strategies.
-- [Best Instagram Story Viewers 2026](https://theinstaviewer.com/blog/tools/best-instagram-story-viewers-2026-comparison.html)
-- [How to Save Instagram Stories](https://theinstaviewer.com/blog/guides/best-ways-to-save-instagram-stories.html)
-- [Instagram SEO Guide 2026](https://theinstaviewer.com/blog/guides/mastering-instagram-seo-in-2026.html)
-- [Instagram Algorithm 2026](https://theinstaviewer.com/blog/advice/instagram-algorithm-2026.html)
-- [Instagram Marketing Strategy 2026](https://theinstaviewer.com/blog/instagram-marketing/instagram-marketing-strategy-in-2026.html)
-- [Instagram Reels Growth](https://theinstaviewer.com/blog/instagram-marketing/use-instagram-trial-reels-to-blow-up-your-instagram-account.html)
+- [Instagram Guides and Articles](https://theinstaviewer.com/en/blog/): Index of Instagram viewing, content, marketing, safety, and troubleshooting articles.
+- [Instagram Story Viewer Comparison](https://theinstaviewer.com/blog/tools/best-instagram-story-viewers-2025-comparison.html): Compares public-profile story viewing tools, their stated features, limitations, and responsible-use considerations.
+- [Ways to Save Instagram Stories](https://theinstaviewer.com/blog/guides/best-ways-to-save-instagram-stories.html): Explains practical methods and limitations for saving Instagram stories and other public media.
+- [Instagram SEO Guide](https://theinstaviewer.com/blog/guides/mastering-instagram-seo-in-2025.html): Covers Instagram profile, caption, keyword, hashtag, and content-discovery optimization.
+- [Instagram Algorithm Guide](https://theinstaviewer.com/blog/advice/instagram-algorithm-2026.html): Summarizes ranking signals and practical content considerations across major Instagram surfaces.
+- [Instagram Marketing Strategy](https://theinstaviewer.com/blog/instagram-marketing/instagram-marketing-strategy-in-2026.html): Provides a structured approach to Instagram audience, content, engagement, and performance planning.
+- [Instagram Trial Reels Guide](https://theinstaviewer.com/blog/instagram-marketing/use-instagram-trial-reels-to-blow-up-your-instagram-account.html): Explains trial Reels, testing ideas, interpreting results, and deciding what to publish broadly.
 
-## Legal & Info
+## Key Facts
 
-- [About TheInstaViewer](https://theinstaviewer.com/en/about)
-- [Privacy Policy](https://theinstaviewer.com/en/privacy-policy)
-- [Terms of Service](https://theinstaviewer.com/en/terms)
-- [Contact](https://theinstaviewer.com/en/contact)
+- Site name: TheInstaViewer
+- Primary service: Browser-based viewing of publicly available Instagram content
+- Account requirement: The site does not require users to log in with an Instagram account
+- Content limitation: Private Instagram profiles and non-public content are not supported
+- Interface languages: English, Spanish, French, German, Italian, Arabic, Turkish, Vietnamese, Brazilian Portuguese, and Korean
+- Relationship disclosure: TheInstaViewer is an independent website and is not affiliated with Instagram or Meta
 
-## Optional: Full content
+## Legal and Discovery
 
-- [Sitemap](https://theinstaviewer.com/sitemap.xml)
+- [Privacy Policy](https://theinstaviewer.com/en/privacy-policy/): Describes data processing, cookies, analytics, advertising, security, and user privacy choices.
+- [Terms of Service](https://theinstaviewer.com/en/terms/): States permitted use, public-content limitations, intellectual-property responsibilities, and service disclaimers.
+- [XML Sitemap](https://theinstaviewer.com/sitemap.xml): Lists canonical, indexable pages and articles available for discovery.
