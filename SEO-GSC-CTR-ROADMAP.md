@@ -229,3 +229,12 @@ Decision rules:
 ## 11. Next Review
 
 Deployment ke baad pehla sanity check 48–72 hours mein karein. Directional GSC review 14 days par aur proper before/after comparison 28 days par karein. Is document mein har deployed change, exact date aur GSC outcome append kiya jaye.
+
+## 12. Change and Deployment Log
+
+| Date | Commit | Action | Status | Verification |
+|---|---|---|---|---|
+| 2026-08-04 | `e4ce6fc` | Turkish title, description, H1, hero copy, image alt aur CTR roadmap committed | Complete | Local production build passed; 436 pages generated |
+| 2026-08-04 | `e4ce6fc` | Commit pushed to `origin/master`; GitHub deployment workflow triggered | Push complete, live deployment pending | Cache-bypassed checks through 08:13 PKT still returned old AnonyIG title |
+
+**Indexing hold:** GSC indexing request tab tak submit na karein jab tak live `/tr/` source new title `Anonim Instagram Story İzleme | TheInstaViewer` return na kare.
