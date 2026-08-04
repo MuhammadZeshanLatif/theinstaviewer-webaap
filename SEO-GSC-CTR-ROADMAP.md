@@ -235,6 +235,21 @@ Deployment ke baad pehla sanity check 48–72 hours mein karein. Directional GSC
 | Date | Commit | Action | Status | Verification |
 |---|---|---|---|---|
 | 2026-08-04 | `e4ce6fc` | Turkish title, description, H1, hero copy, image alt aur CTR roadmap committed | Complete | Local production build passed; 436 pages generated |
-| 2026-08-04 | `e4ce6fc` | Commit pushed to `origin/master`; GitHub deployment workflow triggered | Push complete, live deployment pending | Cache-bypassed checks through 08:13 PKT still returned old AnonyIG title |
+| 2026-08-04 | `e4ce6fc` | Commit pushed to `origin/master`; GitHub deployment workflow run 109 | Deployment successful | Live `/tr/` returned HTTP 200 with the new generic title, description and H1 after the 12m 49s workflow |
+| 2026-08-04 | — | GSC URL Inspection for `https://theinstaviewer.com/tr/` | Page is indexed; recrawl request not submitted | Google returned “We had a problem submitting your indexing request. Please try again later” with reCAPTCHA protection |
 
-**Indexing hold:** GSC indexing request tab tak submit na karein jab tak live `/tr/` source new title `Anonim Instagram Story İzleme | TheInstaViewer` return na kare.
+**Indexing status:** New title `Anonim Instagram Story İzleme | TheInstaViewer` live hai. GSC recrawl request ko reCAPTCHA/user verification ke baad retry karna hai.
+
+## 13. Full Audit Addendum — 4 August 2026
+
+Detailed evidence aur category scores `GEO-AUDIT-REPORT.md` mein stored hain. Newly confirmed priorities:
+
+- **P0 Core Web Vitals:** GSC reports 47 poor mobile URLs due to CLS > 0.25; the same 47 URLs have INP > 200ms. Desktop has 47 URLs needing improvement due to CLS > 0.1. Zero good URLs on both device classes.
+- **P0 Backlink quality:** Semrush reports ~480 backlinks/185 referring domains, but the two largest spam-tool/PBN anchors account for 195 links. GSC reports 81 external links with weak topical relevance. No manual action is present; export and classify before considering disavow.
+- **P0 Content trust:** Future publication dates, inconsistent authors, unsupported claims and tangential content require correction.
+- **P1 AI crawler policy:** Production robots.txt blocks GPTBot, ClaudeBot and several AI agents through Cloudflare-managed rules.
+- **P1 Schema:** Cross-page Organization/WebSite IDs are broken or undeclared; article canonical/schema inconsistencies and missing author entities require repair.
+- **P1 Security:** Production security headers configured in `public/_headers` are not being applied by the current hosting layer.
+- **Social sharing:** Homepage OG/Twitter tags work, but the OG image is square 1024×1024, the blog index lacks social images, and LinkedIn/YouTube/Reddit entity authority is weak.
+
+**Composite GEO readiness:** 46/100. This does not mean the site cannot rank; it means authority, trust, mobile experience and AI-search readiness materially trail the site's strong crawl/index foundation.
