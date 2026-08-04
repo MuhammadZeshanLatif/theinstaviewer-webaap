@@ -10,6 +10,7 @@ export default function AdsenseBoot() {
   useEffect(() => {
     let cancelled = false;
     let resizeTimer;
+    let mutationTimer;
 
     const schedulePush = () => {
       if (cancelled) {
@@ -31,6 +32,11 @@ export default function AdsenseBoot() {
       resizeTimer = setTimeout(schedulePush, 200);
     };
 
+    const onMutation = () => {
+      clearTimeout(mutationTimer);
+      mutationTimer = setTimeout(schedulePush, 300);
+    };
+
     window.addEventListener("resize", onResize);
 
     const intersection = new IntersectionObserver(
@@ -44,12 +50,13 @@ export default function AdsenseBoot() {
 
     document.querySelectorAll("ins.adsbygoogle").forEach((slot) => intersection.observe(slot));
 
-    const mutation = new MutationObserver(schedulePush);
+    const mutation = new MutationObserver(onMutation);
     mutation.observe(document.body, { childList: true, subtree: true });
 
     return () => {
       cancelled = true;
       clearTimeout(resizeTimer);
+      clearTimeout(mutationTimer);
       window.removeEventListener("resize", onResize);
       intersection.disconnect();
       mutation.disconnect();

@@ -253,3 +253,17 @@ Detailed evidence aur category scores `GEO-AUDIT-REPORT.md` mein stored hain. Ne
 - **Social sharing:** Homepage OG/Twitter tags work, but the OG image is square 1024×1024, the blog index lacks social images, and LinkedIn/YouTube/Reddit entity authority is weak.
 
 **Composite GEO readiness:** 46/100. This does not mean the site cannot rank; it means authority, trust, mobile experience and AI-search readiness materially trail the site's strong crawl/index foundation.
+
+## 14. Core Web Vitals Fix Log
+
+### 4 August 2026 — Ad layout reservation and INP work reduction
+
+- Live DOM inspection confirmed manual AdSense slots render at 280px while CSS reserved only 80–100px.
+- `AdUnit` now reserves 280px in both outer banner and inner placeholder before the ad renders.
+- `AdsenseBoot` now debounces DOM-mutation handling by 300ms instead of scheduling a full visible-slot scan for every mutation.
+- Focused lint for both changed files passed.
+- Full production build passed and generated 436 pages.
+- Repository-wide lint still fails on 13 pre-existing errors in AdminPortal and ViewerShared; no new lint error was introduced by this fix.
+- Google Auto Ads still insert multiple 247–280px in-page units dynamically. Their in-page format should be reduced/disabled from the AdSense dashboard if CLS remains high; hiding live ads through CSS is not recommended.
+
+**Validation rule:** After deployment, start GSC validation for the mobile CLS and INP groups only after live layout verification. Field CWV changes can take several weeks to reflect.

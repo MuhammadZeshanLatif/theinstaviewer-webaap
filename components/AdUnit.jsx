@@ -12,6 +12,7 @@ export default function AdUnit({
   client     = "ca-pub-7120092717820361",
   format     = "auto",
   responsive = true,
+  reservedHeight = 280,
   style      = {},
   className  = "",
 }) {
@@ -34,9 +35,12 @@ export default function AdUnit({
   }, []);
 
   return (
-    <div className={`ad-banner my-3 ${className}`} style={style}>
+    <div
+      className={`ad-banner my-3 ${className}`}
+      style={{ minHeight: reservedHeight, ...style }}
+    >
       <div className="container">
-        <div className="ad-placeholder text-center">
+        <div className="ad-placeholder text-center" style={{ minHeight: reservedHeight }}>
           <ins
             ref={insRef}
             className="adsbygoogle"
