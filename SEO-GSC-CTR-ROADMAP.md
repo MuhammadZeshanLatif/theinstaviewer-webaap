@@ -302,6 +302,7 @@ The following fixes are locally complete but must be deployed in sequence. The n
 | `415d48e` | Apache/cPanel security headers | `public/_headers` was not applied by the production hosting layer | Six intended headers now exist in `.htaccess`; diff check passed | Local only |
 | `6954886` | Canonical and factual `llms.txt` entity map | Existing file linked to redirected `/en/`, wrong `/pt/`, and two nonexistent 2026 article URLs; it also used unsupported anonymity/capability wording | 23/23 entries resolve to generated files, zero broken entries, exported file matches source, and 436-page build passed | Local only |
 | `4fc0806` | Homepage and blog social-preview metadata | Homepage used square or broken legacy image references and blog indexes emitted no social image; localized blog `og:url` also needed to match its self-canonical | New branded 1733x909 WebP verified in root, Turkish, Vietnamese, English blog and Turkish blog output; focused lint and 436-page build passed | Local only |
+| `36ca5b7` | Scope homepage source-file tracing | Dynamic `process.cwd()` source resolution caused Turbopack to trace the whole repository and emit an NFT warning on every production build | Module-relative filesystem resolution removed the warning; focused lint and 436-page warning-free build passed; all eight new-design locales retain H1, viewer input, and results mount | Local only |
 
 ### Canonical and sitemap validation
 
