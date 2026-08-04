@@ -41,6 +41,15 @@ const STATIC_PAGES = [
   // check-insta-page is a private preview — intentionally omitted (noindex + robots disallow).
 ];
 
+const TURKISH_EDITORIAL_PAGES = [
+  {
+    path: "/tr/anonyig-alternatifi/",
+    lastModified: "2026-08-04T00:00:00.000Z",
+    changeFrequency: "monthly",
+    priority: 0.8,
+  },
+];
+
 function siteUrl(path) {
   return `${BASE}${path.startsWith("/") ? path : `/${path}`}`;
 }
@@ -78,6 +87,15 @@ export default function sitemap() {
         priority: parseFloat(page.priority),
       });
     }
+  }
+
+  for (const page of TURKISH_EDITORIAL_PAGES) {
+    urls.push({
+      url: siteUrl(page.path),
+      lastModified: page.lastModified,
+      changeFrequency: page.changeFrequency,
+      priority: page.priority,
+    });
   }
 
 
