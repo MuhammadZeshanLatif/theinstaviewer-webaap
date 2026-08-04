@@ -103,6 +103,7 @@ RewriteRule ^blog/(.+)/$ /blog/$1.html [R=301,L]
 # directories there (e.g. article.html/) which Apache serves as 500 errors.
 
 # ---- Blog category renames (old slugs → canonical slugs) ----
+RewriteRule ^blog/(?:advice|advise)/how-to-skyrocket-your-instagram-story-views\.html$ /blog/guides/instagram-story-mistakes-that-are-killing-your-reach.html [R=301,L]
 RewriteRule ^blog/Digital%20life/(.*)$ /blog/digital-life/$1 [R=301,L]
 RewriteRule ^blog/Digital\slife/(.*)$ /blog/digital-life/$1 [R=301,L]
 RewriteRule ^blog/advise/(.*)$ /blog/advice/$1 [R=301,L]

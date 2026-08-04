@@ -107,6 +107,8 @@ const BLOG_POST_META_OVERRIDES = {
 };
 
 const SITE = "https://theinstaviewer.com";
+const ORGANIZATION_ID = `${SITE}/#organization`;
+const WEBSITE_ID = `${SITE}/#website`;
 const LOCALES = ["en", "es", "fr", "de", "it", "ar", "tr", "vi", "pt-BR", "ko"];
 
 function localePath(locale, subpath = "") {
@@ -224,10 +226,14 @@ function injectBlogPostingSchema(html, relativePath) {
     description,
     url: canonical,
     mainEntityOfPage: { "@type": "WebPage", "@id": canonical },
-    author: { "@type": "Person", name: author },
+    author: /^the\s*insta\s*viewer$/i.test(author)
+      ? { "@type": "Organization", "@id": ORGANIZATION_ID, name: "TheInstaViewer", url: SITE }
+      : { "@type": "Person", name: author, worksFor: { "@id": ORGANIZATION_ID } },
     publisher: {
       "@type": "Organization",
+      "@id": ORGANIZATION_ID,
       name: "TheInstaViewer",
+      url: SITE,
       logo: {
         "@type": "ImageObject",
         url: `${SITE}/assets/images/TheInstaViewer-logo.webp`,
@@ -242,13 +248,70 @@ function injectBlogPostingSchema(html, relativePath) {
   return html.replace(/<\/head>/i, `${tag}\n</head>`);
 }
 
+function normalizeArticleSchemaEntities(html, relativePath) {
+  const canonical = blogPostCanonicalUrl(relativePath);
+  return html.replace(
+    /<script\s+type="application\/ld\+json">([\s\S]*?)<\/script>/gi,
+    (scriptTag, jsonText) => {
+      try {
+        const schema = JSON.parse(jsonText);
+        const entities = Array.isArray(schema?.["@graph"]) ? schema["@graph"] : [schema];
+        let changed = false;
+
+        for (const entity of entities) {
+          const types = Array.isArray(entity?.["@type"])
+            ? entity["@type"]
+            : [entity?.["@type"]];
+          if (!types.some((type) => type === "Article" || type === "BlogPosting")) continue;
+
+          const normalizeAuthor = (value) => {
+            if (!value || typeof value !== "object") return value;
+            const name = String(value.name || "").trim();
+            if (value["@type"] === "Organization" || /^the\s*insta\s*viewer$/i.test(name)) {
+              return { "@type": "Organization", "@id": ORGANIZATION_ID, name: "TheInstaViewer", url: SITE };
+            }
+            return { ...value, "@type": "Person", worksFor: { "@id": ORGANIZATION_ID } };
+          };
+
+          entity["@id"] = `${canonical}#article`;
+          entity.url = canonical;
+          entity.mainEntityOfPage = { "@type": "WebPage", "@id": canonical };
+          entity.isPartOf = { "@id": WEBSITE_ID };
+          entity.author = Array.isArray(entity.author)
+            ? entity.author.map(normalizeAuthor)
+            : normalizeAuthor(entity.author);
+          entity.publisher = {
+            ...(entity.publisher || {}),
+            "@type": "Organization",
+            "@id": ORGANIZATION_ID,
+            name: "TheInstaViewer",
+            url: SITE,
+          };
+          changed = true;
+        }
+
+        return changed
+          ? `<script type="application/ld+json">${JSON.stringify(schema)}</script>`
+          : scriptTag;
+      } catch {
+        return scriptTag;
+      }
+    },
+  );
+}
+
 function walkArticles(relativeDir, files = []) {
   const dirPath = path.join(LEGACY_BLOG, relativeDir);
   for (const entry of fs.readdirSync(dirPath, { withFileTypes: true })) {
     const rel = relativeDir ? `${relativeDir}/${entry.name}` : entry.name;
     if (entry.isDirectory()) {
       walkArticles(rel, files);
-    } else if (entry.isFile() && entry.name.endsWith(".html") && entry.name !== "index.html") {
+    } else if (
+      entry.isFile() &&
+      entry.name.endsWith(".html") &&
+      entry.name !== "index.html" &&
+      fs.statSync(path.join(dirPath, entry.name)).size > 0
+    ) {
       files.push(rel.replace(/\\/g, "/"));
     }
   }
@@ -272,6 +335,7 @@ for (const relativePath of articles) {
   let html = normalizeBlogArticlePage(raw);
   html = applyOverrides(relativePath, html);
   html = injectBlogPostingSchema(html, relativePath);
+  html = normalizeArticleSchemaEntities(html, relativePath);
 
   const dest = path.join(PUBLIC_BLOG, relativePath);
   fs.mkdirSync(path.dirname(dest), { recursive: true });
