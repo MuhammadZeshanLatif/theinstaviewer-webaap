@@ -1,8 +1,10 @@
 import fs from "node:fs";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 
 const SOURCE_DIR = path.join(
-  process.cwd(),
+  path.dirname(fileURLToPath(import.meta.url)),
+  "..",
   "imports",
   "check-insta-page-source",
   "theinstaviewer_static_homepage",
