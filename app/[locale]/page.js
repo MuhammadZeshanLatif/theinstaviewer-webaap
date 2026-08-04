@@ -13,7 +13,7 @@ import {
 import { VI_META, VI_OG_IMAGE, VI_SCHEMAS } from "@/lib/viHome";
 import s from "@/components/CheckInstaPage.module.css";
 
-const DEFAULT_OG_IMAGE = `${SITE_ORIGIN}/assets/images/og-images.webp`;
+const DEFAULT_OG_IMAGE = `${SITE_ORIGIN}/assets/images/theinstaviewer-og-v2.webp`;
 
 function buildLegacySchema(locale, canonical, legacy, seo) {
   try {
@@ -127,8 +127,8 @@ export async function generateMetadata({ params }) {
         images: [
           {
             url: VI_OG_IMAGE,
-            width: 1200,
-            height: 630,
+            width: 1733,
+            height: 909,
             alt: VI_META.ogImageAlt,
           },
         ],
@@ -145,7 +145,7 @@ export async function generateMetadata({ params }) {
 
   const seo = getLegacyHomeSeo(locale);
   const legacy = getHomepageContent(locale);
-  const image = legacy.metadata.ogImage || DEFAULT_OG_IMAGE;
+  const image = DEFAULT_OG_IMAGE;
 
   return {
     title: seo.title,
@@ -164,12 +164,12 @@ export async function generateMetadata({ params }) {
       url: canonical,
       siteName: "TheInstaViewer",
       images: [
-        {
-          url: image,
-          width: 1200,
-          height: 630,
-          alt: seo.title,
-        },
+          {
+            url: image,
+            width: 1733,
+            height: 909,
+            alt: seo.title,
+          },
       ],
       type: "website",
     },

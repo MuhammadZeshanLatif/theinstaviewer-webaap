@@ -9,11 +9,13 @@ import { pageCanonicalUrl, pageHreflangLanguages } from "@/lib/seo";
 export async function generateMetadata({ params }) {
   const locale = resolveLocale((await params).locale);
   const meta = toNextMetadata(getBlogIndexMetadata());
+  const canonical = pageCanonicalUrl(locale, "blog");
   // Each locale's blog index self-canonicalises with a reciprocal hreflang cluster.
   meta.alternates = {
-    canonical: pageCanonicalUrl(locale, "blog"),
+    canonical,
     languages: pageHreflangLanguages("blog"),
   };
+  meta.openGraph.url = canonical;
   return meta;
 }
 
