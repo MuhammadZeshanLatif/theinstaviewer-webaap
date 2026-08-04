@@ -44,8 +44,14 @@ RewriteRule ^pt-br/(.*)$ /pt-BR/$1 [R=301,L]
 # ---- English home duplicate: /en/ → / ----
 RewriteRule ^en/?$ / [R=301,L]
 
+# Root index.html -> /, but only when it was explicitly requested.
+# THE_REQUEST avoids redirecting Apache's internal DirectoryIndex lookup for /.
+RewriteCond %{THE_REQUEST} \s/+index\.html(?:[?\s]) [NC]
+RewriteRule ^index\.html$ / [R=301,L]
+
 # ---- Locale index.html → trailing-slash home (avoid duplicate URLs) ----
-RewriteRule ^(en|es|fr|de|it|ar|tr|vi|pt-BR|ko)/index\.html$ /$1/ [R=301,L]
+RewriteRule ^en/index\.html$ / [R=301,L]
+RewriteRule ^(es|fr|de|it|ar|tr|vi|pt-BR|ko)/index\.html$ /$1/ [R=301,L]
 
 # ---- Removed profile viewer pages → matching locale homepage ----
 RewriteRule ^viewer/?$ / [R=301,L]
