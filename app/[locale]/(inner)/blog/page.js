@@ -1,5 +1,4 @@
 import { notFound } from "next/navigation";
-import Link from "next/link";
 import PageHtml from "@/components/PageHtml";
 import BlogIndexBoot from "@/components/BlogIndexBoot";
 import { getBlogIndexContent } from "@/lib/blogContent";
@@ -39,14 +38,6 @@ export default async function BlogPage({ params }) {
       {inlineStyle ? <style dangerouslySetInnerHTML={{ __html: inlineStyle }} /> : null}
       {meta.schema ? (
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: meta.schema }} />
-      ) : null}
-      {locale === "tr" ? (
-        <aside className="container my-4 p-4 rounded-4 border bg-light" aria-labelledby="tr-anonyig-resource">
-          <p className="small text-uppercase fw-bold text-primary mb-2">Öne çıkan Türkçe rehber</p>
-          <h2 id="tr-anonyig-resource" className="h3">AnonyIG Alternatifi: Giriş Yapmadan Story İzleme</h2>
-          <p>Herkese açık profiller, giriş gereksinimi, gizlilik sınırları ve güvenli araç seçimi hakkında karşılaştırmalı rehberi okuyun.</p>
-          <Link className="btn btn-primary" href="/tr/anonyig-alternatifi/">AnonyIG alternatifi rehberini okuyun</Link>
-        </aside>
       ) : null}
       <PageHtml html={html} />
       <BlogIndexBoot />

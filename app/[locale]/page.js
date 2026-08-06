@@ -88,11 +88,6 @@ function buildLegacySchema(locale, canonical, legacy, seo) {
           );
       }
       if (entity["@type"] === "FAQPage") {
-        if (locale === "tr") {
-          entity.mainEntity = (entity.mainEntity || []).filter(
-            (question) => !/anonyig/i.test(question.name || ""),
-          );
-        }
         for (const question of entity.mainEntity || []) {
           const answer = question.acceptedAnswer;
           if (/do not track or store any data/i.test(answer?.text || "")) {
@@ -100,10 +95,6 @@ function buildLegacySchema(locale, canonical, legacy, seo) {
               "We do not require an Instagram login. Hosting, security, analytics, and advertising services may process limited technical and usage data as explained in our Privacy Policy.";
           }
         }
-      }
-      if (locale === "tr" && entity["@type"] === "WebPage") {
-        entity.name = seo.title;
-        entity.description = seo.description;
       }
     }
 
@@ -191,7 +182,7 @@ export async function generateMetadata({ params }) {
   };
 }
 
-const NEW_DESIGN_LOCALES = new Set(["en", "de", "es", "pt-BR", "it", "tr", "fr", "vi"]);
+const NEW_DESIGN_LOCALES = new Set(["en", "de", "es", "pt-BR", "it", "fr", "vi"]);
 
 export default async function HomePage({ params }) {
   const locale = resolveLocale((await params).locale);

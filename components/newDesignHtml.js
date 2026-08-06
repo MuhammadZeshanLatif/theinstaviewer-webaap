@@ -15,7 +15,6 @@ const SOURCE_BY_LOCALE = {
   de: path.join(SOURCE_DIR, "index.de.html"),
   es: path.join(SOURCE_DIR, "index.es.html"),
   it: path.join(SOURCE_DIR, "index.it.html"),
-  tr: path.join(SOURCE_DIR, "index.tr.html"),
   fr: path.join(SOURCE_DIR, "index.fr.html"),
   vi: path.join(SOURCE_DIR, "index.vi.html"),
   "pt-BR": path.join(SOURCE_DIR, "index.pt-br.html"),
@@ -74,15 +73,6 @@ const HERO_WIRING = {
     button: '<button id="searchBtn" type="button">visualizza storie</button>',
     buttonMatch: /<button type="submit">visualizza storie<\/button>/,
     phoneAlt: "Profilo Instagram su uno smartphone",
-  },
-  tr: {
-    input:
-      '<input id="usernameInput" type="text" placeholder="Instagram kullanıcı adı..." aria-label="Instagram kullanıcı adı..." autocomplete="off" />',
-    inputMatch:
-      /<input type="text" placeholder="Instagram kullanıcı adı\.\.\." aria-label="Instagram kullanıcı adı\.\.\." \/>/,
-    button: '<button id="searchBtn" type="button">Hikaye İzle</button>',
-    buttonMatch: /<button type="submit">Hikaye İzle<\/button>/,
-    phoneAlt: "Anonim Instagram story izleme aracı",
   },
   fr: {
     input:
@@ -170,7 +160,7 @@ function injectResultsSection(html) {
 /**
  * Build the new TheInstaViewer design body (hero → FAQ) from the standalone
  * static source. English trims a few supplementary sections; German, Spanish,
- * Italian, Turkish, and Brazilian Portuguese keep the full localized layout. Wires the hero
+ * Italian, and Brazilian Portuguese keep the full localized layout. Wires the hero
  * search box to the React viewer and
  * injects the #resultsSection anchor the viewer mounts after.
  */
