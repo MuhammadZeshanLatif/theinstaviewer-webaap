@@ -4,6 +4,7 @@ import { listBlogPostSlugs } from "@/lib/blogContent";
 import { blogPostCanonicalUrl, isNoindexBlogPost } from "@/lib/blogMetaOverrides";
 import { locales } from "@/lib/i18n/config";
 import { localePath } from "@/lib/i18n/routing";
+import { homeHreflangLanguages, pageHreflangLanguages } from "@/lib/seo";
 import { STATIC_HTML_ROOT } from "@/lib/staticRoot";
 
 export const dynamic = "force-static";
@@ -53,6 +54,7 @@ export default function sitemap() {
     lastModified: fileMtime("index.html"),
     changeFrequency: "daily",
     priority: 1.0,
+    alternates: { languages: homeHreflangLanguages() },
   });
 
   const LEGACY_FILES = {
@@ -76,6 +78,11 @@ export default function sitemap() {
         lastModified: legacyFile ? fileMtime(legacyFile) : NOW,
         changeFrequency: page.changefreq,
         priority: parseFloat(page.priority),
+        alternates: {
+          languages: page.path
+            ? pageHreflangLanguages(page.path)
+            : homeHreflangLanguages(),
+        },
       });
     }
   }

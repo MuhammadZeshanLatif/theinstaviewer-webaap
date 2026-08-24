@@ -107,6 +107,12 @@ RewriteRule ^blog/(?:advice|advise)/how-to-skyrocket-your-instagram-story-views\
 RewriteRule ^blog/Digital%20life/(.*)$ /blog/digital-life/$1 [R=301,L]
 RewriteRule ^blog/Digital\slife/(.*)$ /blog/digital-life/$1 [R=301,L]
 RewriteRule ^blog/advise/(.*)$ /blog/advice/$1 [R=301,L]
+RewriteRule ^blog/best-instagram-story-viewers-2026-comparison\.html$ /blog/tools/best-instagram-story-viewers-2025-comparison.html [R=301,L]
+RewriteRule ^blog/is-using-instanavigation-anonymous-insta-story-views-safe-2026\.html$ /blog/tools/is-using-instanavigation-and-anonymous-insta-story-views-affect-algorithms.html [R=301,L]
+RewriteRule ^blog/how-to-build-your-personal-brand-on-instagram\.html$ /blog/instagram-marketing/how-to-build-your-personal-brand-on-instagram.html [R=301,L]
+RewriteRule ^blog/instagram-marketing-strategy-in-2026\.html$ /blog/instagram-marketing/instagram-marketing-strategy-in-2026.html [R=301,L]
+RewriteRule ^blog/privacy/why-users-trust-anonymous-instagram-viewers\.html$ /blog/tools/best-instagram-story-viewers-2025-comparison.html [R=301,L]
+RewriteRule ^blog/tools/how-to-watch-instagram-stories-anonymously-in-2026\.html$ /blog/guides/best-ways-to-save-instagram-stories.html [R=301,L]
 
 # ---- Legacy root .html URLs → clean locale-prefixed routes ----
 RewriteRule ^about\.html$ /en/about/ [R=301,L]
@@ -141,6 +147,7 @@ RewriteRule ^ - [L]
 
 # Leave these top-level paths alone regardless of locale prefix
 RewriteRule ^(_next|api|admin|assets|components|blog)(/|$) - [L]
+RewriteRule ^blog\.html$ /en/blog/ [R=301,L]
 RewriteRule ^(favicon\.ico|robots\.txt|sitemap\.xml)$ - [L]
 
 # Leave alone anything that looks like a file (has an extension)

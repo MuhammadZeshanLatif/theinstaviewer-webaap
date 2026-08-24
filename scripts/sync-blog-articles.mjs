@@ -9,6 +9,36 @@ const PUBLIC_BLOG = path.join(ROOT, "public", "blog");
 
 /** Minimal inline copies — keep in sync with lib/blogMetaOverrides.js and lib/htmlTransforms.js */
 const BLOG_POST_META_OVERRIDES = {
+  "guides/instagram-story-mistakes-that-are-killing-your-reach.html": {
+    title: "Instagram Story Mistakes to Avoid | TheInstaViewer",
+  },
+  "advice/instagram-algorithm-2026.html": {
+    title: "Instagram Algorithm 2026: Ranking Guide",
+  },
+  "instagram-marketing/four-main-engagement-pillars-to-increase-instagram-engagement.html": {
+    title: "4 Instagram Engagement Pillars | TheInstaViewer",
+  },
+  "advice/instagram-new-features-the-latest-rollouts-you-need-to-know.html": {
+    title: "New Instagram Features in 2026 | TheInstaViewer",
+  },
+  "tools/snaptroid-and-why-users-care-about-how-they-view-social-content.html": {
+    title: "Snaptroid and Private Social Viewing",
+  },
+  "advice/hooks-100-vs-10000-views.html": {
+    title: "Instagram Hooks: 100 vs 10,000 Views",
+  },
+  "guides/instagram-edits-app-guide.html": {
+    title: "Instagram Edits App Guide | TheInstaViewer",
+  },
+  "tools/the-digital-tool-quietly-transforming-education-in-morocco.html": {
+    title: "Massar Service: Morocco Education Tool",
+  },
+  "tools/from-social-media-insights-to-pc-performance-digital-tools-explained.html": {
+    title: "Social Media Insights and PC Performance Tools",
+  },
+  "instagram-marketing/how-to-build-your-personal-brand-on-instagram.html": {
+    title: "Build Your Personal Brand on Instagram",
+  },
   "tools/is-using-instanavigation-and-anonymous-insta-story-views-affect-algorithms.html": {
     title: "Is InstaNavigation Story Viewing Safe? | TheInstaViewer",
     description:
@@ -110,6 +140,22 @@ const SITE = "https://theinstaviewer.com";
 const ORGANIZATION_ID = `${SITE}/#organization`;
 const WEBSITE_ID = `${SITE}/#website`;
 const LOCALES = ["en", "es", "fr", "de", "it", "ar", "tr", "vi", "pt-BR", "ko"];
+const LEGACY_BLOG_LINKS = new Map([
+  ["/blog/advise/", "/blog/advice/"],
+  ["/blog/Digital life/", "/blog/digital-life/"],
+  ["/blog/advice/how-location-tags-boost-insta-story-2026.html", "/blog/advice/how-location-tags-boost-insta-story-2025.html"],
+  ["/blog/guides/mastering-instagram-seo-in-2026.html", "/blog/guides/mastering-instagram-seo-in-2025.html"],
+  ["/blog/tools/best-instagram-story-viewers-2026-comparison.html", "/blog/tools/best-instagram-story-viewers-2025-comparison.html"],
+  ["/blog/best-instagram-story-viewers-2026-comparison.html", "/blog/tools/best-instagram-story-viewers-2025-comparison.html"],
+  ["/blog/is-using-instanavigation-anonymous-insta-story-views-safe-2026.html", "/blog/tools/is-using-instanavigation-and-anonymous-insta-story-views-affect-algorithms.html"],
+  ["/blog/how-to-build-your-personal-brand-on-instagram.html", "/blog/instagram-marketing/how-to-build-your-personal-brand-on-instagram.html"],
+  ["/blog/instagram-marketing-strategy-in-2026.html", "/blog/instagram-marketing/instagram-marketing-strategy-in-2026.html"],
+  ["/blog/privacy/why-users-trust-anonymous-instagram-viewers.html", "/blog/tools/best-instagram-story-viewers-2025-comparison.html"],
+  ["/blog/tools/how-to-watch-instagram-stories-anonymously-in-2026.html", "/blog/guides/best-ways-to-save-instagram-stories.html"],
+  ["/blog/advice/how-to-skyrocket-your-instagram-story-views.html", "/blog/guides/instagram-story-mistakes-that-are-killing-your-reach.html"],
+  ["/blog/advice/what-to-leave-behind-in-2026-to-win-in-2026.html", "/blog/advice/what-to-leave-behind-in-2025-to-win-in-2026.html"],
+  ["/blog/privacy/instagram-privacy-protection-guide-2026.html", "/blog/tools/is-using-instanavigation-and-anonymous-insta-story-views-affect-algorithms.html"],
+]);
 
 function localePath(locale, subpath = "") {
   const tail = String(subpath || "").replace(/^\/+|\/+$/g, "");
@@ -131,8 +177,16 @@ function normalizeBlogArticlePage(rawHtml) {
     .replaceAll(' href="../../assets/', ' href="/assets/')
     .replaceAll(' href="../../favicon.ico"', ' href="/favicon.ico"')
     .replaceAll('href="../../index.html"', `href="${localePath("en")}"`)
-    .replaceAll('href="../index.html"', 'href="/blog/"')
-    .replaceAll('href="index.html"', 'href="/blog/"');
+    .replaceAll('href="../index.html"', 'href="/en/blog/"')
+    .replaceAll('href="index.html"', 'href="/en/blog/"')
+    .replaceAll('href="../../about.html"', 'href="/en/about/"')
+    .replaceAll('href="../about.html"', 'href="/en/about/"')
+    .replaceAll('href="../../contact.html"', 'href="/en/contact/"')
+    .replaceAll('href="../contact.html"', 'href="/en/contact/"')
+    .replaceAll('href="../../privacy.html"', 'href="/en/privacy-policy/"')
+    .replaceAll('href="../privacy.html"', 'href="/en/privacy-policy/"')
+    .replaceAll('href="../../terms.html"', 'href="/en/terms/"')
+    .replaceAll('href="../terms.html"', 'href="/en/terms/"');
 
   for (const code of LOCALES) {
     const p = localePath(code);
@@ -143,6 +197,10 @@ function normalizeBlogArticlePage(rawHtml) {
 
   html = html.replace(/href="\.\/([^"]+\.html)"/g, 'href="/blog/$1"');
   html = html.replace(/href="\.\.\/([^"]+\.html)"/g, 'href="/blog/$1"');
+
+  for (const [legacy, canonical] of LEGACY_BLOG_LINKS) {
+    html = html.replaceAll(legacy, canonical);
+  }
 
   return html;
 }

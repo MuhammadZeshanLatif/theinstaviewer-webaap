@@ -24,9 +24,8 @@ export default function robots() {
         allow: ["/", ...LOCALE_PREFIXES, "/blog/", "/sitemap.xml"],
         disallow: [
           "/api/",
-          "/_next/",
-          "/assets/",
           "/admin/",
+          "/components/",
           "/*/check-insta-page/",
         ],
       },
