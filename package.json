@@ -10,6 +10,7 @@
     "images:convert": "node scripts/convert-images-to-webp.mjs",
     "images:watch": "node scripts/convert-images-to-webp.mjs --watch",
     "verify:urls": "node scripts/verify-indexed-urls.mjs",
+    "verify:links": "node scripts/audit-internal-links.mjs",
     "start": "next start",
     "lint": "eslint"
   },
