@@ -2,7 +2,8 @@
 
 import { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
-import HomeViewerSection from "@/components/HomeViewerSection";
+// Story Viewer is under maintenance; swap back to HomeViewerSection to restore it.
+import HomeMaintenanceDownloader from "@/components/HomeMaintenanceDownloader";
 
 /**
  * Renders HomeViewerSection via a DOM portal.
@@ -17,7 +18,7 @@ import HomeViewerSection from "@/components/HomeViewerSection";
  * setState-in-effect is suppressed because this is a deliberate client-only
  * mount — the canonical React pattern for deferred rendering.
  */
-export default function HomeViewerWrapper() {
+export default function HomeViewerWrapper({ locale }) {
    
   const [container, setContainer] = useState(null);
 
@@ -47,5 +48,5 @@ export default function HomeViewerWrapper() {
   }, []);
 
   if (!container) return null;
-  return createPortal(<HomeViewerSection />, container);
+  return createPortal(<HomeMaintenanceDownloader locale={locale} />, container);
 }

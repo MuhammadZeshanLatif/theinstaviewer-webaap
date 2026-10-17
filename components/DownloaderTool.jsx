@@ -3,23 +3,8 @@
 import Image from "next/image";
 import { useState, useRef, useEffect } from "react";
 import AdUnit from "@/components/AdUnit";
+import { ResultPanel, ResultSkeleton, useMediaDownload } from "@/components/MediaDownload";
 import s from "./DownloaderTool.module.css";
-
-// All scraping and media-proxying is served by the Python scraper backend
-// directly (no Next.js API routes — the frontend is a static export).
-const BACKEND_BASE = "https://api.theinstaviewer.com/api/v2";
-const PROXY_BASE = `${BACKEND_BASE}/proxy`;
-
-const proxy = (url) =>
-  url ? `${PROXY_BASE}?url=${encodeURIComponent(url)}` : "";
-const dlProxy = (url, filename) =>
-  url
-    ? `${PROXY_BASE}?url=${encodeURIComponent(url)}&download=1&filename=${encodeURIComponent(filename)}`
-    : "";
-const dlUrl = (url) => url || "";
-
-const fetchMediaByUrl = (mediaUrl) =>
-  fetch(`${BACKEND_BASE}/fetch?target=${encodeURIComponent(mediaUrl)}&type=url`);
 
 const TAB_ICONS = {
   video: "fa-video",
@@ -42,174 +27,6 @@ const FEATURE_ICONS = ["fa-video", "fa-image", "fa-film", "fa-clock-rotate-left"
 const BENEFIT_ICONS = ["fa-bolt", "fa-mobile-screen-button", "fa-wand-magic-sparkles", "fa-user-shield", "fa-lock", "fa-gift"];
 const INFO_ICONS = ["fa-arrow-pointer", "fa-globe", "fa-scale-balanced"];
 
-// ── DownloadBtn ───────────────────────────────────────────────────────────────
-function DownloadBtn({ url, filename, label = "Download", errorMessage }) {
-  const [busy, setBusy] = useState(false);
-  const handle = async () => {
-    if (busy || !url) return;
-    setBusy(true);
-    try {
-      const res = await fetch(dlProxy(url, filename));
-      if (!res.ok) throw new Error();
-      const blob = await res.blob();
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = filename;
-      a.click();
-      URL.revokeObjectURL(a.href);
-    } catch {
-      alert(errorMessage);
-    } finally {
-      setBusy(false);
-    }
-  };
-  return (
-    <button type="button" className="btn btn-primary d-flex align-items-center gap-2" onClick={handle} disabled={busy}>
-      {busy
-        ? <span className="spinner-border spinner-border-sm" role="status" />
-        : <i className="fas fa-download" aria-hidden="true" />}
-      {label}
-    </button>
-  );
-}
-
-// ── ResultSkeleton — LinkedIn-style ──────────────────────────────────────────
-function ResultSkeleton() {
-  return (
-    <div className={s.resultCard} style={{ padding: 0, overflow: "hidden" }} aria-hidden="true">
-      <div className={s.skeletonVideo} />
-      <div style={{ padding: "20px 22px 22px" }}>
-        <div className={s.skeletonLine} style={{ width: "78%", marginBottom: 10 }} />
-        <div className={s.skeletonLine} style={{ width: "52%", marginBottom: 22 }} />
-        <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
-          <div className={s.skeletonBtn} />
-          <div className={s.skeletonBtn} style={{ width: 195 }} />
-        </div>
-      </div>
-    </div>
-  );
-}
-
-// ── VideoPlayer ───────────────────────────────────────────────────────────────
-function VideoPlayer({ src, poster, labels }) {
-  const [playing, setPlaying] = useState(false);
-  const videoRef = useRef(null);
-
-  const handlePlay = () => {
-    setPlaying(true);
-    setTimeout(() => videoRef.current?.play(), 60);
-  };
-
-  return (
-    <div style={{ position: "relative", background: "#000", borderRadius: "14px", overflow: "hidden", lineHeight: 0 }}>
-      {!playing && (
-        <>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={poster}
-            alt={labels.videoThumbnail}
-            style={{ width: "100%", maxHeight: 420, objectFit: "cover", display: "block" }}
-          />
-          <div style={{
-            position: "absolute", inset: 0,
-            background: "linear-gradient(to bottom, rgba(0,0,0,.15) 0%, rgba(0,0,0,.05) 40%, rgba(0,0,0,.45) 100%)",
-          }} aria-hidden="true" />
-          <button
-            type="button"
-            onClick={handlePlay}
-            aria-label={labels.playVideo}
-            style={{
-              position: "absolute", top: "50%", left: "50%",
-              transform: "translate(-50%, -50%)",
-              width: 72, height: 72, borderRadius: "50%",
-              background: "rgba(255,255,255,.92)",
-              border: "none", cursor: "pointer",
-              display: "flex", alignItems: "center", justifyContent: "center",
-              boxShadow: "0 8px 32px rgba(0,0,0,.35)",
-              transition: "transform .18s ease, box-shadow .18s ease",
-            }}
-            onMouseEnter={(e) => {
-              e.currentTarget.style.transform = "translate(-50%,-50%) scale(1.12)";
-              e.currentTarget.style.boxShadow = "0 12px 40px rgba(0,0,0,.45)";
-            }}
-            onMouseLeave={(e) => {
-              e.currentTarget.style.transform = "translate(-50%,-50%) scale(1)";
-              e.currentTarget.style.boxShadow = "0 8px 32px rgba(0,0,0,.35)";
-            }}
-          >
-            <i className="fas fa-play" aria-hidden="true" style={{ marginLeft: 4, fontSize: 28, color: "#833ab4" }} />
-          </button>
-          <div style={{
-            position: "absolute", bottom: 10, right: 12,
-            background: "rgba(0,0,0,.65)", color: "#fff",
-            fontSize: 12, fontWeight: 700,
-            padding: "3px 8px", borderRadius: 6, letterSpacing: ".5px",
-          }} aria-hidden="true">
-            VIDEO
-          </div>
-        </>
-      )}
-      {playing && (
-        <video
-          ref={videoRef}
-          src={src}
-          poster={poster}
-          controls
-          autoPlay
-          style={{ width: "100%", maxHeight: 420, objectFit: "contain", display: "block", background: "#000" }}
-        />
-      )}
-    </div>
-  );
-}
-
-// ── ResultPanel ───────────────────────────────────────────────────────────────
-function ResultPanel({ result, labels }) {
-  const { media } = result;
-  if (!media) return null;
-
-  // Stream through the backend /proxy — the IG CDN blocks direct cross-origin
-  // browser playback (no Referer/Origin), so a raw CDN URL never plays.
-  const videoSrc = proxy(media.video_url || media.url);
-  const thumbSrc = proxy(media.url);
-  const ext      = media.is_video ? "mp4" : "jpg";
-  const filename = `instagram-${media.shortcode || "media"}.${ext}`;
-
-  return (
-    <article className={s.resultCard} aria-label={labels.resultLabel}>
-      <div className={s.resultMedia}>
-        {media.is_video ? (
-          <VideoPlayer src={videoSrc} poster={thumbSrc} labels={labels} />
-        ) : (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={thumbSrc}
-            alt={media.caption || labels.resultLabel}
-            style={{ width: "100%", maxHeight: 420, objectFit: "contain" }}
-          />
-        )}
-      </div>
-      {media.caption && <p className={s.resultCaption}>{media.caption}</p>}
-      <div className={s.resultActions}>
-        <DownloadBtn
-          url={media.is_video ? (media.video_url || media.url) : media.url}
-          filename={filename}
-          label={media.is_video ? labels.downloadVideo : labels.downloadPhoto}
-          errorMessage={labels.fetchError}
-        />
-        {media.is_video && media.url && (
-          <DownloadBtn
-            url={media.url}
-            filename={`instagram-${media.shortcode || "thumb"}.jpg`}
-            label={labels.downloadThumbnail}
-            errorMessage={labels.fetchError}
-          />
-        )}
-      </div>
-    </article>
-  );
-}
-
 // ── Main component ─────────────────────────────────────────────────────────────
 const TABS = ["video", "photo", "reels", "story", "album"];
 
@@ -217,9 +34,7 @@ export default function DownloaderTool({ content }) {
   const [activeTab, setActiveTab]   = useState("video");
   const [openFaqs, setOpenFaqs]     = useState({ 0: true });
   const [url, setUrl]               = useState("");
-  const [loading, setLoading]       = useState(false);
-  const [result, setResult]         = useState(null);
-  const [error, setError]           = useState(null);
+  const { loading, result, error, download } = useMediaDownload(content.hero);
   const resultRef = useRef(null);
 
   useEffect(() => {
@@ -242,30 +57,7 @@ export default function DownloaderTool({ content }) {
     setOpenFaqs((prev) => ({ ...prev, [idx]: !prev[idx] }));
   };
 
-  const handleDownload = async () => {
-    const trimmed = url.trim();
-    if (!trimmed) return;
-    if (!trimmed.includes("instagram.com/")) {
-      setError(content.hero.invalidUrl);
-      return;
-    }
-    setLoading(true);
-    setError(null);
-    setResult(null);
-    try {
-      const res  = await fetchMediaByUrl(trimmed);
-      const data = await res.json();
-      if (!res.ok || data.error) {
-        setError(data.error || content.hero.fetchError);
-      } else {
-        setResult(data);
-      }
-    } catch {
-      setError(content.hero.networkError);
-    } finally {
-      setLoading(false);
-    }
-  };
+  const handleDownload = () => download(url);
 
   const faqMid = Math.ceil(content.faqs.length / 2);
   const faqColumns = [content.faqs.slice(0, faqMid), content.faqs.slice(faqMid)];
