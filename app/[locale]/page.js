@@ -219,7 +219,7 @@ export default async function HomePage({ params }) {
         {schemaScript}
         <div className={s.page}>
           <PageHtml html={getNewDesignHtml(s, locale)} />
-          <HomeViewerWrapper />
+          <HomeViewerWrapper locale={locale} />
         </div>
         <HomeClientBoot locale={locale} />
       </>
@@ -231,7 +231,7 @@ export default async function HomePage({ params }) {
       {schemaScript}
       <PageHtml html={legacy.aboveHtml} />
       <section id="resultsSection" hidden aria-live="polite" />
-      <HomeViewerWrapper />
+      <HomeViewerWrapper locale={locale} />
       <PageHtml html={legacy.belowHtml} />
       <PageHtml html={legacy.overlaysHtml} />
       <HomeClientBoot locale={locale} />
